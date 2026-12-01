@@ -1,12 +1,14 @@
 # Google Home (for Home Assistant)
 
+<!-- ha-marketplace:exclude-start -->
 [![GitHub Release](https://img.shields.io/github/release/FaserF/ha-googlehome.svg?style=flat-square)](https://github.com/FaserF/ha-googlehome/releases)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-googlehome/latest/google_home.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-googlehome/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-googlehome.svg?style=flat-square)](LICENSE)
-[![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-blue.svg?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=FaserF&repository=ha-googlehome&category=integration)
+[![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/Home%20Assistant-Marketplace-blue.svg?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=FaserF&repository=ha-googlehome&category=integration)
 
 [![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=google_home)
 [![CI Orchestrator](https://github.com/FaserF/ha-googlehome/actions/workflows/ci-orchestrator.yml/badge.svg)](https://github.com/FaserF/ha-googlehome/actions/workflows/ci-orchestrator.yml)
+<!-- ha-marketplace:exclude-end -->
 
 <p align="center">
   <img src="custom_components/google_home/brand/logo.png" alt="Google Home Logo" height="100">
@@ -143,12 +145,13 @@ Choose the best mode during setup or change it anytime in the Options Flow:
 
 ---
 
+<!-- ha-marketplace:exclude-start -->
 ## 📦 Installation
 
-### Via Home Assistant Marketplace / HACS (Recommended)
+### Via Home Assistant Marketplace (fka HACS) (Recommended)
 
 [![Open your Home Assistant instance and open the repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=FaserF&repository=ha-googlehome&category=integration)
-1. Click the "Add Repository" button above, or open **Marketplace** (or **HACS** in older versions) in Home Assistant.
+1. Click the "Add Repository" button above, or open **Marketplace** (or **Home Assistant Marketplace (fka HACS)** in older versions) in Home Assistant.
 2. Click on the 3 dots in the top right corner and select **Custom repositories**.
 3. Add the repository URL: `https://github.com/FaserF/ha-googlehome` with category **Integration**.
 4. Search for **Google Home**, click **Download**, and restart Home Assistant.
@@ -182,7 +185,7 @@ Both integrations use the same `google_home` domain. When you replace the files 
 ### Migration steps
 
 1. **Remove** the old integration files (or let Marketplace/HACS replace them):
-   - Via **Marketplace / HACS**: Add `https://github.com/FaserF/ha-googlehome` as a Custom Repository → Download → overwrite.
+   - Via **Marketplace / Home Assistant Marketplace (fka HACS)**: Add `https://github.com/FaserF/ha-googlehome` as a Custom Repository → Download → overwrite.
    - Manually: copy the new `custom_components/google_home/` folder, replacing the old one.
 2. **Restart** Home Assistant.
 3. ✅ Done — the migration runs silently on startup. Check **Settings → System → Logs** for a `"Successfully auto-migrated leikoilja entry"` confirmation line.
@@ -256,7 +259,7 @@ Both integrations share the same `google_home` domain and the same underlying li
 
 | | **This integration** | **leikoilja** |
 |---|---|---|
-| **Marketplace / HACS status** | ⚠️ Custom repository | ✅ Official default |
+| **Marketplace / Home Assistant Marketplace (fka HACS) status** | ⚠️ Custom repository | ✅ Official default |
 | **Diagnostics support** | ✅ Yes | ❌ Not present |
 | **Repairs support** | ✅ Built-in Home Assistant Repairs flow | ✅ Repairs flow |
 | **Translations** | ✅ 27 languages (English, German, and 25 community translations) | ✅ English + community translations |
@@ -265,6 +268,7 @@ Both integrations share the same `google_home` domain and the same underlying li
 </details>
 
 ---
+<!-- ha-marketplace:exclude-end -->
 
 ## ⚙️ Configuration
 

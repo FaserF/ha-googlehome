@@ -1,5 +1,11 @@
 # Hermes Fleet Configuration
 type: ha-integration
+
+ha_integration:
+  domain: google_home
+  categories:
+    - hubs_protocols.smart_home_hubs
+    - media_entertainment.speakers_audio
 profile: full
 openhands:
   enabled: true
@@ -22,3 +28,4 @@ permissions:
     - resolve
     - autofix
     - pause
+  min_ha_version: "2026.12.0"

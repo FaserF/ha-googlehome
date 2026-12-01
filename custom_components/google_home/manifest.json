@@ -7,6 +7,10 @@
     "http",
     "zeroconf"
   ],
+  "categories": [
+    "hubs_protocols.smart_home_hubs",
+    "media_entertainment.speakers_audio"
+  ],
   "codeowners": [
     "@FaserF"
   ],
@@ -16,6 +20,7 @@
   "integration_type": "hub",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/FaserF/ha-googlehome/issues",
+  "quality_scale": "platinum",
   "requirements": [
     "bluetooth-data-tools>=1.29.24",
     "glocaltokens==2.1.1",
@@ -30,6 +35,5 @@
     {
       "type": "_googlezone._tcp.local."
     }
-  ],
-  "quality_scale": "platinum"
+  ]
 }
