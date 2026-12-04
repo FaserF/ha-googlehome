@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import logging
 from typing import Any, cast
 
@@ -406,13 +407,30 @@ def saved_interval(entry: ConfigEntry) -> int:
     )
 
 
+def _async_create_issue(
+    hass: HomeAssistant,
+    domain: str,
+    issue_id: str,
+    *,
+    config_entry_id: str | None = None,
+    **kwargs: Any,
+) -> None:
+    """Create a repair issue compatible with HA versions before and after 2026.12."""
+    if (
+        config_entry_id is not None
+        and "config_entry_id" in inspect.signature(ir.async_create_issue).parameters
+    ):
+        kwargs["config_entry_id"] = config_entry_id
+    ir.async_create_issue(hass, domain, issue_id, **kwargs)
+
+
 @callback
 def async_show_polling_disabled(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Show a repair while polling is turned off, which can turn it back on."""
     if not entry.pref_disable_polling:
         ir.async_delete_issue(hass, DOMAIN, ISSUE_POLLING_DISABLED)
         return
-    ir.async_create_issue(
+    _async_create_issue(
         hass,
         DOMAIN,
         ISSUE_POLLING_DISABLED,
@@ -430,7 +448,7 @@ def async_show_invalid_interval(hass: HomeAssistant, entry: ConfigEntry) -> None
     if saved_interval(entry) >= MIN_UPDATE_INTERVAL or entry.pref_disable_polling:
         ir.async_delete_issue(hass, DOMAIN, ISSUE_INVALID_INTERVAL)
         return
-    ir.async_create_issue(
+    _async_create_issue(
         hass,
         DOMAIN,
         ISSUE_INVALID_INTERVAL,
