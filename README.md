@@ -87,7 +87,6 @@ Choose the best mode during setup or change it anytime in the Options Flow:
     - Synchronizes all available scenes per selected home structure.
     - Personal Google Assistant voice routines or trigger scripts without an executable cloud scene endpoint can be dispatched anytime via the [Google Assistant SDK](https://www.home-assistant.io/integrations/google_assistant_sdk/) (`google_assistant_sdk.send_text_command`).
 
-
   - **Security Systems**: Arm home, arm away, disarm Nest Secure and security alarms (`alarm_control_panel`).
   - **Sensors & Doorbells**: Motion, occupancy, contact, presence, sound, and doorbell press binary sensors (`binary_sensor`).
 
@@ -95,7 +94,6 @@ Choose the best mode during setup or change it anytime in the Options Flow:
   - **Nest Aware Sound & Smoke/CO Alarm Sensing**: Acoustic smoke alarm, carbon monoxide, and glass break detection binary sensors for Nest speakers (`binary_sensor.xxx_rauch_co_alarmton`, disabled by default).
   - **Nest Aware Familiar Face Library**: Sensor exposing recognized familiar face names and counts per household (`sensor.xxx_bekannte_gesichter`, disabled by default).
   - **Gemini Activity Briefs**: Daily AI-generated activity summaries from Google Home Gemini AI (`sensor.xxx_home_briefs`, disabled by default).
-
 
 - **🔄 Intelligent Home Assistant Loop Prevention & Dynamic Cleanup**:
   - Automatically identifies devices that originated from Home Assistant (e.g., via Nabu Casa / Cloud Sync).
@@ -110,9 +108,6 @@ Choose the best mode during setup or change it anytime in the Options Flow:
     - **`readonly_sensors` (Default & Recommended)**: Cloud devices and specialized speaker/clock traits are represented as clean, descriptive status sensors (`sensor.xxx_status`) with real-world dynamic states (e.g. `on (75%)`, `cleaning`, `docked`). No duplicate control entities are created.
     - **`control_entities`**: Exposes controllable entities (`light`, `fan`, `switch`, `cover`, `vacuum`, `climate`) reflecting live telemetry via Google HomeGraph without dispatching outbound voice commands.
     - **`assistant_sdk_control`**: Dynamically available if the official [Google Assistant SDK](https://www.home-assistant.io/integrations/google_assistant_sdk/) integration is installed. Universal text commands are automatically dispatched (e.g. `"Turn on night light on Wohnzimmer Uhr"`, `"Set fan speed on Bedroom Fan to 50%"`, `"Turn off Living Room Light"`) while maintaining real-time telemetry from Google HomeGraph!
-
-
-
 
 - **⚡ Direct Local Speaker Communication**:
   - **Device identity repair**: Zero, broadcast, and malformed MAC addresses are excluded from device matching. On startup, the integration removes old placeholder MAC connections and repairs unambiguous merges reported in [issue #8](https://github.com/FaserF/ha-googlehome/issues/8), including disabled entities. It saves the affected identities and entity assignments in `.storage/google_home_device_registry_repair.<config_entry_id>` before making changes. Entity IDs and entity settings are preserved. Review areas and automations using device IDs after a split; the original device ID is retained for one device. Incomplete discovery or shared ownership defers the split until a later reload instead of guessing.
@@ -134,7 +129,6 @@ Choose the best mode during setup or change it anytime in the Options Flow:
   - **Native Bus Events**: Automatically fires `google_home_timer_finished` and `google_home_alarm_triggered` on the Home Assistant event bus for easy automations.
   - Dedicated entity services to delete alarms, delete timers, broadcast local announcements, and set alarm volume via automations or dashboard buttons.
 
-
 - **Diagnostics & Network Info**:
   - **Device IP Sensor**: Diagnostic sensor exposing speaker IP, hardware model, availability, and tokens.
   - **Wi-Fi Network Sensor**: Shows connected Wi-Fi SSID with signal strength (RSSI in dBm) and IP in attributes.
@@ -151,12 +145,14 @@ Choose the best mode during setup or change it anytime in the Options Flow:
 ### Via Home Assistant Marketplace (fka HACS) (Recommended)
 
 [![Open your Home Assistant instance and open the repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=FaserF&repository=ha-googlehome&category=integration)
+
 1. Click the "Add Repository" button above, or open **Marketplace** (or **Home Assistant Marketplace (fka HACS)** in older versions) in Home Assistant.
 2. Click on the 3 dots in the top right corner and select **Custom repositories**.
 3. Add the repository URL: `https://github.com/FaserF/ha-googlehome` with category **Integration**.
 4. Search for **Google Home**, click **Download**, and restart Home Assistant.
 
 ### Manual Installation
+
 1. Download `google_home.zip` from the [Latest Release](https://github.com/FaserF/ha-googlehome/releases).
 2. Unpack and copy the `custom_components/google_home` folder to your Home Assistant `custom_components` directory.
 3. Restart Home Assistant.
@@ -276,6 +272,7 @@ Both integrations share the same `google_home` domain and the same underlying li
 2. Select your preferred authentication method:
 
 ### Option 1: Token Authentication (Recommended - 100% Reliable)
+
 1. Open **[accounts.google.com/EmbeddedSetup](https://accounts.google.com/EmbeddedSetup)** in your browser and log in with your Google account.
 2. *Note*: The final page will remain on a loading/blank screen (this is normal and indicates the token was created!).
 3. Press **F12** (Developer Tools) -> **Application** (or Storage) -> **Cookies** (`https://accounts.google.com`).
@@ -286,6 +283,7 @@ Both integrations share the same `google_home` domain and the same underlying li
 *(If you already have a permanent Master Token starting with `aas_et/...`, you can also paste it directly into the Token field).*
 
 ### Option 2: Google Home Token Hub Add-on (Automated Setup)
+
 1. Install and start the **[Google Home Token Hub Add-on](https://github.com/FaserF/hassio-addons/tree/master/googlehome)** from the [FaserF Add-on Repository](https://github.com/FaserF/hassio-addons).
 2. The Home Assistant integration will auto-discover the running add-on and prompt you to log in directly via the HA dialog.
 3. Once the token is acquired, the integration offers you the option to automatically stop or uninstall the add-on to conserve system resources.
@@ -295,6 +293,7 @@ Both integrations share the same `google_home` domain and the same underlying li
 ## 🛠️ Options Flow
 
 You can customize your integration settings at any time without reinstalling:
+
 1. Navigate to **Settings** -> **Devices & Services** -> **Google Home**.
 2. Click **Configure** on the integration card.
 3. Available options:
@@ -315,14 +314,15 @@ You can customize your integration settings at any time without reinstalling:
    - **Master Token**: View or update your Master Token if you refreshed credentials.
 
 ### 📱 Tracked Bluetooth Devices (Subentries)
+
 Track Bluetooth devices (smartphones, fitness trackers, BLE beacons) using your Google Home speakers as distributed room scanners:
+
 1. Navigate to **Settings** -> **Devices & Services** -> **Google Home**.
 2. Click **Add Subentry** (or **Track Bluetooth Device**).
 3. Enter the device **Name**, and either:
    - **IRK (Identity Resolving Key)**: For modern smartphones (iOS & Android) that rotate their Bluetooth MAC address every few minutes for privacy.
    - **Static MAC Address**: For beacon tags, smartwatches, or peripherals with fixed MAC addresses (`AA:BB:CC:DD:EE:FF`).
 4. Set an optional **Additional Departure Delay** (0s to 15m) to prevent brief signal dips from marking the device as away.
-
 
 ---
 
@@ -331,11 +331,14 @@ Track Bluetooth devices (smartphones, fitness trackers, BLE beacons) using your 
 The integration provides both modern Home Assistant **Event Entities** (`event`) and native event bus signals:
 
 ### 1. Modern Event Entities (`event`)
+
 Each speaker provides dedicated event entities that fire state changes when alarms or timers change status:
+
 - **`event.<speaker>_alarm_events`**: Event types: `ringing`, `snoozed`, `stopped`.
 - **`event.<speaker>_timer_events`**: Event types: `ringing`, `stopped`.
 
 Example state-based automation:
+
 ```yaml
 trigger:
   - platform: state
@@ -349,8 +352,11 @@ action:
 ```
 
 ### 2. Event Bus Signals
+
 Legacy event bus events remain supported:
+
 - **`google_home_timer_finished`**: Fired when a timer finishes on a speaker. Includes `label`, `duration`, and `duration_seconds`.
+
   ```yaml
   trigger:
     - platform: event
@@ -359,7 +365,9 @@ Legacy event bus events remain supported:
         device_name: "Kitchen Speaker"
         label: "pizza in oven"
   ```
+
 - **`google_home_alarm_triggered`**: Fired when an alarm goes off.
+
   ```yaml
   trigger:
     - platform: event
@@ -399,6 +407,7 @@ Legacy event bus events remain supported:
 ## ❤️ Support & Sponsoring
 
 If you appreciate this integration and want to support ongoing maintenance:
+
 - [GitHub Sponsors](https://github.com/sponsors/FaserF)
 - [PayPal](https://paypal.me/FaserF)
 
@@ -409,6 +418,7 @@ If you appreciate this integration and want to support ongoing maintenance:
 A huge thank you to **[@leikoilja](https://github.com/leikoilja)**, **[@KapJI](https://github.com/KapJI)**, **[@IoannisArmamentos](https://github.com/IoannisArmamentos)**, **[@Lash-L](https://github.com/Lash-L)**, **[@marcusds](https://github.com/marcusds)**, **[@nikwilliamson](https://github.com/nikwilliamson)**, and the entire community of contributors to the original [ha-google-home](https://github.com/leikoilja/ha-google-home) repository.
 
 The original concept, reverse engineering, and foundational local API interactions were pioneered by their outstanding work. In particular, this integration incorporates and adapts key features, bug fixes, and improvements introduced across upstream releases (v1.14.0 through v1.17.0+):
+
 - **Event Entities**: Dedicated `event` platform for speaker alarm & timer state transitions (`ringing`, `snoozed`, `stopped`).
 - **Bulk Action Services**: `delete_all_alarms` and `delete_all_timers` entity services with instant UI action buttons.
 - **Diagnostic Attributes**: Live device telemetry integrated directly into existing entities (device uptime, Wi-Fi SSID, Wi-Fi RSSI signal strength, BSSID, and remaining duration for paused timers).
@@ -418,7 +428,6 @@ The original concept, reverse engineering, and foundational local API interactio
 - **Global Localization**: Community translation files spanning 27 languages.
 
 ---
-
 
 ## 🔌 Recommended Hardware & Ecosystem Links
 
