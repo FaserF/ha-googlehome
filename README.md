@@ -119,7 +119,7 @@ Choose the best mode during setup or change it anytime in the Options Flow:
 - **Native User-Friendly Configuration**:
   - Clear multi-step Config Flow:
     - **Token Authentication (Recommended)**: 100% reliable 30-second setup using a browser token from Google setup page, automatically exchanged for a permanent Master Token.
-    - **[Google Home Token Hub Add-on](https://github.com/FaserF/hassio-addons/tree/master/googlehome)**: Automatic setup via Add-on (auto-detected, edge & stable).
+    - **[Google Auth Hub Add-on](https://github.com/FaserF/hassio-addons/tree/master/googlehome)** *(formerly Google Home Token Hub)*: Automatic setup via Add-on (auto-discovered via Supervisor, auto-wakes when stopped, in-HA login/2FA + Live Browser Ingress fallback, silent background token recovery, and 4-option Reauth/Reconfigure wizard).
 
 - **Alarm & Timer Management**:
   - **Next Alarm Sensor**: Native timestamp sensor (`datetime | None`) with full alarm list, repeat days, and status in state attributes.
@@ -282,11 +282,13 @@ Both integrations share the same `google_home` domain and the same underlying li
 
 *(If you already have a permanent Master Token starting with `aas_et/...`, you can also paste it directly into the Token field).*
 
-### Option 2: Google Home Token Hub Add-on (Automated Setup)
+### Option 2: Google Auth Hub Add-on (Automated Setup)
 
-1. Install and start the **[Google Home Token Hub Add-on](https://github.com/FaserF/hassio-addons/tree/master/googlehome)** from the [FaserF Add-on Repository](https://github.com/FaserF/hassio-addons).
-2. The Home Assistant integration will auto-discover the running add-on and prompt you to log in directly via the HA dialog.
-3. Once the token is acquired, the integration offers you the option to automatically stop or uninstall the add-on to conserve system resources.
+1. Install the **[Google Auth Hub Add-on](https://github.com/FaserF/hassio-addons/tree/master/googlehome)** *(formerly Google Home Token Hub)* from the [FaserF Add-on Repository](https://github.com/FaserF/hassio-addons).
+2. Home Assistant automatically discovers the add-on via Supervisor — or if it is stopped, selecting the **Google Auth Hub Add-on** method in the Config Flow automatically wakes it up.
+3. Log in directly inside the Home Assistant dialog (Email + Password, direct token, or toggle **Open Google Auth Hub Ingress Web UI** for the interactive Live Browser with 2FA/CAPTCHA support).
+4. Once the Master Token is acquired, the integration lets you stop or uninstall the add-on to conserve RAM/CPU, or keep it running for silent background token recovery.
+5. **Re-authentication & Account Switching**: Use the **Reconfigure** menu (or the **Re-authenticate / Switch Account now** toggle in Options) at any time for a guided 4-option wizard: sync from a running add-on, log in directly in HA, open the Ingress Live Browser, or enter a token manually.
 
 ---
 
@@ -312,6 +314,7 @@ You can customize your integration settings at any time without reinstalling:
    - **Bluetooth Tracking**: Enable or disable local Bluetooth presence scanning on Google Home speakers.
    - **Speakers excluded from Bluetooth scanning**: Exclude individual speakers from scanning.
    - **Master Token**: View or update your Master Token if you refreshed credentials.
+   - **Re-authenticate / Switch Account now**: Trigger the guided 4-option re-authentication wizard directly from Options.
 
 ### 📱 Tracked Bluetooth Devices (Subentries)
 

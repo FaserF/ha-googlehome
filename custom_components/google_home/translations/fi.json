@@ -2,18 +2,10 @@
   "config": {
     "step": {
       "user": {
-        "title": "Kirjaudu Googleen",
-        "description": "Tämä integraatio toimii Googlen kaiuttimien ja näyttöjen, kuten Nest Minin, Nest Audion ja Nest Hubin, kanssa. Se ei lisää muita Google Home ‑sovelluksen laitteita.\n\nValitse, miten kirjaudut Google-tilille, joka on kotisi jäsen. Ohjeita: {docs_url}.",
+        "title": "Google Home Setup",
+        "description": "{discovery_intro}{addon_info_hint}Google requires authentication to communicate with your Google Home speakers and HomeGraph devices.\n\n### 🔐 Choose an authentication method:\n- **Token (Master Token / Web OAuth Token)**: 100% reliable, recommended by Google Home community.\n- **Google Auth Hub Add-on**: Automatic setup via Add-on (auto-detected, auto-starts via Supervisor, includes Live Browser).",
         "data": {
           "auth_method": "Authentication Method"
-        },
-        "menu_options": {
-          "browser": "Kirjautuminen selaimella (suositeltu)",
-          "master_token": "Päätunniste"
-        },
-        "menu_option_descriptions": {
-          "browser": "Kirjaudu Googleen tietokoneen selaimella ja liitä sitten eväste.",
-          "master_token": "Liitä päätunniste, joka sinulla jo on."
         }
       },
       "token": {
@@ -40,8 +32,8 @@
         }
       },
       "addon": {
-        "title": "Connect with Google Home Add-on",
-        "description": "Ensure the **Google Home Token Hub** Add-on is installed and running.",
+        "title": "Connect with Google Auth Hub Add-on",
+        "description": "Ensure the **Google Auth Hub** Add-on is installed and running.",
         "data": {
           "addon_host": "Add-on Host",
           "addon_port": "Add-on Port"
@@ -49,15 +41,17 @@
       },
       "addon_login": {
         "title": "Add-on Login",
-        "description": "{discovery_intro}Enter your Google account email and password. The Add-on will automatically authenticate and acquire your Master Token in the background.",
+        "description": "{discovery_intro}Enter your Google email and password, or provide a token directly (`aas_et/...` or `oauth2_4/...`). Alternatively check **Open Google Auth Hub Ingress Web UI** for interactive Live Browser login.\n\nManual token fallback: [{setup_url}]({setup_url})",
         "data": {
           "username": "Google Account Email",
-          "password": "Password"
+          "password": "Password (optional if providing token or using Ingress)",
+          "master_token": "Master / OAuth Token (optional: aas_et/... or oauth2_4/...)",
+          "open_ingress": "Open Google Auth Hub Ingress Web UI (Live Browser)"
         }
       },
       "addon_existing": {
         "title": "Existing Master Token Found",
-        "description": "An active Master Token for **{email}** was detected in the Google Home Token Hub Add-on.\n\nWould you like to use this existing token or generate a new one?",
+        "description": "An active Master Token for **{email}** was detected in the Google Auth Hub Add-on.\n\nWould you like to use this existing token or generate a new one?",
         "data": {
           "existing_action": "Action"
         }
@@ -66,7 +60,8 @@
         "title": "Google Authentication in Progress",
         "description": "{two_factor_instruction}",
         "data": {
-          "two_factor_code": "Verification Code (SMS / Authenticator App)"
+          "two_factor_code": "Verification Code (SMS / Authenticator App)",
+          "open_ingress": "Switch to Google Auth Hub Ingress Web UI (Live Browser)"
         }
       },
       "addon_action": {
@@ -78,16 +73,16 @@
       },
       "reauth_addon": {
         "title": "New Master Token Detected",
-        "description": "A new active Google Home Master Token for **{username}** was detected from the Google Home Token Hub Add-on.\n\nWould you like to automatically apply this token to restore integration functionality?",
+        "description": "A new active Google Home Master Token for **{username}** was detected from the Google Auth Hub Add-on.\n\nWould you like to automatically apply this token to restore integration functionality?",
         "data": {
           "reauth_action": "Action"
         }
       },
       "reauth_confirm": {
         "title": "Reauthenticate Google Home",
-        "description": "Your Google Home master token for **{username}** has expired or is invalid.\n\nPlease generate a new token and enter it below:\n1. Open [{setup_url}]({setup_url}) and log in with your Google account.\n2. In Developer Tools -> Application -> Cookies ({cookies_url}), copy the **oauth_token** value (or provide an `aas_et/...` master token).\n3. Paste the token below.",
+        "description": "✅ An active Google Auth Hub session was detected on `{addon_host}:{addon_port}` for **{username}**.\n\nChoose how to refresh or switch your Google credentials:",
         "data": {
-          "master_token": "Token (oauth2_4/... or aas_et/...)"
+          "reauth_action": "Authentication Method"
         }
       },
       "browser": {
@@ -151,6 +146,25 @@
         "data_description": {
           "master_token": "Alkaa merkkijonolla aas_et/"
         }
+      },
+      "addon_ingress": {
+        "title": "Google Auth Hub — Interactive Login",
+        "description": "Complete your Google sign-in, 2FA, or browser verification inside the interactive **Google Auth Hub** Live Browser:\n\n👉 [Open Google Auth Hub Web UI]({ingress_url})\n\nOnce logged in there, click **Submit** below to automatically import your Master Token.",
+        "data": {}
+      },
+      "reauth_confirm_no_session": {
+        "title": "Reauthenticate Google Home",
+        "description": "⚠️ Google Auth Hub is reachable on `{addon_host}:{addon_port}`, but no active Master Token is stored yet for **{username}**.\n\nChoose how to re-authenticate:",
+        "data": {
+          "reauth_action": "Authentication Method"
+        }
+      },
+      "reauth_confirm_offline": {
+        "title": "Reauthenticate Google Home",
+        "description": "Google Home needs fresh authentication for **{username}** (Google Auth Hub Add-on was not reachable at `{addon_host}:{addon_port}`).\n\nChoose how to re-authenticate:",
+        "data": {
+          "reauth_action": "Authentication Method"
+        }
       }
     },
     "error": {
@@ -159,8 +173,8 @@
       "invalid_master_token": "The token provided is invalid or expired. Please generate a fresh token from {setup_url}.",
       "missing_email_for_oauth": "Please enter your Google Account Email above.",
       "missing_credentials": "Please enter your credentials.",
-      "addon_not_logged_in": "The Google Home Add-on is running, but no token has been entered yet.",
-      "cannot_connect_addon": "Could not connect to Google Home Add-on. Make sure it is installed and running.",
+      "addon_not_logged_in": "The Google Auth Hub Add-on is running, but no token has been entered yet.",
+      "cannot_connect_addon": "Could not connect to Google Auth Hub Add-on. Make sure it is installed and running.",
       "invalid_auth": "Invalid email address or credentials. Please verify your data.",
       "assistant_sdk_missing": "The official Google Assistant SDK integration is not installed or configured in Home Assistant. Please set up the Google Assistant SDK integration before enabling Assistant SDK control mode.",
       "unknown": "An unexpected error occurred. Please check Home Assistant logs.",
@@ -172,17 +186,19 @@
       "oauth-token-format": "Tämä ei ole oauth_token-eväste. Sen arvo alkaa merkkijonolla oauth2_4/.",
       "master-token-format": "Päätunniste alkaa merkkijonolla aas_et/ ja on {token_length} merkkiä pitkä. Kopioi koko tunniste.",
       "other-account": "Kirjauduit eri Google-tilille, joten mitään ei muutettu. Kirjaudu tilille, jota tämä integraatio käyttää. Jos haluat käyttää sen sijaan toista tiliä, poista integraatio ja lisää se uudelleen.",
-      "no-home-selected": "Valitse vähintään yksi koti."
+      "no-home-selected": "Valitse vähintään yksi koti.",
+      "addon_no_session": "The Google Auth Hub Add-on has no active Master Token stored yet. Please log in first."
     },
     "abort": {
       "reauth_successful": "Re-authentication was successful. Your Google Home devices are now updated.",
       "single_instance_allowed": "Only a single Google Home integration instance is allowed.",
       "already_configured": "Google Home is already configured.",
       "already_in_progress": "A Google Home setup is already in progress. Please complete or cancel it first.",
-      "cannot_connect": "Cannot connect to the Google Home Token Hub Add-on. Make sure the Add-on is running.",
+      "cannot_connect": "Cannot connect to the Google Auth Hub Add-on. Make sure the Add-on is running.",
       "no_devices_found": "No Google Home devices found on the local network.",
       "migrated_from_leikoilja": "Your existing leikoilja/ha-google-home configuration has been automatically migrated. All your devices continue to work. You can switch to Hybrid mode in the Options Flow to gain cloud device support.",
-      "no-home": "Googlen mukaan tämä tili ei ole minkään kodin jäsen, joten lisättäviä kaiuttimia tai näyttöjä ei ole. Kutsu Google Home ‑sovelluksessa tili kotiin, jossa laitteesi ovat, hyväksy kutsu ja lisää sitten integraatio uudelleen. Google Workspace ‑tiliä ei voi kutsua, joten lisää integraatio sen sijaan Gmail-tilillä, joka on kodin jäsen. Lisätietoja on osoitteessa {docs_url}."
+      "no-home": "Googlen mukaan tämä tili ei ole minkään kodin jäsen, joten lisättäviä kaiuttimia tai näyttöjä ei ole. Kutsu Google Home ‑sovelluksessa tili kotiin, jossa laitteesi ovat, hyväksy kutsu ja lisää sitten integraatio uudelleen. Google Workspace ‑tiliä ei voi kutsua, joten lisää integraatio sen sijaan Gmail-tilillä, joka on kodin jäsen. Lisätietoja on osoitteessa {docs_url}.",
+      "reconfigure_successful": "Google Home configuration and credentials were updated."
     }
   },
   "options": {
@@ -202,7 +218,8 @@
           "excluded_services": "Linked services to exclude",
           "known_hosts": "Tunnetut isännät",
           "update_interval": "Päivitysväli (sekunteina)",
-          "homes": "Kodit"
+          "homes": "Kodit",
+          "trigger_reauth": "Re-authenticate / Switch Account now (opens guided login flow)"
         },
         "data_description": {
           "excluded_services": "Devices and routines from the selected services will not be imported. Leave empty to include all services.",
@@ -226,8 +243,12 @@
       }
     },
     "error": {
-      "known-host-not-ip": "Anna vain IP-osoitteita, kuten 192.168.1.20.",
-      "no-home-selected": "Valitse vähintään yksi koti."
+      "known-host-not-ip": "Enter IP addresses only, such as 192.168.1.20.",
+      "invalid_token": "The provided token is invalid or expired.",
+      "assistant_sdk_missing": "The official Google Assistant SDK integration is not installed or configured in Home Assistant. Please set up the Google Assistant SDK integration before enabling Assistant SDK control mode."
+    },
+    "abort": {
+      "reauth_started": "Re-authentication started. Please follow the Re-authentication prompt on the Google Home integration card (Settings → Devices & Services)."
     }
   },
   "entity": {
@@ -290,7 +311,7 @@
     "auth_method": {
       "options": {
         "token": "Token (Master Token / Web OAuth Token) [Recommended]",
-        "addon": "Google Home Token Hub Add-on (Ingress Hub)"
+        "addon": "Google Auth Hub Add-on (Ingress Hub & Live Browser)"
       }
     },
     "addon_action": {
@@ -302,6 +323,10 @@
     },
     "reauth_action": {
       "options": {
+        "sync": "Sync token from running Google Auth Hub Add-on (Recommended)",
+        "in_ha": "Log in directly inside Home Assistant (via Google Auth Hub)",
+        "ingress": "Open Google Auth Hub Ingress Web UI (Live Browser)",
+        "manual": "Enter OAuth / Master Token manually",
         "apply_addon_token": "Apply new Master Token from Add-on (Recommended)",
         "enter_manually": "Enter token manually"
       }
