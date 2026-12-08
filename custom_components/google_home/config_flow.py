@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from typing import Any
-
-import aiohttp
 
 try:
     import probatio as vol
@@ -30,14 +27,16 @@ from homeassistant.helpers.selector import (
 )
 from homeassistant.helpers.service_info.hassio import HassioServiceInfo
 
+from .addon_client import GoogleHomeAddonClient
 from .addon_flow import AddonFlowMixin
 from .api import GlocaltokensApiClient
 from .const import (
-    ADDON_CONTAINER_HOSTS,
+    ADDON_STORE_URL,
     AUTH_METHOD_ADDON,
     AUTH_METHOD_TOKEN,
     CONF_ADDON_HOST,
     CONF_ADDON_PORT,
+    CONF_ADDON_SLUG,
     CONF_AUTH_METHOD,
     CONF_EXCLUDED_SERVICES,
     CONF_IGNORE_HA_SYNCED_DEVICES,
@@ -61,13 +60,9 @@ from .const import (
     THIRD_PARTY_MODE_DIRECT_CLOUD,
     THIRD_PARTY_MODE_READONLY,
 )
-from .exceptions import (
-    AuthenticationFailed,
-    InvalidMasterToken,
-)
+from .exceptions import AuthenticationFailed, InvalidMasterToken
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
-
 
 from .options_flow import GoogleHomeOptionsFlowHandler, _async_service_options  # noqa: E402
 from .reauth_flow import ReauthFlowMixin  # noqa: E402
@@ -93,34 +88,27 @@ class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=
         self._master_token: str | None = None
         self._addon_host: str = DEFAULT_ADDON_HOST
         self._addon_port: int = DEFAULT_ADDON_PORT
+        self._addon_slug: str | None = None
+        self._auth_method: str = AUTH_METHOD_TOKEN
         self._errors: dict[str, str] = {}
         self._discovered_device_name: str | None = None
         self._discovery_source: str = "manual"
 
     async def _async_probe_addon(self) -> tuple[str | None, dict[str, Any] | None]:
-        """Probe potential add-on hosts (stable, edge, local) concurrently to find active addon instantly."""
+        """Probe potential Google Auth Hub add-on hosts concurrently."""
         session = async_get_clientsession(self.hass)
-
-        async def _check_host(host: str) -> tuple[str, dict[str, Any]] | None:
-            url = f"http://{host}:{DEFAULT_ADDON_PORT}/api/v1/session"
-            try:
-                async with session.get(
-                    url, timeout=aiohttp.ClientTimeout(total=0.5)
-                ) as resp:
-                    if resp.status == 200:
-                        data = await resp.json()
-                        return host, data
-            except Exception:
-                pass
-            return None
-
-        results = await asyncio.gather(
-            *[_check_host(h) for h in ADDON_CONTAINER_HOSTS], return_exceptions=True
+        client = GoogleHomeAddonClient(
+            self.hass,
+            default_host=self._addon_host,
+            default_port=self._addon_port,
+            session=session,
         )
-        for res in results:
-            if isinstance(res, tuple) and res is not None:
-                return res
-        return None, None
+        found_host, data = await client.async_fetch_session(
+            preferred_host=self._addon_host, port=self._addon_port
+        )
+        if found_host and data and data.get("addon_slug"):
+            self._addon_slug = str(data["addon_slug"])
+        return found_host, data
 
     async def async_step_hassio(
         self, discovery_info: HassioServiceInfo
@@ -130,14 +118,17 @@ class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=
             return self.async_abort(reason="already_configured")
 
         _LOGGER.info(
-            "Supervisor auto-discovered Google Home Add-on: %s", discovery_info
+            "Supervisor auto-discovered Google Auth Hub Add-on: %s", discovery_info
         )
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
 
         self._discovery_source = "hassio"
-        host = discovery_info.config.get("host", DEFAULT_ADDON_HOST)
+        self._auth_method = AUTH_METHOD_ADDON
+        host = str(discovery_info.config.get("host", DEFAULT_ADDON_HOST))
         port = int(discovery_info.config.get("port", DEFAULT_ADDON_PORT))
+        if slug := discovery_info.config.get("slug"):
+            self._addon_slug = str(slug)
         return await self._async_connect_addon(host, port)
 
     async def async_step_zeroconf(self, discovery_info: Any) -> ConfigFlowResult:
@@ -145,16 +136,13 @@ class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=
         if self._async_current_entries():
             return self.async_abort(reason="already_configured")
 
-        # Ensure only a single discovery flow / card is presented for the domain
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
 
-        # Abort if another discovery flow for google_home is already pending
         for progress in self._async_in_progress(include_uninitialized=True):
             if progress.get("flow_id") != self.flow_id:
                 return self.async_abort(reason="already_in_progress")
 
-        # Extract device friendly name from mDNS properties ('fn') if available
         device_name = "Google Home"
         properties = getattr(discovery_info, "properties", {})
         if isinstance(properties, dict) and "fn" in properties:
@@ -170,14 +158,8 @@ class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=
         self._discovered_device_name = device_name
         self.context["title_placeholders"] = {"name": device_name}
 
-        # Check if the Google Home Token Hub Add-on is running on the system
         found_host, _ = await self._async_probe_addon()
         if found_host:
-            _LOGGER.info(
-                "Zeroconf discovered %s and detected active Google Home Add-on at %s",
-                device_name,
-                found_host,
-            )
             self._discovery_source = "zeroconf_with_addon"
             return await self._async_connect_addon(found_host, DEFAULT_ADDON_PORT)
 
@@ -185,88 +167,99 @@ class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=
         return await self.async_step_user()
 
     def _async_abort_discovery_flows(self) -> None:
-        """Abort any in-progress discovery flows (zeroconf/hassio) that are NOT this flow.
-
-        This allows the user to always start a fresh manual flow even when a
-        discovery-triggered flow is stuck in progress (e.g. user cancelled zeroconf
-        setup mid-way but HA still has the flow in its queue).
-        """
+        """Abort stale discovery flows so manual setup always proceeds cleanly."""
         current_flow_id = self.flow_id
         for progress in self._async_in_progress(include_uninitialized=True):
             flow_id = progress.get("flow_id")
             if flow_id and flow_id != current_flow_id:
                 source = progress.get("context", {}).get("source", "")
                 if source in ("zeroconf", "hassio", "discovery", "ssdp", "mqtt"):
-                    _LOGGER.debug(
-                        "Aborting stale %s discovery flow %s to allow manual setup",
-                        source,
-                        flow_id,
-                    )
                     self.hass.config_entries.flow.async_abort(flow_id)
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Handle the initial setup step: select authentication method."""
+        """Handle initial setup step with live add-on detection (Trade Republic parity)."""
         self._errors = {}
-
-        # Abort any lingering discovery flows so the user can always proceed manually.
-        if self.source == "user":
+        if getattr(self, "source", "") == "user":
             self._async_abort_discovery_flows()
-
-        addon_info_hint = ""
-        found_host, addon_session = await self._async_probe_addon()
-
-        # If an active master token was already generated in the addon, offer 1-click adoption
-        if user_input is None and not self._master_token:
-            if (
-                found_host
-                and addon_session
-                and addon_session.get("master_token")
-                and addon_session.get("email")
-            ):
-                _LOGGER.info(
-                    "Detected active Google Home Token Hub session for %s at %s - offering 1-click adoption",
-                    addon_session.get("email"),
-                    found_host,
-                )
-                self._addon_host = found_host
-                self._username = addon_session.get("email")
-                self._master_token = addon_session.get("master_token")
-                return await self.async_step_addon_existing()
-
-        if found_host:
-            addon_info_hint = (
-                "ℹ️ **Google Home Token Hub Add-on detected** (running without active token yet).\n"
-                "- Open the [Google Home Token Hub Add-on UI](/hassio/ingress/googlehome) to generate your Master Token with 2FA support.\n\n"
-            )
-        else:
-            addon_info_hint = (
-                "💡 **Tip**: You can use the [Google Home Token Hub Add-on](https://github.com/FaserF/hassio-addons/tree/master/googlehome) "
-                "to easily generate your token and 2FA keys directly inside Home Assistant, or proceed manually with a token below.\n\n"
-            )
 
         if user_input is not None:
             method = user_input.get(CONF_AUTH_METHOD, AUTH_METHOD_TOKEN)
+            self._auth_method = method
             if method == AUTH_METHOD_TOKEN:
                 return await self.async_step_token()
             if method == AUTH_METHOD_ADDON:
                 return await self.async_step_addon()
 
+        found_host, addon_session = await self._async_probe_addon()
+
+        if (
+            user_input is None
+            and not self._master_token
+            and found_host
+            and addon_session
+            and addon_session.get("master_token")
+            and addon_session.get("email")
+        ):
+            self._auth_method = AUTH_METHOD_ADDON
+            self._addon_host = found_host
+            self._username = str(addon_session.get("email"))
+            self._master_token = str(addon_session.get("master_token"))
+            return await self.async_step_addon_existing()
+
+        stopped_info: dict[str, Any] | None = None
+        if not found_host:
+            try:
+                client = GoogleHomeAddonClient(
+                    self.hass, session=async_get_clientsession(self.hass)
+                )
+                stopped_info = await client.async_find_supervisor_addon()
+                if stopped_info and stopped_info.get("slug"):
+                    self._addon_slug = str(stopped_info["slug"])
+            except Exception as err:
+                _LOGGER.debug("Supervisor add-on check skipped: %s", err)
+
+        is_de = str(
+            getattr(getattr(self.hass, "config", None), "language", "en") or "en"
+        ).startswith("de")
+
+        if found_host:
+            self._addon_host = found_host
+            addon_info_hint = (
+                f"✅ **Google Auth Hub Add-on erkannt** unter `{found_host}:{self._addon_port}`.\n\n"
+                if is_de
+                else f"✅ **Google Auth Hub Add-on detected** at `{found_host}:{self._addon_port}`.\n\n"
+            )
+            default_method = AUTH_METHOD_ADDON
+        elif stopped_info:
+            addon_info_hint = (
+                "🟡 **Google Auth Hub Add-on installiert (gestoppt)** — wird bei Auswahl automatisch gestartet.\n\n"
+                if is_de
+                else "🟡 **Google Auth Hub Add-on installed (stopped)** — will start automatically when selected.\n\n"
+            )
+            default_method = AUTH_METHOD_ADDON
+        else:
+            addon_info_hint = (
+                f"ℹ️ **Google Auth Hub Add-on nicht gefunden.**\n"
+                f"Das Add-on erleichtert die 2FA-Anmeldung & Token-Verwaltung direkt in Home Assistant: "
+                f"[Add-on Repository öffnen]({ADDON_STORE_URL}).\n\n"
+                if is_de
+                else f"ℹ️ **Google Auth Hub Add-on not found.**\n"
+                f"Using the Add-on enables effortless 2FA login directly inside Home Assistant: "
+                f"[Open Add-on Repository]({ADDON_STORE_URL}).\n\n"
+            )
+            default_method = AUTH_METHOD_TOKEN
+
         data_schema = vol.Schema(
             {
-                vol.Required(
-                    CONF_AUTH_METHOD, default=AUTH_METHOD_TOKEN
-                ): SelectSelector(
+                vol.Required(CONF_AUTH_METHOD, default=default_method): SelectSelector(
                     SelectSelectorConfig(
-                        options=[
-                            AUTH_METHOD_TOKEN,
-                            AUTH_METHOD_ADDON,
-                        ],
+                        options=[AUTH_METHOD_ADDON, AUTH_METHOD_TOKEN],
                         translation_key="auth_method",
-                        mode=SelectSelectorMode.DROPDOWN,
+                        mode=SelectSelectorMode.LIST,
                     )
-                ),
+                )
             }
         )
 
@@ -289,16 +282,15 @@ class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=
     async def async_step_token(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Handle Token authentication (Master Token or Web OAuth Token)."""
+        """Handle manual Token authentication (Master Token or Web OAuth Token)."""
         self._errors = {}
 
-        # If not already probed, check if add-on has token available for pre-filling
         if not self._master_token:
             found_host, addon_session = await self._async_probe_addon()
             if found_host and addon_session and addon_session.get("master_token"):
-                self._master_token = addon_session.get("master_token")
+                self._master_token = str(addon_session.get("master_token"))
                 if not self._username and addon_session.get("email"):
-                    self._username = addon_session.get("email")
+                    self._username = str(addon_session.get("email"))
 
         data_schema = vol.Schema(
             {
@@ -324,7 +316,6 @@ class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=
                     master_token=master_token,
                 )
                 try:
-                    # If user provided a web OAuth token (oauth2_4/... or 1//...), exchange it
                     if master_token.startswith("oauth2_4/") or master_token.startswith(
                         "1//"
                     ):
@@ -332,11 +323,8 @@ class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=
                         client.master_token = master_token
                         client._client.master_token = master_token
 
-                    # Validate token by retrieving access token
                     await client.get_access_token()
-                except AuthenticationFailed:
-                    self._errors["base"] = "invalid_master_token"
-                except InvalidMasterToken:
+                except (AuthenticationFailed, InvalidMasterToken):
                     self._errors["base"] = "invalid_master_token"
                 except Exception as err:
                     _LOGGER.exception("Unexpected error validating token: %s", err)
@@ -344,6 +332,19 @@ class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=
                 else:
                     self._master_token = master_token
                     self._username = username
+                    self._auth_method = AUTH_METHOD_TOKEN
+
+                    # Best-effort two-way sync to running Google Auth Hub Add-on
+                    try:
+                        addon_client = GoogleHomeAddonClient(self.hass, session=session)
+                        await addon_client.async_push_token(username, master_token)
+                    except Exception as sync_err:
+                        _LOGGER.debug("Two-way token sync skipped: %s", sync_err)
+
+                    if self._is_reauth_or_reconfigure():
+                        return await self._async_finish_reauth(
+                            master_token, username, AUTH_METHOD_TOKEN
+                        )
                     return await self.async_step_mode()
 
         return self.async_show_form(
@@ -356,10 +357,24 @@ class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=
             },
         )
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Handle reconfiguration initiated from the integration menu."""
+        entry = self._get_target_entry()
+        if entry:
+            self._username = str(entry.data.get(CONF_USERNAME, ""))
+            self._addon_host = str(entry.data.get(CONF_ADDON_HOST, DEFAULT_ADDON_HOST))
+            self._addon_port = int(entry.data.get(CONF_ADDON_PORT, DEFAULT_ADDON_PORT))
+            self._addon_slug = entry.data.get(CONF_ADDON_SLUG)
+        if user_input is None:
+            await self._async_wake_addon_if_stopped()
+        return await self.async_step_reauth_confirm(user_input)
+
     async def async_step_mode(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Step to select operation mode (Local & Cloud, Local only, Cloud only), home selection, and HA entity filtering."""
+        """Select operation mode, home selection, and HA entity filtering."""
         if user_input is not None:
             mode = user_input.get(CONF_OPERATION_MODE, MODE_HYBRID)
             third_party_mode = user_input.get(
@@ -373,8 +388,6 @@ class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=
                 CONF_MUTE_SDK_NIGHTLIGHT, DEFAULT_MUTE_SDK_NIGHTLIGHT
             )
 
-            # Use normalized Google Account email as unique_id to allow multiple distinct accounts
-            # while preventing duplicates of the same account
             account_unique_id = (
                 self._username.strip().lower()
                 if self._username
@@ -382,26 +395,28 @@ class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=
             )
             await self.async_set_unique_id(account_unique_id)
             self._abort_if_unique_id_configured()
+            entry_data: dict[str, Any] = {
+                CONF_AUTH_METHOD: self._auth_method,
+                CONF_USERNAME: self._username,
+                CONF_MASTER_TOKEN: self._master_token,
+                CONF_OPERATION_MODE: mode,
+                CONF_THIRD_PARTY_ENTITY_MODE: third_party_mode,
+                CONF_MUTE_SDK_NIGHTLIGHT: mute_sdk_nightlight,
+                CONF_IGNORE_HA_SYNCED_DEVICES: ignore_ha,
+                CONF_SELECTED_HOMES: selected_homes,
+                CONF_EXCLUDED_SERVICES: user_input.get(CONF_EXCLUDED_SERVICES, []),
+                CONF_ADDON_HOST: self._addon_host,
+                CONF_ADDON_PORT: self._addon_port,
+            }
+            if self._addon_slug:
+                entry_data[CONF_ADDON_SLUG] = self._addon_slug
             return self.async_create_entry(
                 title=f"Google Home ({self._username})"
                 if self._username
                 else "Google Home",
-                data={
-                    CONF_AUTH_METHOD: AUTH_METHOD_TOKEN,
-                    CONF_USERNAME: self._username,
-                    CONF_MASTER_TOKEN: self._master_token,
-                    CONF_OPERATION_MODE: mode,
-                    CONF_THIRD_PARTY_ENTITY_MODE: third_party_mode,
-                    CONF_MUTE_SDK_NIGHTLIGHT: mute_sdk_nightlight,
-                    CONF_IGNORE_HA_SYNCED_DEVICES: ignore_ha,
-                    CONF_SELECTED_HOMES: selected_homes,
-                    CONF_EXCLUDED_SERVICES: user_input.get(CONF_EXCLUDED_SERVICES, []),
-                    CONF_ADDON_HOST: self._addon_host,
-                    CONF_ADDON_PORT: self._addon_port,
-                },
+                data=entry_data,
             )
 
-        # Query available Google Homes for multi-select
         homes_options: list[SelectOptionDict] = []
         if self._master_token:
             try:

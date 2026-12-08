@@ -50,17 +50,20 @@ AUTH_METHOD_CREDENTIALS: Final = "credentials"
 
 CONF_ADDON_HOST: Final = "addon_host"
 CONF_ADDON_PORT: Final = "addon_port"
+CONF_ADDON_SLUG: Final = "addon_slug"
 CONF_ADDON_ACTION: Final = "addon_action"
 DEFAULT_ADDON_HOST: Final = "605cee21_googlehome"
 DEFAULT_ADDON_PORT: Final = 8195
+ADDON_STORE_URL: Final = "https://github.com/FaserF/hassio-addons"
 
 ADDON_CONTAINER_HOSTS: Final = [
-    "605cee21_googlehome",
     "605cee21-googlehome",
-    "edfe50eb_googlehome",
+    "605cee21_googlehome",
     "edfe50eb-googlehome",
+    "edfe50eb_googlehome",
     "local-googlehome",
     "local_googlehome",
+    "googlehome",
     "127.0.0.1",
 ]
 

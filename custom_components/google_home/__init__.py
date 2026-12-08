@@ -15,6 +15,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .addon_client import async_try_recover_token_from_addon
 from .api import GlocaltokensApiClient
 from .cleanup import (
     _async_cleanup_excluded_services,
@@ -149,11 +150,33 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         try:
             await coordinator.async_config_entry_first_refresh()
         except ConfigEntryAuthFailed:
-            raise
+            recovered = await async_try_recover_token_from_addon(hass, entry)
+            if not recovered:
+                raise
+            client.master_token = recovered
+            client._client.master_token = recovered
+            master_token = recovered
+            await coordinator.async_config_entry_first_refresh()
         except (AuthenticationFailed, InvalidMasterToken, TwoFactorRequired) as err:
-            raise ConfigEntryAuthFailed(
-                f"Google Home authentication expired or invalid: {err}"
-            ) from err
+            recovered = await async_try_recover_token_from_addon(hass, entry)
+            if recovered:
+                client.master_token = recovered
+                client._client.master_token = recovered
+                master_token = recovered
+                try:
+                    await coordinator.async_config_entry_first_refresh()
+                except (
+                    AuthenticationFailed,
+                    InvalidMasterToken,
+                    TwoFactorRequired,
+                ) as retry_err:
+                    raise ConfigEntryAuthFailed(
+                        f"Google Home authentication expired or invalid: {retry_err}"
+                    ) from retry_err
+            else:
+                raise ConfigEntryAuthFailed(
+                    f"Google Home authentication expired or invalid: {err}"
+                ) from err
         except Exception as err:
             _LOGGER.warning("Initial local refresh warning: %s", err)
 
@@ -187,11 +210,31 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         try:
             await cloud_coordinator.async_config_entry_first_refresh()
         except ConfigEntryAuthFailed:
-            raise
+            recovered = await async_try_recover_token_from_addon(hass, entry)
+            if not recovered:
+                raise
+            cloud_client.master_token = recovered
+            cloud_client._auth_client.master_token = recovered
+            await cloud_coordinator.async_config_entry_first_refresh()
         except (AuthenticationFailed, InvalidMasterToken, TwoFactorRequired) as err:
-            raise ConfigEntryAuthFailed(
-                f"Google Home Cloud authentication expired or invalid: {err}"
-            ) from err
+            recovered = await async_try_recover_token_from_addon(hass, entry)
+            if recovered:
+                cloud_client.master_token = recovered
+                cloud_client._auth_client.master_token = recovered
+                try:
+                    await cloud_coordinator.async_config_entry_first_refresh()
+                except (
+                    AuthenticationFailed,
+                    InvalidMasterToken,
+                    TwoFactorRequired,
+                ) as retry_err:
+                    raise ConfigEntryAuthFailed(
+                        f"Google Home Cloud authentication expired or invalid: {retry_err}"
+                    ) from retry_err
+            else:
+                raise ConfigEntryAuthFailed(
+                    f"Google Home Cloud authentication expired or invalid: {err}"
+                ) from err
         except Exception as err:
             _LOGGER.warning("Initial cloud refresh warning: %s", err)
 

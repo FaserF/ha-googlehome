@@ -15,6 +15,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .addon_client import async_try_recover_token_from_addon
 from .const import (
     DOMAIN,
     EVENT_ALARM_TRIGGERED,
@@ -83,6 +84,28 @@ class GoogleHomeDataUpdateCoordinator(DataUpdateCoordinator[list[GoogleHomeDevic
         except ConfigEntryAuthFailed:
             raise
         except (AuthenticationFailed, InvalidMasterToken, TwoFactorRequired) as err:
+            recovered = await async_try_recover_token_from_addon(
+                self.hass, getattr(self, "config_entry", None)
+            )
+            if recovered:
+                self.client.master_token = recovered
+                self.client._client.master_token = recovered
+                try:
+                    devices = await self.client.update_google_devices_information()
+                    if devices:
+                        for dev in devices:
+                            self._device_cache[dev.device_id] = dev
+                    await self._async_sync_firmware_versions(devices)
+                    self._check_and_fire_events(devices)
+                    return devices
+                except (
+                    AuthenticationFailed,
+                    InvalidMasterToken,
+                    TwoFactorRequired,
+                ) as retry_err:
+                    raise ConfigEntryAuthFailed(
+                        f"Google Home authentication expired or invalid: {retry_err}"
+                    ) from retry_err
             raise ConfigEntryAuthFailed(
                 f"Google Home authentication expired or invalid: {err}"
             ) from err

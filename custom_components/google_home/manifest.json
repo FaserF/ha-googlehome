@@ -4,6 +4,7 @@
   "after_dependencies": [
     "cast",
     "cloud",
+    "hassio",
     "http",
     "zeroconf"
   ],

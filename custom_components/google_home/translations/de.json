@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Google Home Einrichtung",
-        "description": "{discovery_intro}{addon_info_hint}Google verlangt eine Authentifizierung, um deine Google Home & Nest Lautsprecher und Cloud-Geräte abzufragen.\n\n### 🔐 Wähle deine Anmeldemethode:\n- **Token (Master-Token / Web-OAuth-Token)**: 100% zuverlässig, von der Community empfohlen.\n- **Google Home Token Hub Add-on**: Automatische Einrichtung über das Add-on (Erkennung für Edge & Stable).",
+        "description": "{discovery_intro}{addon_info_hint}Google verlangt eine Authentifizierung, um deine Google Home & Nest Lautsprecher und Cloud-Geräte abzufragen.\n\n### 🔐 Wähle deine Anmeldemethode:\n- **Token (Master-Token / Web-OAuth-Token)**: 100% zuverlässig, von der Community empfohlen.\n- **Google Auth Hub Add-on**: Automatische Einrichtung über das Add-on (Auto-Erkennung, startet automatisch via Supervisor, inkl. Live-Browser).",
         "data": {
           "auth_method": "Anmeldemethode"
         }
@@ -32,8 +32,8 @@
         }
       },
       "addon": {
-        "title": "Mit Google Home Add-on verbinden",
-        "description": "Stelle sicher, dass das **Google Home Token Hub** Add-on installiert ist und läuft.",
+        "title": "Mit Google Auth Hub Add-on verbinden",
+        "description": "Stelle sicher, dass das **Google Auth Hub** Add-on installiert ist und läuft.",
         "data": {
           "addon_host": "Add-on Host",
           "addon_port": "Add-on Port"
@@ -41,15 +41,17 @@
       },
       "addon_login": {
         "title": "Add-on Anmeldung",
-        "description": "{discovery_intro}Gib deine Google-Konto E-Mail und dein Passwort ein. Das Add-on führt die Anmeldung automatisch durch und ruft den Master-Token im Hintergrund ab.",
+        "description": "{discovery_intro}Gib deine Google-E-Mail-Adresse und dein Passwort ein, oder füge direkt einen Token ein (`aas_et/...` oder `oauth2_4/...`). Alternativ aktiviere **Google Auth Hub Ingress Web UI öffnen** für die interaktive Anmeldung im Live-Browser.\n\nManuelle Token-Alternative: [{setup_url}]({setup_url})",
         "data": {
           "username": "Google-Konto E-Mail",
-          "password": "Passwort"
+          "password": "Passwort (optional bei Token oder Ingress)",
+          "master_token": "Master- / OAuth-Token (optional: aas_et/... oder oauth2_4/...)",
+          "open_ingress": "Google Auth Hub Ingress Web UI öffnen (Live-Browser)"
         }
       },
       "addon_existing": {
         "title": "Bestehender Master-Token gefunden",
-        "description": "Ein aktiver Master-Token für **{email}** wurde im Google Home Token Hub Add-on gefunden.\n\nMöchtest du diesen bestehenden Master-Token übernehmen oder dich neu anmelden?",
+        "description": "Ein aktiver Master-Token für **{email}** wurde im Google Auth Hub Add-on gefunden.\n\nMöchtest du diesen bestehenden Master-Token übernehmen oder dich neu anmelden?",
         "data": {
           "existing_action": "Aktion"
         }
@@ -58,8 +60,14 @@
         "title": "Google-Authentifizierung läuft...",
         "description": "{two_factor_instruction}",
         "data": {
-          "two_factor_code": "Bestätigungscode (SMS / Authenticator-App)"
+          "two_factor_code": "Bestätigungscode (SMS / Authenticator-App)",
+          "open_ingress": "Zur Google Auth Hub Ingress Web UI wechseln (Live-Browser)"
         }
+      },
+      "addon_ingress": {
+        "title": "Google Auth Hub — Interaktive Anmeldung",
+        "description": "Schließe Google-Anmeldung, 2FA oder Browser-Prüfung direkt im interaktiven **Google Auth Hub** Live-Browser ab:\n\n👉 [Google Auth Hub Web UI öffnen]({ingress_url})\n\nKlicke anschließend unten auf **Absenden**, um den Master-Token automatisch zu importieren.",
+        "data": {}
       },
       "addon_action": {
         "title": "Einrichtung abgeschlossen - Add-on Status",
@@ -70,16 +78,30 @@
       },
       "reauth_addon": {
         "title": "Neuen Master-Token gefunden",
-        "description": "Im **Google Home Token Hub Add-on** wurde ein neuer aktiver Master-Token für **{username}** gefunden.\n\nMöchtest du diesen Master-Token direkt und automatisch übernehmen?",
+        "description": "Im **Google Auth Hub Add-on** wurde ein neuer aktiver Master-Token für **{username}** gefunden.\n\nMöchtest du diesen Master-Token direkt und automatisch übernehmen?",
         "data": {
           "reauth_action": "Aktion"
         }
       },
       "reauth_confirm": {
         "title": "Google Home neu authentifizieren",
-        "description": "Dein Google Home Master-Token für **{username}** ist abgelaufen oder ungültig.\n\nBitte erstelle einen neuen Token und gib ihn unten ein:\n1. Öffne [{setup_url}]({setup_url}) im Browser und melde dich an.\n2. In Entwicklertools -> Anwendung -> Cookies ({cookies_url}) den Wert von **oauth_token** kopieren (oder einen `aas_et/...` Master-Token verwenden).\n3. Den Token unten einfügen.",
+        "description": "✅ Eine aktive Google Auth Hub Sitzung wurde auf `{addon_host}:{addon_port}` für **{username}** erkannt.\n\nWähle, wie du die Zugangsdaten erneuern oder das Konto wechseln möchtest:",
         "data": {
-          "master_token": "Token (oauth2_4/... oder aas_et/...)"
+          "reauth_action": "Anmeldemethode"
+        }
+      },
+      "reauth_confirm_no_session": {
+        "title": "Google Home neu authentifizieren",
+        "description": "⚠️ Google Auth Hub ist unter `{addon_host}:{addon_port}` erreichbar, enthält aber noch keinen aktiven Master-Token für **{username}**.\n\nWähle die Methode zur Neuanmeldung:",
+        "data": {
+          "reauth_action": "Anmeldemethode"
+        }
+      },
+      "reauth_confirm_offline": {
+        "title": "Google Home neu authentifizieren",
+        "description": "Google Home benötigt eine erneute Anmeldung für **{username}** (Google Auth Hub Add-on war unter `{addon_host}:{addon_port}` nicht erreichbar).\n\nWähle die Methode zur Neuanmeldung:",
+        "data": {
+          "reauth_action": "Anmeldemethode"
         }
       }
     },
@@ -89,18 +111,20 @@
       "invalid_master_token": "Der angegebene Token ist ungültig oder abgelaufen. Bitte erstelle einen neuen Token unter {setup_url}.",
       "missing_email_for_oauth": "Bitte gib oben deine Google-Konto E-Mail-Adresse ein.",
       "missing_credentials": "Bitte gib deine Zugangsdaten ein.",
-      "addon_not_logged_in": "Das Google Home Add-on läuft, es wurde jedoch noch kein Token hinterlegt.",
-      "cannot_connect_addon": "Verbindung zum Google Home Add-on fehlgeschlagen. Bitte stelle sicher, dass das Add-on läuft.",
+      "addon_no_session": "Im Google Auth Hub Add-on ist noch kein aktiver Master-Token gespeichert. Bitte melde dich zuerst an.",
+      "addon_not_logged_in": "Das Google Auth Hub Add-on läuft, es wurde jedoch noch kein Token hinterlegt.",
+      "cannot_connect_addon": "Verbindung zum Google Auth Hub Add-on fehlgeschlagen. Bitte stelle sicher, dass das Add-on läuft.",
       "invalid_auth": "Ungültige E-Mail-Adresse oder Zugangsdaten. Bitte überprüfe deine Eingabe.",
       "assistant_sdk_missing": "Die offizielle Google Assistant SDK Integration ist in Home Assistant nicht konfiguriert. Bitte richte zuerst das Google Assistant SDK ein, bevor du diesen Modus aktivierst.",
       "unknown": "Ein unerwarteter Fehler ist aufgetreten. Bitte prüfe die Home Assistant Logs."
     },
     "abort": {
       "reauth_successful": "Erneute Authentifizierung war erfolgreich",
+      "reconfigure_successful": "Google Home Konfiguration und Zugangsdaten wurden aktualisiert.",
       "single_instance_allowed": "Es ist nur eine einzige Instanz der Google Home Integration erlaubt.",
       "already_configured": "Google Home ist bereits eingerichtet.",
       "already_in_progress": "Eine Google Home Einrichtung ist bereits im Gange. Bitte zuerst abschließen oder abbrechen.",
-      "cannot_connect": "Verbindung zum Google Home Token Hub Add-on fehlgeschlagen. Bitte sicherstellen, dass das Add-on läuft.",
+      "cannot_connect": "Verbindung zum Google Auth Hub Add-on fehlgeschlagen. Bitte sicherstellen, dass das Add-on läuft.",
       "no_devices_found": "Keine Google Home Geräte im lokalen Netzwerk gefunden.",
       "migrated_from_leikoilja": "Deine bestehende leikoilja/ha-google-home-Konfiguration wurde automatisch migriert. Alle deine Geräte funktionieren weiterhin. Du kannst im Options-Flow auf den Hybrid-Modus wechseln, um auch Cloud-Geräte zu unterstützen."
     }
@@ -119,6 +143,7 @@
           "local_update_interval": "Lokales Lautsprecher-Abfrageintervall (Sekunden, min. 5s, default 120s)",
           "cloud_update_interval": "Cloud HomeGraph-Abfrageintervall (Sekunden, min. 60s, default 300s)",
           "master_token": "Master Token (versteckt - neuen aas_et/... oder oauth2_4/... Token einfügen zum Aktualisieren)",
+          "trigger_reauth": "Jetzt neu authentifizieren / Konto wechseln (öffnet geführten Anmelde-Flow)",
           "excluded_services": "Auszuschließende verknüpfte Dienste",
           "known_hosts": "Bekannte Hosts"
         },
@@ -129,7 +154,12 @@
       }
     },
     "error": {
-      "known-host-not-ip": "Geben Sie nur IP-Adressen ein, wie z. B. 192.168.1.20."
+      "known-host-not-ip": "Geben Sie nur IP-Adressen ein, wie z. B. 192.168.1.20.",
+      "invalid_token": "Der angegebene Token ist ungültig oder abgelaufen.",
+      "assistant_sdk_missing": "Die offizielle Google Assistant SDK Integration ist in Home Assistant nicht konfiguriert. Bitte richte zuerst das Google Assistant SDK ein, bevor du diesen Modus aktivierst."
+    },
+    "abort": {
+      "reauth_started": "Erneute Authentifizierung gestartet. Bitte folge dem Hinweis zur erneuten Authentifizierung auf der Google Home Integrations-Kachel (Einstellungen → Geräte & Dienste)."
     }
   },
   "entity": {
@@ -163,7 +193,7 @@
     "auth_method": {
       "options": {
         "token": "Token (Master-Token / Web-OAuth-Token) [Empfohlen]",
-        "addon": "Google Home Token Hub Add-on (Ingress Hub)"
+        "addon": "Google Auth Hub Add-on (Ingress Hub & Live-Browser)"
       }
     },
     "addon_action": {
@@ -175,6 +205,10 @@
     },
     "reauth_action": {
       "options": {
+        "sync": "Token vom laufenden Google Auth Hub Add-on übernehmen (Empfohlen)",
+        "in_ha": "Direkt in Home Assistant anmelden (via Google Auth Hub)",
+        "ingress": "Google Auth Hub Ingress Web UI öffnen (Live-Browser)",
+        "manual": "OAuth- / Master-Token manuell eingeben",
         "apply_addon_token": "Neuen Master-Token aus dem Add-on übernehmen (Empfohlen)",
         "enter_manually": "Token manuell eingeben"
       }

@@ -11,6 +11,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .addon_client import async_try_recover_token_from_addon
 from .cloud_models import CloudHomeDevice
 from .const import DOMAIN
 from .exceptions import AuthenticationFailed, InvalidMasterToken, TwoFactorRequired
@@ -110,6 +111,26 @@ class GoogleHomeCloudDataUpdateCoordinator(
         except ConfigEntryAuthFailed:
             raise
         except (AuthenticationFailed, InvalidMasterToken, TwoFactorRequired) as err:
+            recovered = await async_try_recover_token_from_addon(
+                self.hass, getattr(self, "config_entry", None)
+            )
+            if recovered:
+                self.client.master_token = recovered
+                self.client._auth_client.master_token = recovered
+                try:
+                    devices = await self.client.async_get_cloud_devices()
+                    if devices:
+                        for dev in devices:
+                            self._device_cache[dev.device_id] = dev
+                    return devices
+                except (
+                    AuthenticationFailed,
+                    InvalidMasterToken,
+                    TwoFactorRequired,
+                ) as retry_err:
+                    raise ConfigEntryAuthFailed(
+                        f"Google Home Cloud authentication expired or invalid: {retry_err}"
+                    ) from retry_err
             raise ConfigEntryAuthFailed(
                 f"Google Home Cloud authentication expired or invalid: {err}"
             ) from err

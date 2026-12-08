@@ -124,6 +124,9 @@ class GoogleHomeOptionsFlowHandler(OptionsFlow):
         session = async_get_clientsession(self.hass)
 
         if user_input is not None:
+            if user_input.get("trigger_reauth"):
+                self.config_entry.async_start_reauth(self.hass)
+                return self.async_abort(reason="reauth_started")
             selected_third_party_mode = user_input.get(
                 CONF_THIRD_PARTY_ENTITY_MODE, DEFAULT_THIRD_PARTY_ENTITY_MODE
             )
@@ -406,6 +409,7 @@ class GoogleHomeOptionsFlowHandler(OptionsFlow):
                         autocomplete="current-password",
                     )
                 ),
+                vol.Optional("trigger_reauth", default=False): BooleanSelector(),
                 vol.Optional(
                     CONF_BLUETOOTH_TRACKING, default=current_bluetooth_tracking
                 ): BooleanSelector(),
