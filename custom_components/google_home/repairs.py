@@ -167,6 +167,10 @@ class LegacyAddonMigrationFlow(RepairsFlow):
                         f"http://supervisor/addons/{slug}/stop",
                         headers={"Authorization": f"Bearer {token}"},
                     )
+                    await session.post(
+                        f"http://supervisor/addons/{slug}/uninstall",
+                        headers={"Authorization": f"Bearer {token}"},
+                    )
             ir.async_delete_issue(self.hass, DOMAIN, f"{const.ISSUE_LEGACY_ADDON_RUNNING}_{entry_id}")
             return self.async_create_entry(data={})
 

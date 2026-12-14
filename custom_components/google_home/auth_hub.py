@@ -236,22 +236,31 @@ async def async_migrate_legacy_addon_session(
         hass.config_entries.async_update_entry(entry, options=updated_options)
 
     stopped = False
-    if stop_addon and addon["found"] and addon["running"] and addon["slug"]:
+    uninstalled = False
+    if stop_addon and addon["found"] and addon["slug"]:
         headers = _supervisor_headers()
         if headers:
             try:
+                if addon["running"]:
+                    async with session.post(
+                        f"{SUPERVISOR_URL}/addons/{addon['slug']}/stop",
+                        headers=headers,
+                        timeout=aiohttp.ClientTimeout(total=15),
+                    ) as resp:
+                        stopped = resp.status == 200
                 async with session.post(
-                    f"{SUPERVISOR_URL}/addons/{addon['slug']}/stop",
+                    f"{SUPERVISOR_URL}/addons/{addon['slug']}/uninstall",
                     headers=headers,
-                    timeout=aiohttp.ClientTimeout(total=15),
-                ) as resp:
-                    stopped = resp.status == 200
+                    timeout=aiohttp.ClientTimeout(total=30),
+                ) as uninst_resp:
+                    uninstalled = uninst_resp.status == 200
             except aiohttp.ClientError as err:
-                _LOGGER.warning("Failed to stop legacy googlehome add-on: %s", err)
+                _LOGGER.warning("Failed to stop/uninstall legacy googlehome add-on: %s", err)
 
     return {
         "found": addon["found"],
         "slug": addon["slug"],
         "imported": bool(imported_data),
         "stopped": stopped,
+        "uninstalled": uninstalled,
     }
