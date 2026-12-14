@@ -208,7 +208,7 @@ async def async_migrate_legacy_addon_session(
             _LOGGER.debug("Could not fetch %s: %s", url, err)
 
     if not imported_data:
-        for base in (Path("/addon_configs"), Path("/config/addon_configs")):
+        for base in (Path("/config/.migrated_addons"), Path("/addon_configs"), Path("/config/addon_configs")):
             if not base.exists():
                 continue
             for path in base.glob("*googlehome*/session.json"):
