@@ -120,7 +120,11 @@ class GoogleHomeAuthHubPanel extends HTMLElement {
         .ha-topbar-title { margin:0; font-size:1.05rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .ha-icon-btn { width:40px; height:40px; padding:0; border:none; border-radius:50%; background:transparent; color:inherit; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
         .ha-icon-btn:hover:not(:disabled) { background:var(--secondary-background-color,rgba(127,127,127,.12)); }
-        .ha-content { max-width:960px; margin:0 auto; padding:14px 12px 40px; }
+        @keyframes ha-spin { to { transform:rotate(360deg); } }
+        .ha-spin { animation:ha-spin .9s linear infinite; }
+        .ha-toast { position:fixed; left:12px; right:12px; bottom:16px; z-index:40; padding:10px 14px; border-radius:10px; background:var(--ha-card-background,var(--card-background-color,#1c1c1c)); color:var(--primary-text-color); border:1px solid var(--divider-color,rgba(127,127,127,.22)); border-left:4px solid var(--primary-color,#03a9f4); box-shadow:0 6px 20px rgba(0,0,0,.22); font-size:13px; }
+        @media (min-width:640px) { .ha-toast { left:auto; right:20px; bottom:20px; max-width:420px; } }
+        .ha-content { max-width:960px; margin:0 auto; padding:14px 12px 48px; }
         @media (min-width:720px) { .ha-content { padding:18px 20px 48px; } }
         .card { background:var(--ha-card-background,var(--card-background-color,#1c1c1c)); border:1px solid var(--divider-color,rgba(127,127,127,.22)); border-radius:var(--ha-card-border-radius,12px); padding:16px; margin-bottom:14px; }
         .banner { background:rgba(255,152,0,.14); border:1px solid var(--warning-color,#ff9800); border-radius:var(--ha-card-border-radius,12px); padding:12px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
@@ -128,7 +132,8 @@ class GoogleHomeAuthHubPanel extends HTMLElement {
         button.primary { background:var(--primary-color,#03a9f4); color:var(--text-primary-color,#fff); border:none; border-radius:8px; padding:9px 16px; cursor:pointer; font-weight:500; }
         button:disabled { opacity:.5; }
         input { width:100%; box-sizing:border-box; padding:8px 10px; margin:6px 0 12px; background:var(--secondary-background-color,rgba(127,127,127,.08)); color:var(--primary-text-color); border:1px solid var(--divider-color,rgba(127,127,127,.28)); border-radius:8px; font-family:monospace; }
-        .checks { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px; font-size:13px; }
+        .checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:12px; font-size:13px; }
+        @media (min-width:640px) { .checks { display:flex; gap:12px; flex-wrap:wrap; } }
         .ok { color:var(--success-color,#4caf50); } .warn { color:var(--warning-color,#ff9800); }
       </style>
       <header class="ha-topbar">
@@ -146,7 +151,7 @@ class GoogleHomeAuthHubPanel extends HTMLElement {
         </div>
         <div class="ha-topbar-right">
           <button class="ha-icon-btn" id="ha-btn-refresh" title="Refresh" aria-label="Refresh" ${this._busy ? "disabled" : ""}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            <svg class="${this._busy ? "ha-spin" : ""}" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
           </button>
         </div>
       </header>
@@ -157,7 +162,7 @@ class GoogleHomeAuthHubPanel extends HTMLElement {
           <button class="primary" id="btn-migrate" ${this._busy ? "disabled" : ""}>Migrate & Stop Add-on</button>
         </div>
       ` : ""}
-      ${this._msg ? `<div class="msg">${this._escape(this._msg)}</div>` : ""}
+      ${this._msg ? `<div class="ha-toast">${this._escape(this._msg)}</div>` : ""}
       <div class="card">
         <h3>1. Google Master Token (aas_et/...)</h3>
         <label>Google Email</label>
