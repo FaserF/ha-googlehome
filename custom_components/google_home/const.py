@@ -256,3 +256,21 @@ JSON_NIGHT_MODE_ENABLED: Final = "enabled"
 
 DATETIME_STR_FORMAT: Final = "%Y-%m-%d %H:%M:%S"
 DEFAULT_TIMESTAMP_NONE: Final = "2000-01-01T00:00:00+00:00"
+
+# Native Google Auth Hub & FindMy absorption constants
+CONF_SHOW_PANEL: Final = "show_panel"
+CONF_BROWSERLESS_URL: Final = "browserless_url"
+CONF_FINDMY_ADM_TOKEN: Final = "findmy_adm_token"
+CONF_FINDMY_SHARED_KEY: Final = "findmy_shared_key"
+CONF_FINDMY_OWNER_KEY: Final = "findmy_owner_key"
+
+AUTH_HUB_PANEL_URL_PATH: Final = "googlehome"
+AUTH_HUB_PANEL_TITLE: Final = "Google Auth Hub"
+AUTH_HUB_PANEL_ICON: Final = "mdi:google"
+AUTH_HUB_STATIC_PATH: Final = "/googlehome_frontend"
+ISSUE_LEGACY_ADDON_RUNNING: Final = "legacy_addon_running"
+LEGACY_GOOGLEHOME_ADDON_SLUGS: Final[tuple[str, ...]] = (
+    "edfe50eb_googlehome",
+    "605cee21_googlehome",
+    "local_googlehome",
+)

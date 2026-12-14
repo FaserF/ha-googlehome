@@ -1,0 +1,259 @@
+"""REST API views for the embedded Google Auth Hub panel in ha-googlehome."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from aiohttp import web
+from homeassistant.components.http import HomeAssistantView
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+from .auth_hub import (
+    async_deploy_findmy_secrets,
+    async_detect_legacy_googlehome_addon,
+    async_migrate_legacy_addon_session,
+    exchange_adm_token_sync,
+    validate_findmy_bundle,
+    verify_master_token_sync,
+)
+from .const import (
+    CONF_BROWSERLESS_URL,
+    CONF_FINDMY_ADM_TOKEN,
+    CONF_FINDMY_OWNER_KEY,
+    CONF_FINDMY_SHARED_KEY,
+    CONF_MASTER_TOKEN,
+    CONF_USERNAME,
+    DOMAIN,
+)
+
+
+def _first_entry(hass: HomeAssistant) -> Any:
+    entries = hass.config_entries.async_entries(DOMAIN)
+    return entries[0] if entries else None
+
+
+class GoogleAuthHubStatusView(HomeAssistantView):
+    """Return Google Auth Hub status, FindMy readiness, and legacy add-on info."""
+
+    url = "/api/google_home/hub/status"
+    name = "api:google_home:hub:status"
+    requires_auth = True
+
+    async def get(self, request: web.Request) -> web.Response:
+        """Handle GET /api/google_home/hub/status."""
+        hass: HomeAssistant = request.app["hass"]
+        entry = _first_entry(hass)
+        if not entry:
+            return self.json({"configured": False})
+        merged = {**entry.data, **entry.options}
+        email = str(merged.get(CONF_USERNAME, ""))
+        master_token = str(merged.get(CONF_MASTER_TOKEN, ""))
+        adm_token = str(merged.get(CONF_FINDMY_ADM_TOKEN, ""))
+        shared_key = str(merged.get(CONF_FINDMY_SHARED_KEY, ""))
+        owner_key = str(merged.get(CONF_FINDMY_OWNER_KEY, ""))
+
+        findmy = validate_findmy_bundle(email, master_token, shared_key, adm_token, owner_key)
+        addon = await async_detect_legacy_googlehome_addon(async_get_clientsession(hass))
+        return self.json(
+            {
+                "configured": True,
+                "email": email,
+                "has_master_token": bool(master_token),
+                "browserless_url": str(merged.get(CONF_BROWSERLESS_URL, "")),
+                "findmy": {
+                    "ready": findmy["ready"],
+                    "checks": findmy["checks"],
+                    "missing": findmy["missing"],
+                },
+                "legacy_addon": addon,
+            }
+        )
+
+
+class GoogleAuthHubVerifyView(HomeAssistantView):
+    """Verify and store a Google Master Token."""
+
+    url = "/api/google_home/hub/verify"
+    name = "api:google_home:hub:verify"
+    requires_auth = True
+
+    async def post(self, request: web.Request) -> web.Response:
+        """Handle POST /api/google_home/hub/verify."""
+        hass: HomeAssistant = request.app["hass"]
+        entry = _first_entry(hass)
+        if not entry:
+            return self.json({"error": "Not configured"}, status_code=404)
+        body = await request.json()
+        merged = {**entry.data, **entry.options}
+        email = str(body.get("email") or merged.get(CONF_USERNAME, "")).strip()
+        token = str(body.get("master_token") or merged.get(CONF_MASTER_TOKEN, "")).strip()
+        if not email or not token:
+            return self.json({"valid": False, "message": "Email and master_token required."}, status_code=400)
+
+        valid, msg = await hass.async_add_executor_job(verify_master_token_sync, email, token)
+        if valid:
+            new_opts = {**entry.options, CONF_USERNAME: email, CONF_MASTER_TOKEN: token}
+            adm_token, _ = await hass.async_add_executor_job(exchange_adm_token_sync, email, token)
+            if adm_token:
+                new_opts[CONF_FINDMY_ADM_TOKEN] = adm_token
+            hass.config_entries.async_update_entry(entry, options=new_opts)
+        return self.json({"valid": valid, "message": msg})
+
+
+class GoogleAuthHubFindMyView(HomeAssistantView):
+    """Validate and deploy GoogleFindMy-HA secrets.json."""
+
+    url = "/api/google_home/hub/findmy"
+    name = "api:google_home:hub:findmy"
+    requires_auth = True
+
+    async def post(self, request: web.Request) -> web.Response:
+        """Handle POST /api/google_home/hub/findmy."""
+        hass: HomeAssistant = request.app["hass"]
+        entry = _first_entry(hass)
+        if not entry:
+            return self.json({"error": "Not configured"}, status_code=404)
+        body = await request.json()
+        merged = {**entry.data, **entry.options}
+        email = str(merged.get(CONF_USERNAME, ""))
+        master_token = str(merged.get(CONF_MASTER_TOKEN, ""))
+        shared_key = str(body.get("shared_key") or merged.get(CONF_FINDMY_SHARED_KEY, ""))
+        owner_key = str(body.get("owner_key") or merged.get(CONF_FINDMY_OWNER_KEY, ""))
+        adm_token = str(merged.get(CONF_FINDMY_ADM_TOKEN, ""))
+
+        if not adm_token and email and master_token:
+            minted, _ = await hass.async_add_executor_job(exchange_adm_token_sync, email, master_token)
+            if minted:
+                adm_token = minted
+
+        validation = validate_findmy_bundle(email, master_token, shared_key, adm_token, owner_key)
+        new_opts = {
+            **entry.options,
+            CONF_FINDMY_SHARED_KEY: shared_key,
+            CONF_FINDMY_OWNER_KEY: owner_key,
+            CONF_FINDMY_ADM_TOKEN: adm_token,
+        }
+        hass.config_entries.async_update_entry(entry, options=new_opts)
+
+        if not validation["ready"]:
+            return self.json({"deployed": False, "validation": validation}, status_code=400)
+        path = await async_deploy_findmy_secrets(hass, validation["bundle"])
+        return self.json({"deployed": True, "path": path, "validation": validation})
+
+
+class GoogleAuthHubMigrateView(HomeAssistantView):
+    """Import session.json from legacy googlehome add-on and stop it."""
+
+    url = "/api/google_home/hub/migrate"
+    name = "api:google_home:hub:migrate"
+    requires_auth = True
+
+    async def post(self, request: web.Request) -> web.Response:
+        """Handle POST /api/google_home/hub/migrate."""
+        hass: HomeAssistant = request.app["hass"]
+        entry = _first_entry(hass)
+        if not entry:
+            return self.json({"error": "Not configured"}, status_code=404)
+        res = await async_migrate_legacy_addon_session(hass, entry, stop_addon=True)
+        return self.json(res)
+
+
+def async_register_hub_api_views(hass: HomeAssistant) -> None:
+    """Register Google Auth Hub REST API views."""
+    hass.http.register_view(GoogleAuthHubStatusView())
+    hass.http.register_view(GoogleAuthHubVerifyView())
+    hass.http.register_view(GoogleAuthHubFindMyView())
+    hass.http.register_view(GoogleAuthHubMigrateView())
+
+
+async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
+    """Register Auth Hub static assets, panel, and services."""
+    from pathlib import Path
+
+    from .const import (
+        AUTH_HUB_PANEL_ICON,
+        AUTH_HUB_PANEL_TITLE,
+        AUTH_HUB_PANEL_URL_PATH,
+        AUTH_HUB_STATIC_PATH,
+        CONF_SHOW_PANEL,
+    )
+
+    if not hass.data.get(f"{DOMAIN}_hub_registered") and hasattr(hass, "http"):
+        try:
+            from homeassistant.components.http import StaticPathConfig
+
+            frontend_dir = Path(__file__).parent / "frontend"
+            await hass.http.async_register_static_paths(
+                [StaticPathConfig(AUTH_HUB_STATIC_PATH, str(frontend_dir), cache_headers=False)]
+            )
+            async_register_hub_api_views(hass)
+            hass.data[f"{DOMAIN}_hub_registered"] = True
+        except Exception:
+            pass
+
+    show_panel = bool(entry.options.get(CONF_SHOW_PANEL, entry.data.get(CONF_SHOW_PANEL, True)))
+    if show_panel:
+        try:
+            from homeassistant.components import frontend
+
+            if AUTH_HUB_PANEL_URL_PATH in hass.data.get("frontend_panels", {}):
+                frontend.async_remove_panel(hass, AUTH_HUB_PANEL_URL_PATH)
+            frontend.async_register_built_in_panel(
+                hass,
+                component_name="custom",
+                sidebar_title=AUTH_HUB_PANEL_TITLE,
+                sidebar_icon=AUTH_HUB_PANEL_ICON,
+                frontend_url_path=AUTH_HUB_PANEL_URL_PATH,
+                config={
+                    "_panel_custom": {
+                        "name": "googlehome-panel",
+                        "embed_iframe": False,
+                        "trust_external": False,
+                        "js_url": f"{AUTH_HUB_STATIC_PATH}/googlehome-panel.js",
+                    }
+                },
+                require_admin=False,
+            )
+        except Exception:
+            pass
+
+    if not hass.services.has_service(DOMAIN, "migrate_addon"):
+        async def _handle_migrate(call: Any) -> None:
+            stop = bool(call.data.get("stop_addon", True))
+            for cfg in hass.config_entries.async_entries(DOMAIN):
+                await async_migrate_legacy_addon_session(hass, cfg, stop_addon=stop)
+
+        async def _handle_export_findmy(call: Any) -> None:
+            for cfg in hass.config_entries.async_entries(DOMAIN):
+                merged = {**cfg.data, **cfg.options}
+                email = str(merged.get(CONF_USERNAME, ""))
+                token = str(merged.get(CONF_MASTER_TOKEN, ""))
+                shared = str(call.data.get("shared_key") or merged.get(CONF_FINDMY_SHARED_KEY, ""))
+                owner = str(call.data.get("owner_key") or merged.get(CONF_FINDMY_OWNER_KEY, ""))
+                adm = str(merged.get(CONF_FINDMY_ADM_TOKEN, ""))
+                if not adm and email and token:
+                    minted, _ = await hass.async_add_executor_job(
+                        exchange_adm_token_sync, email, token
+                    )
+                    if minted:
+                        adm = minted
+                bundle = validate_findmy_bundle(email, token, shared, adm, owner)
+                if bundle["ready"]:
+                    await async_deploy_findmy_secrets(hass, bundle["bundle"])
+
+        hass.services.async_register(DOMAIN, "migrate_addon", _handle_migrate)
+        hass.services.async_register(DOMAIN, "export_findmy_secrets", _handle_export_findmy)
+
+
+def async_unload_auth_hub(hass: HomeAssistant) -> None:
+    """Remove Auth Hub panel when no config entries remain."""
+    if not hass.data.get(DOMAIN):
+        try:
+            from homeassistant.components import frontend
+
+            from .const import AUTH_HUB_PANEL_URL_PATH
+
+            frontend.async_remove_panel(hass, AUTH_HUB_PANEL_URL_PATH)
+        except Exception:
+            pass

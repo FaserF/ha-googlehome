@@ -59,6 +59,7 @@ from .const import (
 from .coordinator import GoogleHomeDataUpdateCoordinator
 from .exceptions import AuthenticationFailed, InvalidMasterToken, TwoFactorRequired
 from .migration import async_migrate_entry
+from .panel_api import async_setup_auth_hub, async_unload_auth_hub
 from .registry_repair import async_repair_placeholder_macs
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
@@ -70,6 +71,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     async_show_polling_disabled(hass, entry)
     async_show_invalid_interval(hass, entry)
+    await async_setup_auth_hub(hass, entry)
 
     # Suppress noisy ERROR-level messages from the glocaltokens library when
     # the master token is invalid/expired - these are expected auth failures
@@ -431,6 +433,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
         hass.data[DOMAIN].pop(entry.entry_id, None)
+        async_unload_auth_hub(hass)
     return unload_ok
 
 
