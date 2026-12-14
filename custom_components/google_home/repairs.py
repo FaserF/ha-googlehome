@@ -129,4 +129,54 @@ async def async_create_fix_flow(
     """Return the fix of a fixable repair."""
     if issue_id == ISSUE_INVALID_INTERVAL:
         return InvalidIntervalFlow()
+    if issue_id.startswith(const.ISSUE_LEGACY_ADDON_RUNNING):
+        return LegacyAddonMigrationFlow()
     return PollingDisabledFlow()
+
+
+class LegacyAddonMigrationFlow(RepairsFlow):
+    """Unified fix flow to import legacy googlehome add-on data and stop the add-on."""
+
+    async def async_step_init(
+        self, user_input: dict[str, object] | None = None
+    ) -> RepairsFlowResult:
+        """Confirm migration options (import data & stop legacy add-on)."""
+        try:
+            import probatio as vol
+        except ImportError:
+            import voluptuous as vol  # type: ignore[no-redef]
+        from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+        from .auth_hub import async_migrate_legacy_addon_session
+
+        entry_id = str((self.data or {}).get("entry_id", ""))
+        slug = str((self.data or {}).get("slug", ""))
+        if user_input is not None:
+            import_data = bool(user_input.get("import_data", True))
+            stop_addon = bool(user_input.get("stop_addon", True))
+            entry = self.hass.config_entries.async_get_entry(entry_id)
+            if import_data and entry is not None:
+                await async_migrate_legacy_addon_session(self.hass, entry, stop_addon=stop_addon)
+            elif stop_addon and slug:
+                import os
+
+                token = os.environ.get("SUPERVISOR_TOKEN", "")
+                if token:
+                    session = async_get_clientsession(self.hass)
+                    await session.post(
+                        f"http://supervisor/addons/{slug}/stop",
+                        headers={"Authorization": f"Bearer {token}"},
+                    )
+            ir.async_delete_issue(self.hass, DOMAIN, f"{const.ISSUE_LEGACY_ADDON_RUNNING}_{entry_id}")
+            return self.async_create_entry(data={})
+
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("import_data", default=True): bool,
+                    vol.Required("stop_addon", default=True): bool,
+                }
+            ),
+            description_placeholders={"slug": slug},
+        )
