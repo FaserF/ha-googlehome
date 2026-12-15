@@ -156,7 +156,9 @@ class LegacyAddonMigrationFlow(RepairsFlow):
             stop_addon = bool(user_input.get("stop_addon", True))
             entry = self.hass.config_entries.async_get_entry(entry_id)
             if import_data and entry is not None:
-                await async_migrate_legacy_addon_session(self.hass, entry, stop_addon=stop_addon)
+                await async_migrate_legacy_addon_session(
+                    self.hass, entry, stop_addon=stop_addon
+                )
             elif stop_addon and slug:
                 import os
 
@@ -171,7 +173,9 @@ class LegacyAddonMigrationFlow(RepairsFlow):
                         f"http://supervisor/addons/{slug}/uninstall",
                         headers={"Authorization": f"Bearer {token}"},
                     )
-            ir.async_delete_issue(self.hass, DOMAIN, f"{const.ISSUE_LEGACY_ADDON_RUNNING}_{entry_id}")
+            ir.async_delete_issue(
+                self.hass, DOMAIN, f"{const.ISSUE_LEGACY_ADDON_RUNNING}_{entry_id}"
+            )
             return self.async_create_entry(data={})
 
         return self.async_show_form(

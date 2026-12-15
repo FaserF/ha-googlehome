@@ -83,7 +83,10 @@ async def test_migrate_legacy_addon_session() -> None:
     session.post = MagicMock(return_value=cm_post)
 
     with (
-        patch("custom_components.google_home.auth_hub.async_get_clientsession", return_value=session),
+        patch(
+            "custom_components.google_home.auth_hub.async_get_clientsession",
+            return_value=session,
+        ),
         patch(
             "custom_components.google_home.auth_hub.async_detect_legacy_googlehome_addon",
             new=AsyncMock(
