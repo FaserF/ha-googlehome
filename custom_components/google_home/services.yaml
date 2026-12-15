@@ -24,39 +24,6 @@ delete_alarm:
       selector:
         text:
 
-migrate_addon:
-  name: Migrate Legacy Google Auth Hub Add-on
-  description: Import tokens and Find My keys from the legacy googlehome add-on and stop it.
-  fields:
-    stop_addon:
-      name: Stop Add-on
-      description: Stop the legacy googlehome add-on after importing.
-      default: true
-      selector:
-        boolean: {}
-
-export_findmy_secrets:
-  name: Export GoogleFindMy-HA secrets.json
-  description: Validate and atomically write secrets.json for GoogleFindMy-HA v1.9+.
-  fields:
-    shared_key:
-      name: Shared Key (64-hex)
-      description: Optional 64-character hex E2EE shared_key override.
-      selector:
-        text:
-    owner_key:
-      name: Owner Key
-      description: Optional owner key override.
-      selector:
-        text:
-    skip_refresh:
-      name: Skip Refresh
-      description: Whether to skip immediate data coordinator refresh after deletion.
-      required: false
-      default: false
-      selector:
-        boolean:
-
 delete_timer:
   name: Delete Timer
   description: Deletes a timer from the Google Home device.
@@ -73,31 +40,6 @@ delete_timer:
       selector:
         text:
 
-migrate_addon:
-  name: Migrate Legacy Google Auth Hub Add-on
-  description: Import tokens and Find My keys from the legacy googlehome add-on and stop it.
-  fields:
-    stop_addon:
-      name: Stop Add-on
-      description: Stop the legacy googlehome add-on after importing.
-      default: true
-      selector:
-        boolean: {}
-
-export_findmy_secrets:
-  name: Export GoogleFindMy-HA secrets.json
-  description: Validate and atomically write secrets.json for GoogleFindMy-HA v1.9+.
-  fields:
-    shared_key:
-      name: Shared Key (64-hex)
-      description: Optional 64-character hex E2EE shared_key override.
-      selector:
-        text:
-    owner_key:
-      name: Owner Key
-      description: Optional owner key override.
-      selector:
-        text:
     skip_refresh:
       name: Skip Refresh
       description: Whether to skip immediate data coordinator refresh after deletion.

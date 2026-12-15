@@ -63,6 +63,38 @@ from .panel_api import async_setup_auth_hub, async_unload_auth_hub
 from .registry_repair import async_repair_placeholder_macs
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
+_MARKETPLACE_CHECKED_KEY = f"{DOMAIN}_marketplace_checked"
+
+
+async def async_ensure_marketplace_repo(
+    hass: HomeAssistant, repo_full_name: str = "FaserF/ha-googlehome"
+) -> bool:
+    """Ensure the repository is registered in Home Assistant Marketplace (fka HACS)."""
+    for domain in ("marketplace", "hacs"):
+        manager = hass.data.get(domain)
+        if manager is None:
+            continue
+        repos = getattr(manager, "repositories", None)
+        if isinstance(repos, dict):
+            for repo_obj in repos.values():
+                full_name = (
+                    getattr(getattr(repo_obj, "data", None), "full_name", "") or ""
+                )
+                if full_name.lower() == repo_full_name.lower():
+                    return True
+        register_fn = getattr(manager, "async_register_repository", None)
+        if callable(register_fn):
+            try:
+                await register_fn(repo_full_name, "integration")
+                return True
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.debug(
+                    "Could not register %s in %s: %s",
+                    repo_full_name,
+                    domain,
+                    err,
+                )
+    return False
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -72,6 +104,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     async_show_polling_disabled(hass, entry)
     async_show_invalid_interval(hass, entry)
     await async_setup_auth_hub(hass, entry)
+    if not hass.data.get(_MARKETPLACE_CHECKED_KEY):
+        hass.data[_MARKETPLACE_CHECKED_KEY] = True
+        hass.async_create_task(async_ensure_marketplace_repo(hass))
 
     # Suppress noisy ERROR-level messages from the glocaltokens library when
     # the master token is invalid/expired - these are expected auth failures
