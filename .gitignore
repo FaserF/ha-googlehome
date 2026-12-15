@@ -190,3 +190,5 @@ resource.py
 .ruff_cache/
 *.pyc
 *.whl
+
+frontend/node_modules/
