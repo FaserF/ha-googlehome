@@ -89,7 +89,11 @@ def exchange_adm_token_sync(email: str, master_token: str) -> tuple[str | None, 
     )
     if isinstance(res, dict) and res.get("Auth"):
         return str(res["Auth"]), "ADM token minted successfully."
-    err = res.get("Error", "Failed to mint ADM token") if isinstance(res, dict) else "Unknown error"
+    err = (
+        res.get("Error", "Failed to mint ADM token")
+        if isinstance(res, dict)
+        else "Unknown error"
+    )
     return None, f"ADM token exchange failed: {err}"
 
 
@@ -146,14 +150,20 @@ async def async_deploy_findmy_secrets(
     bundle: dict[str, Any],
 ) -> str:
     """Atomically write GoogleFindMy-HA Auth/secrets.json."""
-    target = Path(hass.config.path("custom_components", "googlefindmy", "Auth", "secrets.json"))
+    target = Path(
+        hass.config.path("custom_components", "googlefindmy", "Auth", "secrets.json")
+    )
     await hass.async_add_executor_job(_write_secrets_sync, target, bundle)
     return str(target)
 
 
 def _supervisor_headers() -> dict[str, str]:
     token = os.environ.get("SUPERVISOR_TOKEN", "")
-    return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"} if token else {}
+    return (
+        {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+        if token
+        else {}
+    )
 
 
 async def async_detect_legacy_googlehome_addon(
@@ -208,7 +218,11 @@ async def async_migrate_legacy_addon_session(
             _LOGGER.debug("Could not fetch %s: %s", url, err)
 
     if not imported_data:
-        for base in (Path("/config/.migrated_addons"), Path("/addon_configs"), Path("/config/addon_configs")):
+        for base in (
+            Path("/config/.migrated_addons"),
+            Path("/addon_configs"),
+            Path("/config/addon_configs"),
+        ):
             if not base.exists():
                 continue
             for path in base.glob("*googlehome*/session.json"):
@@ -255,7 +269,9 @@ async def async_migrate_legacy_addon_session(
                 ) as uninst_resp:
                     uninstalled = uninst_resp.status == 200
             except aiohttp.ClientError as err:
-                _LOGGER.warning("Failed to stop/uninstall legacy googlehome add-on: %s", err)
+                _LOGGER.warning(
+                    "Failed to stop/uninstall legacy googlehome add-on: %s", err
+                )
 
     return {
         "found": addon["found"],
