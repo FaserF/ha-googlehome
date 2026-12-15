@@ -183,9 +183,9 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
         try:
             from homeassistant.components.http import StaticPathConfig
 
-            frontend_dir = Path(__file__).parent / "frontend"
+            static_dir = Path(__file__).parent / "static" / "panel"
             await hass.http.async_register_static_paths(
-                [StaticPathConfig(AUTH_HUB_STATIC_PATH, str(frontend_dir), cache_headers=False)]
+                [StaticPathConfig(AUTH_HUB_STATIC_PATH, str(static_dir), cache_headers=True)]
             )
             async_register_hub_api_views(hass)
             hass.data[f"{DOMAIN}_hub_registered"] = True
@@ -195,7 +195,21 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
     show_panel = bool(entry.options.get(CONF_SHOW_PANEL, entry.data.get(CONF_SHOW_PANEL, True)))
     if show_panel:
         try:
+            import hashlib
+
             from homeassistant.components import frontend
+
+            panel_file = Path(__file__).parent / "static" / "panel" / "googlehome-panel.js"
+            cache_key = (
+                await hass.async_add_executor_job(
+                    lambda: hashlib.sha256(panel_file.read_bytes()).hexdigest()[:16]
+                    if panel_file.is_file()
+                    else ""
+                )
+            )
+            js_url = f"{AUTH_HUB_STATIC_PATH}/googlehome-panel.js" + (
+                f"?v={cache_key}" if cache_key else ""
+            )
 
             if AUTH_HUB_PANEL_URL_PATH in hass.data.get("frontend_panels", {}):
                 frontend.async_remove_panel(hass, AUTH_HUB_PANEL_URL_PATH)
@@ -208,9 +222,9 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
                 config={
                     "_panel_custom": {
                         "name": "googlehome-panel",
-                        "embed_iframe": False,
+                        "embed_iframe": True,
                         "trust_external": False,
-                        "js_url": f"{AUTH_HUB_STATIC_PATH}/googlehome-panel.js",
+                        "js_url": js_url,
                     }
                 },
                 require_admin=False,
