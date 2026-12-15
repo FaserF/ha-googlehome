@@ -17,6 +17,9 @@
     "@FaserF"
   ],
   "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
   "dependencies": [],
   "documentation": "https://github.com/FaserF/ha-googlehome",
   "integration_type": "hub",
