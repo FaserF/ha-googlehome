@@ -29,6 +29,8 @@ REDACT_CONFIG = {
     "cookie",
     "email",
 }
+ISSUE_KEYS_TO_REDACT = {"email", "username", "host"}
+
 
 REDACT_DEVICE = {
     "auth_token",
