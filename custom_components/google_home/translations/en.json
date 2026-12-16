@@ -136,6 +136,9 @@
       "cannot_connect": "Cannot connect to the Google Auth Hub Add-on. Make sure the Add-on is running.",
       "no_devices_found": "No Google Home devices found on the local network.",
       "migrated_from_leikoilja": "Your existing leikoilja/ha-google-home configuration has been automatically migrated. All your devices continue to work. You can switch to Hybrid mode in the Options Flow to gain cloud device support."
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "options": {

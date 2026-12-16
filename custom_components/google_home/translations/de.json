@@ -136,6 +136,9 @@
       "cannot_connect": "Verbindung zum Google Auth Hub Add-on fehlgeschlagen. Bitte sicherstellen, dass das Add-on läuft.",
       "no_devices_found": "Keine Google Home Geräte im lokalen Netzwerk gefunden.",
       "migrated_from_leikoilja": "Deine bestehende leikoilja/ha-google-home-Konfiguration wurde automatisch migriert. Alle deine Geräte funktionieren weiterhin. Du kannst im Options-Flow auf den Hybrid-Modus wechseln, um auch Cloud-Geräte zu unterstützen."
+    },
+    "progress": {
+      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft..."
     }
   },
   "options": {
