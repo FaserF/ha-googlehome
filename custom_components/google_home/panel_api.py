@@ -58,10 +58,16 @@ class GoogleAuthHubStatusView(HomeAssistantView):
         shared_key = str(merged.get(CONF_FINDMY_SHARED_KEY, ""))
         owner_key = str(merged.get(CONF_FINDMY_OWNER_KEY, ""))
 
-        findmy = validate_findmy_bundle(email, master_token, shared_key, adm_token, owner_key)
-        addon = await async_detect_legacy_googlehome_addon(async_get_clientsession(hass))
+        findmy = validate_findmy_bundle(
+            email, master_token, shared_key, adm_token, owner_key
+        )
+        addon = await async_detect_legacy_googlehome_addon(
+            async_get_clientsession(hass)
+        )
         findmy_entries = list(hass.config_entries.async_entries("googlefindmy"))
-        companions = discover_companion_entries(hass, {"mcphub": ("api_url", "api_key")})
+        companions = discover_companion_entries(
+            hass, {"mcphub": ("api_url", "api_key")}
+        )
         return self.json(
             {
                 "configured": True,
@@ -96,14 +102,23 @@ class GoogleAuthHubVerifyView(HomeAssistantView):
         body = await request.json()
         merged = {**entry.data, **entry.options}
         email = str(body.get("email") or merged.get(CONF_USERNAME, "")).strip()
-        token = str(body.get("master_token") or merged.get(CONF_MASTER_TOKEN, "")).strip()
+        token = str(
+            body.get("master_token") or merged.get(CONF_MASTER_TOKEN, "")
+        ).strip()
         if not email or not token:
-            return self.json({"valid": False, "message": "Email and master_token required."}, status_code=400)
+            return self.json(
+                {"valid": False, "message": "Email and master_token required."},
+                status_code=400,
+            )
 
-        valid, msg = await hass.async_add_executor_job(verify_master_token_sync, email, token)
+        valid, msg = await hass.async_add_executor_job(
+            verify_master_token_sync, email, token
+        )
         if valid:
             new_opts = {**entry.options, CONF_USERNAME: email, CONF_MASTER_TOKEN: token}
-            adm_token, _ = await hass.async_add_executor_job(exchange_adm_token_sync, email, token)
+            adm_token, _ = await hass.async_add_executor_job(
+                exchange_adm_token_sync, email, token
+            )
             if adm_token:
                 new_opts[CONF_FINDMY_ADM_TOKEN] = adm_token
             hass.config_entries.async_update_entry(entry, options=new_opts)
@@ -127,16 +142,22 @@ class GoogleAuthHubFindMyView(HomeAssistantView):
         merged = {**entry.data, **entry.options}
         email = str(merged.get(CONF_USERNAME, ""))
         master_token = str(merged.get(CONF_MASTER_TOKEN, ""))
-        shared_key = str(body.get("shared_key") or merged.get(CONF_FINDMY_SHARED_KEY, ""))
+        shared_key = str(
+            body.get("shared_key") or merged.get(CONF_FINDMY_SHARED_KEY, "")
+        )
         owner_key = str(body.get("owner_key") or merged.get(CONF_FINDMY_OWNER_KEY, ""))
         adm_token = str(merged.get(CONF_FINDMY_ADM_TOKEN, ""))
 
         if not adm_token and email and master_token:
-            minted, _ = await hass.async_add_executor_job(exchange_adm_token_sync, email, master_token)
+            minted, _ = await hass.async_add_executor_job(
+                exchange_adm_token_sync, email, master_token
+            )
             if minted:
                 adm_token = minted
 
-        validation = validate_findmy_bundle(email, master_token, shared_key, adm_token, owner_key)
+        validation = validate_findmy_bundle(
+            email, master_token, shared_key, adm_token, owner_key
+        )
         new_opts = {
             **entry.options,
             CONF_FINDMY_SHARED_KEY: shared_key,
@@ -146,7 +167,9 @@ class GoogleAuthHubFindMyView(HomeAssistantView):
         hass.config_entries.async_update_entry(entry, options=new_opts)
 
         if not validation["ready"]:
-            return self.json({"deployed": False, "validation": validation}, status_code=400)
+            return self.json(
+                {"deployed": False, "validation": validation}, status_code=400
+            )
         path = await async_deploy_findmy_secrets(hass, validation["bundle"])
         reload_res = await async_reload_domain_entries(hass, "googlefindmy")
         return self.json(
@@ -192,9 +215,15 @@ class GoogleAuthHubOneClickSetupView(HomeAssistantView):
         body = await request.json()
         merged = {**entry.data, **entry.options}
         email = str(body.get("email") or merged.get(CONF_USERNAME, "")).strip()
-        master_token = str(body.get("master_token") or merged.get(CONF_MASTER_TOKEN, "")).strip()
-        shared_key = str(body.get("shared_key") or merged.get(CONF_FINDMY_SHARED_KEY, "")).strip()
-        owner_key = str(body.get("owner_key") or merged.get(CONF_FINDMY_OWNER_KEY, "")).strip()
+        master_token = str(
+            body.get("master_token") or merged.get(CONF_MASTER_TOKEN, "")
+        ).strip()
+        shared_key = str(
+            body.get("shared_key") or merged.get(CONF_FINDMY_SHARED_KEY, "")
+        ).strip()
+        owner_key = str(
+            body.get("owner_key") or merged.get(CONF_FINDMY_OWNER_KEY, "")
+        ).strip()
         adm_token = str(merged.get(CONF_FINDMY_ADM_TOKEN, "")).strip()
 
         if email and master_token and body.get("master_token"):
@@ -229,13 +258,16 @@ class GoogleAuthHubOneClickSetupView(HomeAssistantView):
                 hass, client_id, client_secret
             )
 
-        validation = validate_findmy_bundle(email, master_token, shared_key, adm_token, owner_key)
+        validation = validate_findmy_bundle(
+            email, master_token, shared_key, adm_token, owner_key
+        )
         if not validation["ready"]:
             return self.json(
                 {
                     "success": False,
                     "deployed": False,
-                    "interactive_required": "shared_key" in validation.get("missing", []),
+                    "interactive_required": "shared_key"
+                    in validation.get("missing", []),
                     "embedded_setup_url": "https://accounts.google.com/EmbeddedSetup",
                     "validation": validation,
                     "oauth_shared": oauth_shared,
@@ -284,24 +316,32 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
 
             static_dir = Path(__file__).parent / "static" / "panel"
             await hass.http.async_register_static_paths(
-                [StaticPathConfig(AUTH_HUB_STATIC_PATH, str(static_dir), cache_headers=True)]
+                [
+                    StaticPathConfig(
+                        AUTH_HUB_STATIC_PATH, str(static_dir), cache_headers=True
+                    )
+                ]
             )
             async_register_hub_api_views(hass)
             hass.data[f"{DOMAIN}_hub_registered"] = True
         except Exception:
             pass
 
-    show_panel = bool(entry.options.get(CONF_SHOW_PANEL, entry.data.get(CONF_SHOW_PANEL, True)))
+    show_panel = bool(
+        entry.options.get(CONF_SHOW_PANEL, entry.data.get(CONF_SHOW_PANEL, True))
+    )
     if show_panel:
         try:
             import hashlib
 
             from homeassistant.components import frontend
 
-            panel_file = Path(__file__).parent / "static" / "panel" / "googlehome-panel.js"
-            cache_key = (
-                await hass.async_add_executor_job(
-                    lambda: hashlib.sha256(panel_file.read_bytes()).hexdigest()[:16]
+            panel_file = (
+                Path(__file__).parent / "static" / "panel" / "googlehome-panel.js"
+            )
+            cache_key = await hass.async_add_executor_job(
+                lambda: (
+                    hashlib.sha256(panel_file.read_bytes()).hexdigest()[:16]
                     if panel_file.is_file()
                     else ""
                 )
@@ -332,6 +372,7 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
             pass
 
     if not hass.services.has_service(DOMAIN, "migrate_addon"):
+
         async def _handle_migrate(call: Any) -> None:
             stop = bool(call.data.get("stop_addon", True))
             for cfg in hass.config_entries.async_entries(DOMAIN):
@@ -342,8 +383,13 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
                 merged = {**cfg.data, **cfg.options}
                 email = str(merged.get(CONF_USERNAME, ""))
                 token = str(merged.get(CONF_MASTER_TOKEN, ""))
-                shared = str(call.data.get("shared_key") or merged.get(CONF_FINDMY_SHARED_KEY, ""))
-                owner = str(call.data.get("owner_key") or merged.get(CONF_FINDMY_OWNER_KEY, ""))
+                shared = str(
+                    call.data.get("shared_key")
+                    or merged.get(CONF_FINDMY_SHARED_KEY, "")
+                )
+                owner = str(
+                    call.data.get("owner_key") or merged.get(CONF_FINDMY_OWNER_KEY, "")
+                )
                 adm = str(merged.get(CONF_FINDMY_ADM_TOKEN, ""))
                 if not adm and email and token:
                     minted, _ = await hass.async_add_executor_job(
@@ -356,7 +402,9 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
                     await async_deploy_findmy_secrets(hass, bundle["bundle"])
 
         hass.services.async_register(DOMAIN, "migrate_addon", _handle_migrate)
-        hass.services.async_register(DOMAIN, "export_findmy_secrets", _handle_export_findmy)
+        hass.services.async_register(
+            DOMAIN, "export_findmy_secrets", _handle_export_findmy
+        )
 
 
 def async_unload_auth_hub(hass: HomeAssistant) -> None:
