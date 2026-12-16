@@ -106,7 +106,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await async_setup_auth_hub(hass, entry)
     if not hass.data.get(_MARKETPLACE_CHECKED_KEY):
         hass.data[_MARKETPLACE_CHECKED_KEY] = True
-        hass.async_create_task(async_ensure_marketplace_repo(hass))
+        entry.async_create_background_task(
+            hass, async_ensure_marketplace_repo(hass), f"{DOMAIN}_marketplace_check"
+        )
 
     # Suppress noisy ERROR-level messages from the glocaltokens library when
     # the master token is invalid/expired - these are expected auth failures
