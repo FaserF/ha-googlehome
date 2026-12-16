@@ -103,6 +103,13 @@
         "data": {
           "reauth_action": "Anmeldemethode"
         }
+      },
+      "privacy": {
+        "title": "Datenverarbeitung & Datenschutz",
+        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}",
+        "data": {
+          "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie"
+        }
       }
     },
     "error": {
@@ -116,7 +123,9 @@
       "cannot_connect_addon": "Verbindung zum Google Auth Hub Add-on fehlgeschlagen. Bitte stelle sicher, dass das Add-on läuft.",
       "invalid_auth": "Ungültige E-Mail-Adresse oder Zugangsdaten. Bitte überprüfe deine Eingabe.",
       "assistant_sdk_missing": "Die offizielle Google Assistant SDK Integration ist in Home Assistant nicht konfiguriert. Bitte richte zuerst das Google Assistant SDK ein, bevor du diesen Modus aktivierst.",
-      "unknown": "Ein unerwarteter Fehler ist aufgetreten. Bitte prüfe die Home Assistant Logs."
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten. Bitte prüfe die Home Assistant Logs.",
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren.",
+      "cannot_connect": "Verbindung fehlgeschlagen. Bitte Host, Netzwerk oder Dienst prüfen."
     },
     "abort": {
       "reauth_successful": "Erneute Authentifizierung war erfolgreich",

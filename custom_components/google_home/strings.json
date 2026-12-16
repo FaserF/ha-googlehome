@@ -103,6 +103,13 @@
         "data": {
           "reauth_action": "Authentication Method"
         }
+      },
+      "privacy": {
+        "title": "Data Processing & Privacy",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing"
+        }
       }
     },
     "error": {
@@ -116,7 +123,9 @@
       "cannot_connect_addon": "Could not connect to Google Auth Hub Add-on. Make sure it is installed and running.",
       "invalid_auth": "Invalid email address or credentials. Please verify your data.",
       "assistant_sdk_missing": "The official Google Assistant SDK integration is not installed or configured in Home Assistant. Please set up the Google Assistant SDK integration before enabling Assistant SDK control mode.",
-      "unknown": "An unexpected error occurred. Please check Home Assistant logs."
+      "unknown": "An unexpected error occurred. Please check Home Assistant logs.",
+      "privacy_required": "Please confirm the data processing notice to continue.",
+      "cannot_connect": "Failed to connect. Please check host, network, or service availability."
     },
     "abort": {
       "reauth_successful": "Re-authentication was successful. Your Google Home devices are now updated.",

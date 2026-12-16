@@ -11,7 +11,6 @@ except ImportError:
     import voluptuous as vol  # type: ignore[no-redef]
 from homeassistant.config_entries import (
     ConfigEntry,
-    ConfigFlow,
     ConfigFlowResult,
     ConfigSubentryFlow,
     OptionsFlow,
@@ -64,12 +63,13 @@ from .exceptions import AuthenticationFailed, InvalidMasterToken
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
 
+from .config_flow_base import BaseConfigFlow
 from .options_flow import GoogleHomeOptionsFlowHandler, _async_service_options  # noqa: E402
 from .reauth_flow import ReauthFlowMixin  # noqa: E402
 from .subentry_flow import BluetoothDeviceSubentryFlow  # noqa: E402
 
 
-class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=DOMAIN):  # type: ignore[call-arg]
+class GoogleHomeFlowHandler(BaseConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=DOMAIN):  # type: ignore[call-arg]
     """Handle a config flow for Google Home."""
 
     VERSION = 3
@@ -410,7 +410,7 @@ class GoogleHomeFlowHandler(ConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=
             }
             if self._addon_slug:
                 entry_data[CONF_ADDON_SLUG] = self._addon_slug
-            return self.async_create_entry(
+            return await self.async_finish_with_privacy(
                 title=f"Google Home ({self._username})"
                 if self._username
                 else "Google Home",
