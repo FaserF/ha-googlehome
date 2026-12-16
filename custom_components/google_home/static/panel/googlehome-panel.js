@@ -1911,17 +1911,17 @@ function Ke(e, t, n) {
 // shared/ha-ui/tokens.css.ts
 var qe = o`
   :host {
-    --ha-ui-spring: cubic-bezier(0.22, 1, 0.36, 1);
-    --ha-ui-spring-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
-    --ha-ui-spring-slow: 320ms cubic-bezier(0.19, 1, 0.22, 1);
+    --ha-ui-spring: var(--faserf-spring, cubic-bezier(0.22, 1, 0.36, 1));
+    --ha-ui-spring-fast: var(--faserf-spring-fast, 180ms cubic-bezier(0.22, 1, 0.36, 1));
+    --ha-ui-spring-slow: var(--faserf-spring-slow, 320ms cubic-bezier(0.19, 1, 0.22, 1));
 
-    --ha-ui-glass-bg: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1c1c)) 76%, transparent);
-    --ha-ui-glass-elevated: color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1c1c)) 88%, transparent);
-    --ha-ui-glass-border: color-mix(in srgb, var(--primary-text-color, #ffffff) 11%, transparent);
-    --ha-ui-glass-highlight: inset 0 1px 0 color-mix(in srgb, var(--primary-text-color, #ffffff) 8%, transparent);
-    --ha-ui-glass-blur: blur(26px) saturate(170%);
-    --ha-ui-shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.14);
-    --ha-ui-shadow-float: 0 14px 36px rgba(0, 0, 0, 0.28);
+    --ha-ui-glass-bg: var(--faserf-glass-bg, color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1c1c)) 76%, transparent));
+    --ha-ui-glass-elevated: var(--faserf-glass-elevated, color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1c1c)) 88%, transparent));
+    --ha-ui-glass-border: var(--faserf-glass-border, color-mix(in srgb, var(--primary-text-color, #ffffff) 11%, transparent));
+    --ha-ui-glass-highlight: var(--faserf-glass-highlight, inset 0 1px 0 color-mix(in srgb, var(--primary-text-color, #ffffff) 8%, transparent));
+    --ha-ui-glass-blur: var(--faserf-glass-blur, blur(26px) saturate(170%));
+    --ha-ui-shadow-soft: var(--faserf-shadow-soft, 0 8px 28px rgba(0, 0, 0, 0.14));
+    --ha-ui-shadow-float: var(--faserf-shadow-float, 0 14px 36px rgba(0, 0, 0, 0.28));
   }
 
   .gpu-layer {
@@ -1992,7 +1992,7 @@ var Je = class extends G {
 		super(...e), this._tab = "overview", this._sysTab = "config", this._about = {
 			subTab: "overview",
 			readmeSectionId: q.readmeSections[0]?.id ?? "overview"
-		}, this._cfg = { values: {} }, this._busy = !1, this._msg = "", this._err = "", this._email = "", this._token = "", this._sharedKey = "", this._ownerKey = "";
+		}, this._cfg = { values: {} }, this._busy = !1, this._msg = "", this._err = "", this._email = "", this._token = "", this._sharedKey = "", this._ownerKey = "", this._interactiveUrl = "", this._oauthClientId = "", this._oauthClientSecret = "";
 	}
 	willUpdate(e) {
 		e.has("hass") && this.hass && !this._status && !this._busy && this._load();
@@ -2098,15 +2098,49 @@ var Je = class extends G {
 		}
 	}
 	async _deployFindMy() {
-		this._busy = !0, this._err = "", this._msg = "Deploying GoogleFindMy-HA secrets.json...";
+		this._busy = !0, this._err = "", this._msg = "Deploying GoogleFindMy-HA secrets.json & reloading integration...";
 		try {
 			let e = await this._api("/api/google_home/hub/findmy", "POST", {
 				shared_key: this._sharedKey,
 				owner_key: this._ownerKey
 			});
-			this._msg = e.deployed ? `Deployed secrets.json to ${e.path}` : `Missing: ${(e.validation?.missing || []).join(", ")}`, await this._load();
+			if (e.deployed) {
+				let t = e.reload?.reloaded ?? 0;
+				this._msg = `Deployed secrets.json to ${e.path ?? "HA"} (reloaded ${t} googlefindmy entry/entries).`, this._interactiveUrl = "";
+			} else this._err = `Missing: ${(e.validation?.missing || []).join(", ")}`;
+			await this._load();
 		} catch (e) {
 			this._err = `Deploy failed: ${e instanceof Error ? e.message : String(e)}`;
+		} finally {
+			this._busy = !1;
+		}
+	}
+	async _shareOAuthCredentials() {
+		this._busy = !0, this._err = "", this._msg = "Sharing Google Cloud OAuth2 credentials across HA integrations...";
+		try {
+			let e = await this._api("/api/google_home/hub/one-click-setup", "POST", {
+				client_id: this._oauthClientId,
+				client_secret: this._oauthClientSecret
+			}), t = Object.entries(e.oauth_shared || {}).filter(([, e]) => e).map(([e]) => e);
+			this._msg = t.length ? `Shared OAuth2 Client Credentials to: ${t.join(", ")}` : "No OAuth2 domains updated (check Client ID & Secret).", this._oauthClientSecret = "";
+		} catch (e) {
+			this._err = `OAuth2 share error: ${e instanceof Error ? e.message : String(e)}`;
+		} finally {
+			this._busy = !1;
+		}
+	}
+	async _oneClickFindMySetup() {
+		this._busy = !0, this._err = "", this._msg = "Running 1-click Google Device Tracker setup...";
+		try {
+			let e = await this._api("/api/google_home/hub/one-click-setup", "POST", {
+				email: this._email,
+				master_token: this._token || void 0,
+				shared_key: this._sharedKey || void 0,
+				owner_key: this._ownerKey || void 0
+			});
+			e.success && e.deployed ? (this._msg = `Device Tracker ready! Deployed & reloaded ${e.reload?.reloaded ?? 0} googlefindmy entry/entries.`, this._interactiveUrl = "") : e.interactive_required ? (this._interactiveUrl = e.embedded_setup_url || "https://accounts.google.com/EmbeddedSetup", this._msg = "Google requires E2EE shared_key / 2FA confirmation. Open EmbeddedSetup below, then paste the 64-char key.") : this._err = `Setup incomplete. Missing: ${(e.validation?.missing ?? []).join(", ")}`, await this._load();
+		} catch (e) {
+			this._err = `One-click setup error: ${e instanceof Error ? e.message : String(e)}`;
 		} finally {
 			this._busy = !1;
 		}
@@ -2215,11 +2249,48 @@ var Je = class extends G {
             placeholder="Optional owner key"
             @input=${(e) => this._ownerKey = e.target.value}
           />
-          <div style="margin-top:12px">
-            <button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => this._deployFindMy()}>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => this._oneClickFindMySetup()}>
+              1-Click Setup &amp; Reload Device Tracker
+            </button>
+            <button class="ha-ui-btn" ?disabled=${this._busy} @click=${() => this._deployFindMy()}>
               Deploy secrets.json
             </button>
           </div>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--divider-color,#333)">
+            <div style="font-size:0.9rem;font-weight:600;margin-bottom:6px">
+              Shared Google Cloud OAuth2 (Calendar, Assistant SDK, Drive, Photos, YouTube)
+            </div>
+            <label class="field-label" for="oauth-cid">OAuth2 Client ID</label>
+            <input
+              id="oauth-cid"
+              type="text"
+              .value=${this._oauthClientId}
+              placeholder="xxx.apps.googleusercontent.com"
+              @input=${(e) => this._oauthClientId = e.target.value}
+            />
+            <label class="field-label" for="oauth-csec">OAuth2 Client Secret</label>
+            <input
+              id="oauth-csec"
+              type="password"
+              .value=${this._oauthClientSecret}
+              placeholder="GOCSPX-..."
+              @input=${(e) => this._oauthClientSecret = e.target.value}
+            />
+            <div style="margin-top:10px">
+              <button class="ha-ui-btn" ?disabled=${this._busy} @click=${() => this._shareOAuthCredentials()}>
+                Share OAuth2 Application Credentials
+              </button>
+            </div>
+          </div>
+          ${this._interactiveUrl ? P`<div style="margin-top:12px;padding:10px;border-radius:8px;border:1px solid var(--divider-color,#444)">
+                <div style="font-size:0.85rem;margin-bottom:6px">
+                  Interactive Google confirmation required for E2EE shared_key:
+                </div>
+                <a class="ha-ui-btn" href=${this._interactiveUrl} target="_blank" rel="noopener noreferrer">
+                  Open Google EmbeddedSetup
+                </a>
+              </div>` : ""}
         </div>
       </div>
     `;
@@ -2335,5 +2406,5 @@ var Je = class extends G {
       }
     `
 ], Je);
-Q([Ce({ attribute: !1 })], $.prototype, "hass", void 0), Q([K()], $.prototype, "_tab", void 0), Q([K()], $.prototype, "_sysTab", void 0), Q([K()], $.prototype, "_about", void 0), Q([K()], $.prototype, "_cfg", void 0), Q([K()], $.prototype, "_status", void 0), Q([K()], $.prototype, "_busy", void 0), Q([K()], $.prototype, "_msg", void 0), Q([K()], $.prototype, "_err", void 0), Q([K()], $.prototype, "_email", void 0), Q([K()], $.prototype, "_token", void 0), Q([K()], $.prototype, "_sharedKey", void 0), Q([K()], $.prototype, "_ownerKey", void 0), $ = Q([be("googlehome-panel")], $);
+Q([Ce({ attribute: !1 })], $.prototype, "hass", void 0), Q([K()], $.prototype, "_tab", void 0), Q([K()], $.prototype, "_sysTab", void 0), Q([K()], $.prototype, "_about", void 0), Q([K()], $.prototype, "_cfg", void 0), Q([K()], $.prototype, "_status", void 0), Q([K()], $.prototype, "_busy", void 0), Q([K()], $.prototype, "_msg", void 0), Q([K()], $.prototype, "_err", void 0), Q([K()], $.prototype, "_email", void 0), Q([K()], $.prototype, "_token", void 0), Q([K()], $.prototype, "_sharedKey", void 0), Q([K()], $.prototype, "_ownerKey", void 0), Q([K()], $.prototype, "_interactiveUrl", void 0), Q([K()], $.prototype, "_oauthClientId", void 0), Q([K()], $.prototype, "_oauthClientSecret", void 0), $ = Q([be("googlehome-panel")], $);
 export { $ as GoogleHomeAuthHubPanel };

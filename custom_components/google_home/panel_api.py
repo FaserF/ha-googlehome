@@ -17,6 +17,7 @@ from .auth_hub import (
     validate_findmy_bundle,
     verify_master_token_sync,
 )
+from .config_flow_base import discover_companion_entries
 from .const import (
     CONF_BROWSERLESS_URL,
     CONF_FINDMY_ADM_TOKEN,
@@ -25,6 +26,10 @@ from .const import (
     CONF_MASTER_TOKEN,
     CONF_USERNAME,
     DOMAIN,
+)
+from .google_auth_base import (
+    async_reload_domain_entries,
+    async_share_google_oauth_credentials,
 )
 
 
@@ -55,16 +60,20 @@ class GoogleAuthHubStatusView(HomeAssistantView):
 
         findmy = validate_findmy_bundle(email, master_token, shared_key, adm_token, owner_key)
         addon = await async_detect_legacy_googlehome_addon(async_get_clientsession(hass))
+        findmy_entries = list(hass.config_entries.async_entries("googlefindmy"))
+        companions = discover_companion_entries(hass, {"mcphub": ("api_url", "api_key")})
         return self.json(
             {
                 "configured": True,
                 "email": email,
                 "has_master_token": bool(master_token),
                 "browserless_url": str(merged.get(CONF_BROWSERLESS_URL, "")),
+                "mcphub_url": str(companions.get("mcphub", {}).get("api_url") or ""),
                 "findmy": {
                     "ready": findmy["ready"],
                     "checks": findmy["checks"],
                     "missing": findmy["missing"],
+                    "integration_entries": len(findmy_entries),
                 },
                 "legacy_addon": addon,
             }
@@ -139,7 +148,15 @@ class GoogleAuthHubFindMyView(HomeAssistantView):
         if not validation["ready"]:
             return self.json({"deployed": False, "validation": validation}, status_code=400)
         path = await async_deploy_findmy_secrets(hass, validation["bundle"])
-        return self.json({"deployed": True, "path": path, "validation": validation})
+        reload_res = await async_reload_domain_entries(hass, "googlefindmy")
+        return self.json(
+            {
+                "deployed": True,
+                "path": path,
+                "validation": validation,
+                "reload": reload_res,
+            }
+        )
 
 
 class GoogleAuthHubMigrateView(HomeAssistantView):
@@ -159,12 +176,94 @@ class GoogleAuthHubMigrateView(HomeAssistantView):
         return self.json(res)
 
 
+class GoogleAuthHubOneClickSetupView(HomeAssistantView):
+    """Unified 1-click Google Auth + FindMy deploy + reload + OAuth2 credential sharing."""
+
+    url = "/api/google_home/hub/one-click-setup"
+    name = "api:google_home:hub:one-click-setup"
+    requires_auth = True
+
+    async def post(self, request: web.Request) -> web.Response:
+        """Handle POST /api/google_home/hub/one-click-setup."""
+        hass: HomeAssistant = request.app["hass"]
+        entry = _first_entry(hass)
+        if not entry:
+            return self.json({"error": "Not configured"}, status_code=404)
+        body = await request.json()
+        merged = {**entry.data, **entry.options}
+        email = str(body.get("email") or merged.get(CONF_USERNAME, "")).strip()
+        master_token = str(body.get("master_token") or merged.get(CONF_MASTER_TOKEN, "")).strip()
+        shared_key = str(body.get("shared_key") or merged.get(CONF_FINDMY_SHARED_KEY, "")).strip()
+        owner_key = str(body.get("owner_key") or merged.get(CONF_FINDMY_OWNER_KEY, "")).strip()
+        adm_token = str(merged.get(CONF_FINDMY_ADM_TOKEN, "")).strip()
+
+        if email and master_token and body.get("master_token"):
+            valid, msg = await hass.async_add_executor_job(
+                verify_master_token_sync, email, master_token
+            )
+            if not valid:
+                return self.json({"success": False, "message": msg}, status_code=400)
+
+        if not adm_token and email and master_token:
+            minted, _ = await hass.async_add_executor_job(
+                exchange_adm_token_sync, email, master_token
+            )
+            if minted:
+                adm_token = minted
+
+        new_opts = {
+            **entry.options,
+            CONF_USERNAME: email,
+            CONF_MASTER_TOKEN: master_token,
+            CONF_FINDMY_ADM_TOKEN: adm_token,
+            CONF_FINDMY_SHARED_KEY: shared_key,
+            CONF_FINDMY_OWNER_KEY: owner_key,
+        }
+        hass.config_entries.async_update_entry(entry, options=new_opts)
+
+        oauth_shared: dict[str, bool] = {}
+        client_id = str(body.get("client_id") or "").strip()
+        client_secret = str(body.get("client_secret") or "").strip()
+        if client_id and client_secret:
+            oauth_shared = await async_share_google_oauth_credentials(
+                hass, client_id, client_secret
+            )
+
+        validation = validate_findmy_bundle(email, master_token, shared_key, adm_token, owner_key)
+        if not validation["ready"]:
+            return self.json(
+                {
+                    "success": False,
+                    "deployed": False,
+                    "interactive_required": "shared_key" in validation.get("missing", []),
+                    "embedded_setup_url": "https://accounts.google.com/EmbeddedSetup",
+                    "validation": validation,
+                    "oauth_shared": oauth_shared,
+                },
+                status_code=200,
+            )
+
+        path = await async_deploy_findmy_secrets(hass, validation["bundle"])
+        reload_res = await async_reload_domain_entries(hass, "googlefindmy")
+        return self.json(
+            {
+                "success": True,
+                "deployed": True,
+                "path": path,
+                "reload": reload_res,
+                "validation": validation,
+                "oauth_shared": oauth_shared,
+            }
+        )
+
+
 def async_register_hub_api_views(hass: HomeAssistant) -> None:
     """Register Google Auth Hub REST API views."""
     hass.http.register_view(GoogleAuthHubStatusView())
     hass.http.register_view(GoogleAuthHubVerifyView())
     hass.http.register_view(GoogleAuthHubFindMyView())
     hass.http.register_view(GoogleAuthHubMigrateView())
+    hass.http.register_view(GoogleAuthHubOneClickSetupView())
 
 
 async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:

@@ -111,6 +111,9 @@ export class GoogleHomeAuthHubPanel extends LitElement {
   @state() private _token = "";
   @state() private _sharedKey = "";
   @state() private _ownerKey = "";
+  @state() private _interactiveUrl = "";
+  @state() private _oauthClientId = "";
+  @state() private _oauthClientSecret = "";
 
   willUpdate(changed: Map<string, unknown>): void {
     if (changed.has("hass") && this.hass && !this._status && !this._busy) {
@@ -203,19 +206,90 @@ export class GoogleHomeAuthHubPanel extends LitElement {
   private async _deployFindMy(): Promise<void> {
     this._busy = true;
     this._err = "";
-    this._msg = "Deploying GoogleFindMy-HA secrets.json...";
+    this._msg = "Deploying GoogleFindMy-HA secrets.json & reloading integration...";
     try {
-      const res = await this._api<{ deployed?: boolean; path?: string; validation?: { missing?: string[] } }>(
-        "/api/google_home/hub/findmy",
-        "POST",
-        { shared_key: this._sharedKey, owner_key: this._ownerKey },
-      );
-      this._msg = res.deployed
-        ? `Deployed secrets.json to ${res.path}`
-        : `Missing: ${(res.validation?.missing || []).join(", ")}`;
+      const res = await this._api<{
+        deployed?: boolean;
+        path?: string;
+        reload?: { reloaded?: number; total_entries?: number };
+        validation?: { missing?: string[] };
+      }>("/api/google_home/hub/findmy", "POST", {
+        shared_key: this._sharedKey,
+        owner_key: this._ownerKey,
+      });
+      if (res.deployed) {
+        const rel = res.reload?.reloaded ?? 0;
+        this._msg = `Deployed secrets.json to ${res.path ?? "HA"} (reloaded ${rel} googlefindmy entry/entries).`;
+        this._interactiveUrl = "";
+      } else {
+        this._err = `Missing: ${(res.validation?.missing || []).join(", ")}`;
+      }
       await this._load();
     } catch (err) {
       this._err = `Deploy failed: ${err instanceof Error ? err.message : String(err)}`;
+    } finally {
+      this._busy = false;
+    }
+  }
+
+  private async _shareOAuthCredentials(): Promise<void> {
+    this._busy = true;
+    this._err = "";
+    this._msg = "Sharing Google Cloud OAuth2 credentials across HA integrations...";
+    try {
+      const res = await this._api<{ oauth_shared?: Record<string, boolean> }>(
+        "/api/google_home/hub/one-click-setup",
+        "POST",
+        {
+          client_id: this._oauthClientId,
+          client_secret: this._oauthClientSecret,
+        },
+      );
+      const okDomains = Object.entries(res.oauth_shared || {})
+        .filter(([, ok]) => ok)
+        .map(([d]) => d);
+      this._msg = okDomains.length
+        ? `Shared OAuth2 Client Credentials to: ${okDomains.join(", ")}`
+        : "No OAuth2 domains updated (check Client ID & Secret).";
+      this._oauthClientSecret = "";
+    } catch (err) {
+      this._err = `OAuth2 share error: ${err instanceof Error ? err.message : String(err)}`;
+    } finally {
+      this._busy = false;
+    }
+  }
+
+  private async _oneClickFindMySetup(): Promise<void> {
+    this._busy = true;
+    this._err = "";
+    this._msg = "Running 1-click Google Device Tracker setup...";
+    try {
+      const res = await this._api<{
+        success?: boolean;
+        deployed?: boolean;
+        path?: string;
+        interactive_required?: boolean;
+        embedded_setup_url?: string;
+        reload?: { reloaded?: number };
+        validation?: { missing?: string[] };
+      }>("/api/google_home/hub/one-click-setup", "POST", {
+        email: this._email,
+        master_token: this._token || undefined,
+        shared_key: this._sharedKey || undefined,
+        owner_key: this._ownerKey || undefined,
+      });
+      if (res.success && res.deployed) {
+        this._msg = `Device Tracker ready! Deployed & reloaded ${res.reload?.reloaded ?? 0} googlefindmy entry/entries.`;
+        this._interactiveUrl = "";
+      } else if (res.interactive_required) {
+        this._interactiveUrl = res.embedded_setup_url || "https://accounts.google.com/EmbeddedSetup";
+        this._msg = "Google requires E2EE shared_key / 2FA confirmation. Open EmbeddedSetup below, then paste the 64-char key.";
+      } else {
+        this._err = `Setup incomplete. Missing: ${(res.validation?.missing ?? []).join(", ")}`;
+      }
+      await this._load();
+    } catch (err) {
+      this._err = `One-click setup error: ${err instanceof Error ? err.message : String(err)}`;
     } finally {
       this._busy = false;
     }
@@ -341,11 +415,50 @@ export class GoogleHomeAuthHubPanel extends LitElement {
             placeholder="Optional owner key"
             @input=${(e: Event) => (this._ownerKey = (e.target as HTMLInputElement).value)}
           />
-          <div style="margin-top:12px">
-            <button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => this._deployFindMy()}>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => this._oneClickFindMySetup()}>
+              1-Click Setup &amp; Reload Device Tracker
+            </button>
+            <button class="ha-ui-btn" ?disabled=${this._busy} @click=${() => this._deployFindMy()}>
               Deploy secrets.json
             </button>
           </div>
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--divider-color,#333)">
+            <div style="font-size:0.9rem;font-weight:600;margin-bottom:6px">
+              Shared Google Cloud OAuth2 (Calendar, Assistant SDK, Drive, Photos, YouTube)
+            </div>
+            <label class="field-label" for="oauth-cid">OAuth2 Client ID</label>
+            <input
+              id="oauth-cid"
+              type="text"
+              .value=${this._oauthClientId}
+              placeholder="xxx.apps.googleusercontent.com"
+              @input=${(e: Event) => (this._oauthClientId = (e.target as HTMLInputElement).value)}
+            />
+            <label class="field-label" for="oauth-csec">OAuth2 Client Secret</label>
+            <input
+              id="oauth-csec"
+              type="password"
+              .value=${this._oauthClientSecret}
+              placeholder="GOCSPX-..."
+              @input=${(e: Event) => (this._oauthClientSecret = (e.target as HTMLInputElement).value)}
+            />
+            <div style="margin-top:10px">
+              <button class="ha-ui-btn" ?disabled=${this._busy} @click=${() => this._shareOAuthCredentials()}>
+                Share OAuth2 Application Credentials
+              </button>
+            </div>
+          </div>
+          ${this._interactiveUrl
+            ? html`<div style="margin-top:12px;padding:10px;border-radius:8px;border:1px solid var(--divider-color,#444)">
+                <div style="font-size:0.85rem;margin-bottom:6px">
+                  Interactive Google confirmation required for E2EE shared_key:
+                </div>
+                <a class="ha-ui-btn" href=${this._interactiveUrl} target="_blank" rel="noopener noreferrer">
+                  Open Google EmbeddedSetup
+                </a>
+              </div>`
+            : ""}
         </div>
       </div>
     `;

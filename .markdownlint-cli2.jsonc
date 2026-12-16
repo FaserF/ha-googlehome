@@ -21,8 +21,11 @@
   "ignores": [
     "CHANGELOG.md",
     "node_modules/**",
+    "**/node_modules/**",
     ".venv/**",
+    "**/.venv/**",
     "venv/**",
+    "**/venv/**",
     "site/**",
     ".git/**"
   ]
