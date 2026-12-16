@@ -24,20 +24,7 @@
 
 <!-- ha-marketplace:exclude-end -->
 
-<p align="center">
-  <img src="custom_components/google_home/brand/logo.png" alt="Google Home Logo" height="100">
-</p>
-
 A modern, fast, and feature-complete Home Assistant integration offering **Hybrid Local & Google Cloud HomeGraph control** for all Google Home & Nest speakers, smart home devices, household routines, and multi-home structures.
-
----
-
-## 🧭 Quick Links
-
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [✨ Features](#-features) | [🔄 Operation Modes Comparison](#-operation-modes-comparison) | [📦 Installation](#-installation) | [🔄 Migration from leikoilja](#-migration-from-leikoilja-ha-google-home) |
-| [⚙️ Configuration](#️-configuration) | [🛠️ Options Flow](#️-options-flow) | [⚡ Events](#-automation-events) | [🧱 Services](#-services) |
 
 ---
 
@@ -133,7 +120,7 @@ Choose the best mode during setup or change it anytime in the Options Flow:
 - **Native User-Friendly Configuration**:
   - Clear multi-step Config Flow:
     - **Token Authentication (Recommended)**: 100% reliable 30-second setup using a browser token from Google setup page, automatically exchanged for a permanent Master Token.
-    - **[Google Auth Hub Add-on](https://github.com/FaserF/hassio-addons/tree/master/googlehome)** *(formerly Google Home Token Hub)*: Automatic setup via Add-on (auto-discovered via Supervisor, auto-wakes when stopped, in-HA login/2FA + Live Browser Ingress fallback, silent background token recovery, and 4-option Reauth/Reconfigure wizard).
+    - **Embedded Google Auth Hub (Web Panel)**: Built-in 1-click Google Device Tracker (`GoogleFindMy-HA`) setup & auto-reload, Master Token verification, ADM token minting, and shared Google Cloud OAuth2 `application_credentials` distribution.
 
 - **Alarm & Timer Management**:
   - **Next Alarm Sensor**: Native timestamp sensor (`datetime | None`) with full alarm list, repeat days, and status in state attributes.
@@ -153,11 +140,7 @@ Choose the best mode during setup or change it anytime in the Options Flow:
 
 ---
 
-<!-- ha-marketplace:exclude-start -->
-## 📦 Installation
-
 ### Via Home Assistant Marketplace (fka HACS) (Recommended)
-
 
 1. Click the "Add Repository" button above, or open **Marketplace** (or **Home Assistant Marketplace (fka HACS)** in older versions) in Home Assistant.
 2. Click on the 3 dots in the top right corner and select **Custom repositories**.
@@ -295,13 +278,11 @@ Both integrations share the same `google_home` domain and the same underlying li
 
 *(If you already have a permanent Master Token starting with `aas_et/...`, you can also paste it directly into the Token field).*
 
-### Option 2: Google Auth Hub Add-on (Automated Setup)
+### Option 2: Embedded Google Auth Hub (Web Panel)
 
-1. Install the **[Google Auth Hub Add-on](https://github.com/FaserF/hassio-addons/tree/master/googlehome)** *(formerly Google Home Token Hub)* from the [FaserF Add-on Repository](https://github.com/FaserF/hassio-addons).
-2. Home Assistant automatically discovers the add-on via Supervisor — or if it is stopped, selecting the **Google Auth Hub Add-on** method in the Config Flow automatically wakes it up.
-3. Log in directly inside the Home Assistant dialog (Email + Password, direct token, or toggle **Open Google Auth Hub Ingress Web UI** for the interactive Live Browser with 2FA/CAPTCHA support).
-4. Once the Master Token is acquired, the integration lets you stop or uninstall the add-on to conserve RAM/CPU, or keep it running for silent background token recovery.
-5. **Re-authentication & Account Switching**: Use the **Reconfigure** menu (or the **Re-authenticate / Switch Account now** toggle in Options) at any time for a guided 4-option wizard: sync from a running add-on, log in directly in HA, open the Ingress Live Browser, or enter a token manually.
+1. Open the **Google Home** panel in the Home Assistant sidebar.
+2. Verify your Google Master Token, mint the Find My ADM Token, and use **1-Click Setup & Reload Device Tracker** to deploy `secrets.json` and automatically reload `GoogleFindMy-HA`.
+3. Optionally share one Google Cloud OAuth2 Client ID & Secret across Calendar, Assistant SDK, Drive, Photos, and YouTube via **Share OAuth2 Application Credentials**.
 
 ---
 
@@ -452,11 +433,6 @@ The original concept, reverse engineering, and foundational local API interactio
 | **Home Assistant Green & Official Hardware** | Recommended hardware foundation for local Home Assistant integrations | [Official Device Page →](https://fabiseitz.de/go/ha-hardware) |
 | **Home Assistant Connect ZBT-1 (Zigbee / Thread)** | Local Zigbee2MQTT, ZHA & Matter-over-Thread wireless mesh | [Official Device Page →](https://fabiseitz.de/go/ha-zigbee) |
 
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 <!-- readme:custom-end -->
 
 <!-- readme:install-start -->

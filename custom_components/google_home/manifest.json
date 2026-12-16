@@ -2,6 +2,7 @@
   "domain": "google_home",
   "name": "Google Home",
   "after_dependencies": [
+    "application_credentials",
     "cast",
     "cloud",
     "frontend",
