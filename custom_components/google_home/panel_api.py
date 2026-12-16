@@ -224,7 +224,7 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
                         "name": "googlehome-panel",
                         "embed_iframe": True,
                         "trust_external": False,
-                        "js_url": js_url,
+                        "module_url": js_url,
                     }
                 },
                 require_admin=False,
