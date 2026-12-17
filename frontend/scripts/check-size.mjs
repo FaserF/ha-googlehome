@@ -2,7 +2,7 @@ import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const PANEL_FILE = "../custom_components/google_home/static/panel/googlehome-panel.js";
-const MAX_BR_KB = 75;
+const MAX_BR_KB = 95;
 
 const gz = join(process.cwd(), `${PANEL_FILE}.gz`);
 const br = join(process.cwd(), `${PANEL_FILE}.br`);

@@ -350,24 +350,34 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
                 f"?v={cache_key}" if cache_key else ""
             )
 
+            import inspect
+
+            from homeassistant.components import panel_custom
+
             if AUTH_HUB_PANEL_URL_PATH in hass.data.get("frontend_panels", {}):
                 frontend.async_remove_panel(hass, AUTH_HUB_PANEL_URL_PATH)
-            frontend.async_register_built_in_panel(
-                hass,
-                component_name="custom",
-                sidebar_title=AUTH_HUB_PANEL_TITLE,
-                sidebar_icon=AUTH_HUB_PANEL_ICON,
-                frontend_url_path=AUTH_HUB_PANEL_URL_PATH,
-                config={
-                    "_panel_custom": {
-                        "name": "googlehome-panel",
-                        "embed_iframe": True,
-                        "trust_external": False,
-                        "module_url": js_url,
-                    }
-                },
-                require_admin=False,
-            )
+            kwargs: dict[str, Any] = {
+                "webcomponent_name": "googlehome-panel",
+                "frontend_url_path": AUTH_HUB_PANEL_URL_PATH,
+                "sidebar_title": AUTH_HUB_PANEL_TITLE,
+                "sidebar_icon": AUTH_HUB_PANEL_ICON,
+                "module_url": js_url,
+                "embed_iframe": False,
+                "trust_external": False,
+                "require_admin": False,
+                "config_panel_domain": DOMAIN,
+                "handle_safe_area": True,
+            }
+            try:
+                sig = inspect.signature(panel_custom.async_register_panel)
+                if not any(
+                    p.kind == inspect.Parameter.VAR_KEYWORD
+                    for p in sig.parameters.values()
+                ):
+                    kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
+            except (TypeError, ValueError):
+                pass
+            await panel_custom.async_register_panel(hass, **kwargs)
         except Exception:
             pass
 

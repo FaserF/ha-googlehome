@@ -3,6 +3,8 @@ export {
   navigateBackToHa,
   renderHaNav,
   renderHaTopBar,
+  renderThemeSwitcher,
+  syncHostFaserfTheme,
   toggleHaSidebar,
   type HaDockOptions,
   type HaNavItem,
@@ -22,6 +24,8 @@ export {
   renderChatThread,
   type HaChatComposerOptions,
   type HaChatMessage,
+  type HaChatStep,
+  type HaChatToolCall,
 } from "./chat";
 export {
   haConfigStyles,
@@ -33,6 +37,23 @@ export {
   type HaConfigEntrySummary,
   type HaOptionsFlowStep,
 } from "./config-view";
+export {
+  haControlStyles,
+  renderConnectionPulse,
+  renderDataTableOrCards,
+  renderDrawer,
+  renderProgressBar,
+  renderProgressRing,
+  renderSearchFilterBar,
+  renderSegmentedControl,
+  renderToast,
+  type DrawerOptions,
+  type FilterChipOption,
+  type SearchFilterBarOptions,
+  type SegmentedOption,
+  type TableColumn,
+} from "./controls";
+export { haMarkdownStyles, markdownToSafeHtml, renderRichMarkdown } from "./markdown";
 export {
   haUiPrimitiveStyles,
   renderEmptyState,
@@ -46,5 +67,11 @@ export {
   type HaStatusTone,
   type HeroCardOptions,
 } from "./primitives";
-export { haUiTokens } from "./tokens.css";
+export {
+  FASERF_THEMES,
+  getStoredFaserfTheme,
+  haUiTokens,
+  setStoredFaserfTheme,
+  type FaserfThemeId,
+} from "./tokens.css";
 export type { HaRepoMeta, ReadmeSection } from "../vite-repo-meta";

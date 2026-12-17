@@ -1,5 +1,6 @@
 import { css, html, nothing, type TemplateResult } from "lit";
 import { renderEmptyState, renderHeroCard, renderSkeletonRows, renderStatusPill } from "./primitives";
+import { FASERF_THEMES, getStoredFaserfTheme, setStoredFaserfTheme } from "./tokens.css";
 
 export interface HaConfigEntrySummary {
   entry_id: string;
@@ -125,16 +126,47 @@ export function renderConfigView(
   onValueChange: (key: string, val: unknown) => void,
   onSubmit: () => void,
   onReload: (entryId?: string) => void,
+  host?: HTMLElement,
 ): TemplateResult {
-  if (state.loading) return renderSkeletonRows(4, 54);
+  const currentTheme = getStoredFaserfTheme();
+  const appearanceCard = host
+    ? html`
+        <div class="ha-glass-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <div class="ha-hero-eyebrow">Appearance (This Device)</div>
+              <div style="font-size:0.82rem;color:var(--muted);margin-top:2px">Choose your preferred theme preset.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${FASERF_THEMES.map(
+                (t) => html`
+                  <button
+                    class="ha-ui-btn ${currentTheme === t.id ? "primary" : ""}"
+                    style="padding:6px 12px;font-size:0.78rem"
+                    @click=${() => {
+                      setStoredFaserfTheme(t.id, host);
+                      (host as HTMLElement & { requestUpdate?: () => void }).requestUpdate?.();
+                    }}
+                  >
+                    ${t.label}
+                  </button>
+                `,
+              )}
+            </div>
+          </div>
+        </div>
+      `
+    : nothing;
+
+  if (state.loading) return html`${appearanceCard}${renderSkeletonRows(4, 54)}`;
   const entries = state.entries ?? [];
   if (!entries.length) {
-    return renderEmptyState({
+    return html`${appearanceCard}${renderEmptyState({
       title: "No Config Entries Found",
       subtitle: `Configure ${domain} in Home Assistant Settings -> Devices & Services.`,
       actionLabel: "Open HA Integrations",
       onAction: () => window.parent?.location?.assign("/config/integrations"),
-    });
+    })}`;
   }
 
   const active = entries.find((e) => e.entry_id === state.selectedEntryId) ?? entries[0];
@@ -142,6 +174,7 @@ export function renderConfigView(
 
   return html`
     <div class="ha-tab-enter">
+      ${appearanceCard}
       ${renderHeroCard({
         eyebrow: "Integration Config",
         value: active.title || domain,

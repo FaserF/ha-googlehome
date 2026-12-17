@@ -29,11 +29,11 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 	let t = "";
 	for (let n of e.cssRules) t += n.cssText;
 	return a(t);
-})(e) : e, { is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: ee, getOwnPropertySymbols: te, getPrototypeOf: ne } = Object, f = globalThis, p = f.trustedTypes, re = p ? p.emptyScript : "", ie = f.reactiveElementPolyfillSupport, m = (e, t) => e, h = {
+})(e) : e, { is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: ee, getOwnPropertySymbols: te, getPrototypeOf: ne } = Object, f = globalThis, re = f.trustedTypes, ie = re ? re.emptyScript : "", ae = f.reactiveElementPolyfillSupport, p = (e, t) => e, m = {
 	toAttribute(e, t) {
 		switch (t) {
 			case Boolean:
-				e = e ? re : null;
+				e = e ? ie : null;
 				break;
 			case Object:
 			case Array: e = e == null ? e : JSON.stringify(e);
@@ -58,13 +58,13 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 		}
 		return n;
 	}
-}, g = (e, t) => !l(e, t), ae = {
+}, h = (e, t) => !l(e, t), g = {
 	attribute: !0,
 	type: String,
-	converter: h,
+	converter: m,
 	reflect: !1,
 	useDefault: !1,
-	hasChanged: g
+	hasChanged: h
 };
 Symbol.metadata ??= Symbol("metadata"), f.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 var _ = class extends HTMLElement {
@@ -74,7 +74,7 @@ var _ = class extends HTMLElement {
 	static get observedAttributes() {
 		return this.finalize(), this._$Eh && [...this._$Eh.keys()];
 	}
-	static createProperty(e, t = ae) {
+	static createProperty(e, t = g) {
 		if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
 			let n = Symbol(), r = this.getPropertyDescriptor(e, n, t);
 			r !== void 0 && u(this.prototype, e, r);
@@ -100,16 +100,16 @@ var _ = class extends HTMLElement {
 		};
 	}
 	static getPropertyOptions(e) {
-		return this.elementProperties.get(e) ?? ae;
+		return this.elementProperties.get(e) ?? g;
 	}
 	static _$Ei() {
-		if (this.hasOwnProperty(m("elementProperties"))) return;
+		if (this.hasOwnProperty(p("elementProperties"))) return;
 		let e = ne(this);
 		e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
 	}
 	static finalize() {
-		if (this.hasOwnProperty(m("finalized"))) return;
-		if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(m("properties"))) {
+		if (this.hasOwnProperty(p("finalized"))) return;
+		if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(p("properties"))) {
 			let e = this.properties, t = [...ee(e), ...te(e)];
 			for (let n of t) this.createProperty(n, e[n]);
 		}
@@ -171,14 +171,14 @@ var _ = class extends HTMLElement {
 	_$ET(e, t) {
 		let n = this.constructor.elementProperties.get(e), r = this.constructor._$Eu(e, n);
 		if (r !== void 0 && !0 === n.reflect) {
-			let i = (n.converter?.toAttribute === void 0 ? h : n.converter).toAttribute(t, n.type);
+			let i = (n.converter?.toAttribute === void 0 ? m : n.converter).toAttribute(t, n.type);
 			this._$Em = e, i == null ? this.removeAttribute(r) : this.setAttribute(r, i), this._$Em = null;
 		}
 	}
 	_$AK(e, t) {
 		let n = this.constructor, r = n._$Eh.get(e);
 		if (r !== void 0 && this._$Em !== r) {
-			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? h : e.converter;
+			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? m : e.converter;
 			this._$Em = r;
 			let a = i.fromAttribute(t, e.type);
 			this[r] = a ?? this._$Ej?.get(r) ?? a, this._$Em = null;
@@ -187,7 +187,7 @@ var _ = class extends HTMLElement {
 	requestUpdate(e, t, n, r = !1, i) {
 		if (e !== void 0) {
 			let a = this.constructor;
-			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? g)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
+			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? h)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
 			this.C(e, t, n);
 		}
 		!1 === this.isUpdatePending && (this._$ES = this._$EP());
@@ -251,40 +251,39 @@ var _ = class extends HTMLElement {
 	updated(e) {}
 	firstUpdated(e) {}
 };
-_.elementStyles = [], _.shadowRootOptions = { mode: "open" }, _[m("elementProperties")] = /* @__PURE__ */ new Map(), _[m("finalized")] = /* @__PURE__ */ new Map(), ie?.({ ReactiveElement: _ }), (f.reactiveElementVersions ??= []).push("2.1.2");
+_.elementStyles = [], _.shadowRootOptions = { mode: "open" }, _[p("elementProperties")] = /* @__PURE__ */ new Map(), _[p("finalized")] = /* @__PURE__ */ new Map(), ae?.({ ReactiveElement: _ }), (f.reactiveElementVersions ??= []).push("2.1.2");
 // node_modules/lit-html/lit-html.js
-var v = globalThis, oe = (e) => e, y = v.trustedTypes, se = y ? y.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ce = "$lit$", b = `lit$${Math.random().toFixed(9).slice(2)}$`, x = "?" + b, le = `<${x}>`, S = document, C = () => S.createComment(""), w = (e) => e === null || typeof e != "object" && typeof e != "function", T = Array.isArray, ue = (e) => T(e) || typeof e?.[Symbol.iterator] == "function", E = "[ 	\n\f\r]", D = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, de = /-->/g, O = />/g, k = RegExp(`>|${E}(?:([^\\s"'>=/]+)(${E}*=${E}*(?:[^ 	
-\r"'\`<>=]|("|')|))|$)`, "g"), A = /'/g, j = /"/g, M = /^(?:script|style|textarea|title)$/i, N = (e) => (t, ...n) => ({
+var v = globalThis, oe = (e) => e, y = v.trustedTypes, b = y ? y.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, x = "$lit$", S = `lit$${Math.random().toFixed(9).slice(2)}$`, C = "?" + S, se = `<${C}>`, w = document, T = () => w.createComment(""), E = (e) => e === null || typeof e != "object" && typeof e != "function", D = Array.isArray, ce = (e) => D(e) || typeof e?.[Symbol.iterator] == "function", O = "[ 	\n\f\r]", k = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, le = /-->/g, ue = />/g, A = RegExp(`>|${O}(?:([^\\s"'>=/]+)(${O}*=${O}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), de = /'/g, fe = /"/g, j = /^(?:script|style|textarea|title)$/i, M = (e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
 	values: n
-}), P = N(1), F = N(2), I = Symbol.for("lit-noChange"), L = Symbol.for("lit-nothing"), R = /* @__PURE__ */ new WeakMap(), z = S.createTreeWalker(S, 129);
-function fe(e, t) {
-	if (!T(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
-	return se === void 0 ? t : se.createHTML(t);
+}), N = M(1), P = M(2), F = Symbol.for("lit-noChange"), I = Symbol.for("lit-nothing"), L = /* @__PURE__ */ new WeakMap(), R = w.createTreeWalker(w, 129);
+function z(e, t) {
+	if (!D(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+	return b === void 0 ? t : b.createHTML(t);
 }
 var pe = (e, t) => {
-	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = D;
+	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = k;
 	for (let t = 0; t < n; t++) {
 		let n = e[t], s, c, l = -1, u = 0;
-		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === D ? c[1] === "!--" ? o = de : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = k) : (M.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = k) : o = O : o === k ? c[0] === ">" ? (o = i ?? D, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? k : c[3] === "\"" ? j : A) : o === j || o === A ? o = k : o === de || o === O ? o = D : (o = k, i = void 0);
-		let d = o === k && e[t + 1].startsWith("/>") ? " " : "";
-		a += o === D ? n + le : l >= 0 ? (r.push(s), n.slice(0, l) + ce + n.slice(l) + b + d) : n + b + (l === -2 ? t : d);
+		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === k ? c[1] === "!--" ? o = le : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = A) : (j.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = A) : o = ue : o === A ? c[0] === ">" ? (o = i ?? k, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? A : c[3] === "\"" ? fe : de) : o === fe || o === de ? o = A : o === le || o === ue ? o = k : (o = A, i = void 0);
+		let d = o === A && e[t + 1].startsWith("/>") ? " " : "";
+		a += o === k ? n + se : l >= 0 ? (r.push(s), n.slice(0, l) + x + n.slice(l) + S + d) : n + S + (l === -2 ? t : d);
 	}
-	return [fe(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+	return [z(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
 }, B = class e {
 	constructor({ strings: t, _$litType$: n }, r) {
 		let i;
 		this.parts = [];
 		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = pe(t, n);
-		if (this.el = e.createElement(l, r), z.currentNode = this.el.content, n === 2 || n === 3) {
+		if (this.el = e.createElement(l, r), R.currentNode = this.el.content, n === 2 || n === 3) {
 			let e = this.el.content.firstChild;
 			e.replaceWith(...e.childNodes);
 		}
-		for (; (i = z.nextNode()) !== null && c.length < s;) {
+		for (; (i = R.nextNode()) !== null && c.length < s;) {
 			if (i.nodeType === 1) {
-				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(ce)) {
-					let t = u[o++], n = i.getAttribute(e).split(b), r = /([.?@])?(.*)/.exec(t);
+				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(x)) {
+					let t = u[o++], n = i.getAttribute(e).split(S), r = /([.?@])?(.*)/.exec(t);
 					c.push({
 						type: 1,
 						index: a,
@@ -292,45 +291,45 @@ var pe = (e, t) => {
 						strings: n,
 						ctor: r[1] === "." ? he : r[1] === "?" ? ge : r[1] === "@" ? _e : U
 					}), i.removeAttribute(e);
-				} else e.startsWith(b) && (c.push({
+				} else e.startsWith(S) && (c.push({
 					type: 6,
 					index: a
 				}), i.removeAttribute(e));
-				if (M.test(i.tagName)) {
-					let e = i.textContent.split(b), t = e.length - 1;
+				if (j.test(i.tagName)) {
+					let e = i.textContent.split(S), t = e.length - 1;
 					if (t > 0) {
 						i.textContent = y ? y.emptyScript : "";
-						for (let n = 0; n < t; n++) i.append(e[n], C()), z.nextNode(), c.push({
+						for (let n = 0; n < t; n++) i.append(e[n], T()), R.nextNode(), c.push({
 							type: 2,
 							index: ++a
 						});
-						i.append(e[t], C());
+						i.append(e[t], T());
 					}
 				}
 			} else if (i.nodeType === 8) {
-				if (i.data === x) c.push({
+				if (i.data === C) c.push({
 					type: 2,
 					index: a
 				});
 				else {
 					let e = -1;
-					for (; (e = i.data.indexOf(b, e + 1)) !== -1;) c.push({
+					for (; (e = i.data.indexOf(S, e + 1)) !== -1;) c.push({
 						type: 7,
 						index: a
-					}), e += b.length - 1;
+					}), e += S.length - 1;
 				}
 			}
 			a++;
 		}
 	}
 	static createElement(e, t) {
-		let n = S.createElement("template");
+		let n = w.createElement("template");
 		return n.innerHTML = e, n;
 	}
 };
 function V(e, t, n = e, r) {
-	if (t === I) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = w(t) ? void 0 : t._$litDirective$;
+	if (t === F) return t;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = E(t) ? void 0 : t._$litDirective$;
 	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = V(e, i._$AS(e, t.values), i, r)), t;
 }
 var me = class {
@@ -344,17 +343,17 @@ var me = class {
 		return this._$AM._$AU;
 	}
 	u(e) {
-		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? S).importNode(t, !0);
-		z.currentNode = r;
-		let i = z.nextNode(), a = 0, o = 0, s = n[0];
+		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? w).importNode(t, !0);
+		R.currentNode = r;
+		let i = R.nextNode(), a = 0, o = 0, s = n[0];
 		for (; s !== void 0;) {
 			if (a === s.index) {
 				let t;
 				s.type === 2 ? t = new H(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new ve(i, this, e)), this._$AV.push(t), s = n[++o];
 			}
-			a !== s?.index && (i = z.nextNode(), a++);
+			a !== s?.index && (i = R.nextNode(), a++);
 		}
-		return z.currentNode = S, r;
+		return R.currentNode = w, r;
 	}
 	p(e) {
 		let t = 0;
@@ -365,7 +364,7 @@ var me = class {
 		return this._$AM?._$AU ?? this._$Cv;
 	}
 	constructor(e, t, n, r) {
-		this.type = 2, this._$AH = L, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
+		this.type = 2, this._$AH = I, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
 	}
 	get parentNode() {
 		let e = this._$AA.parentNode, t = this._$AM;
@@ -378,7 +377,7 @@ var me = class {
 		return this._$AB;
 	}
 	_$AI(e, t = this) {
-		e = V(this, e, t), w(e) ? e === L || e == null || e === "" ? (this._$AH !== L && this._$AR(), this._$AH = L) : e !== this._$AH && e !== I && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? ue(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+		e = V(this, e, t), E(e) ? e === I || e == null || e === "" ? (this._$AH !== I && this._$AR(), this._$AH = I) : e !== this._$AH && e !== F && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? ce(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 	}
 	O(e) {
 		return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -387,10 +386,10 @@ var me = class {
 		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 	}
 	_(e) {
-		this._$AH !== L && w(this._$AH) ? this._$AA.nextSibling.data = e : this.T(S.createTextNode(e)), this._$AH = e;
+		this._$AH !== I && E(this._$AH) ? this._$AA.nextSibling.data = e : this.T(w.createTextNode(e)), this._$AH = e;
 	}
 	$(e) {
-		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = B.createElement(fe(n.h, n.h[0]), this.options)), n);
+		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = B.createElement(z(n.h, n.h[0]), this.options)), n);
 		if (this._$AH?._$AD === r) this._$AH.p(t);
 		else {
 			let e = new me(r, this), n = e.u(this.options);
@@ -398,13 +397,13 @@ var me = class {
 		}
 	}
 	_$AC(e) {
-		let t = R.get(e.strings);
-		return t === void 0 && R.set(e.strings, t = new B(e)), t;
+		let t = L.get(e.strings);
+		return t === void 0 && L.set(e.strings, t = new B(e)), t;
 	}
 	k(t) {
-		T(this._$AH) || (this._$AH = [], this._$AR());
+		D(this._$AH) || (this._$AH = [], this._$AR());
 		let n = this._$AH, r, i = 0;
-		for (let a of t) i === n.length ? n.push(r = new e(this.O(C()), this.O(C()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(T()), this.O(T()), this, this.options)) : r = n[i], r._$AI(a), i++;
 		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 	}
 	_$AR(e = this._$AA.nextSibling, t) {
@@ -424,41 +423,41 @@ var me = class {
 		return this._$AM._$AU;
 	}
 	constructor(e, t, n, r, i) {
-		this.type = 1, this._$AH = L, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = L;
+		this.type = 1, this._$AH = I, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = I;
 	}
 	_$AI(e, t = this, n, r) {
 		let i = this.strings, a = !1;
-		if (i === void 0) e = V(this, e, t, 0), a = !w(e) || e !== this._$AH && e !== I, a && (this._$AH = e);
+		if (i === void 0) e = V(this, e, t, 0), a = !E(e) || e !== this._$AH && e !== F, a && (this._$AH = e);
 		else {
 			let r = e, o, s;
-			for (e = i[0], o = 0; o < i.length - 1; o++) s = V(this, r[n + o], t, o), s === I && (s = this._$AH[o]), a ||= !w(s) || s !== this._$AH[o], s === L ? e = L : e !== L && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) s = V(this, r[n + o], t, o), s === F && (s = this._$AH[o]), a ||= !E(s) || s !== this._$AH[o], s === I ? e = I : e !== I && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 		}
 		a && !r && this.j(e);
 	}
 	j(e) {
-		e === L ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+		e === I ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 	}
 }, he = class extends U {
 	constructor() {
 		super(...arguments), this.type = 3;
 	}
 	j(e) {
-		this.element[this.name] = e === L ? void 0 : e;
+		this.element[this.name] = e === I ? void 0 : e;
 	}
 }, ge = class extends U {
 	constructor() {
 		super(...arguments), this.type = 4;
 	}
 	j(e) {
-		this.element.toggleAttribute(this.name, !!e && e !== L);
+		this.element.toggleAttribute(this.name, !!e && e !== I);
 	}
 }, _e = class extends U {
 	constructor(e, t, n, r, i) {
 		super(e, t, n, r, i), this.type = 5;
 	}
 	_$AI(e, t = this) {
-		if ((e = V(this, e, t, 0) ?? L) === I) return;
-		let n = this._$AH, r = e === L && n !== L || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== L && (n === L || r);
+		if ((e = V(this, e, t, 0) ?? I) === F) return;
+		let n = this._$AH, r = e === I && n !== I || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== I && (n === I || r);
 		r && this.element.removeEventListener(this.name, this, n), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
 	}
 	handleEvent(e) {
@@ -480,7 +479,7 @@ var ye = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
-		r._$litPart$ = i = new H(t.insertBefore(C(), e), e, void 0, n ?? {});
+		r._$litPart$ = i = new H(t.insertBefore(T(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
 }, W = globalThis, G = class extends _ {
@@ -502,7 +501,7 @@ var ye = (e, t, n) => {
 		super.disconnectedCallback(), this._$Do?.setConnected(!1);
 	}
 	render() {
-		return I;
+		return F;
 	}
 };
 G._$litElement$ = !0, G.finalized = !0, W.litElementHydrateSupport?.({ LitElement: G }), (0, W.litElementPolyfillSupport)?.({ LitElement: G }), (W.litElementVersions ??= []).push("4.2.2");
@@ -514,9 +513,9 @@ var be = (e) => (t, n) => {
 }, xe = {
 	attribute: !0,
 	type: String,
-	converter: h,
+	converter: m,
 	reflect: !1,
-	hasChanged: g
+	hasChanged: h
 }, Se = (e = xe, t, n) => {
 	let { kind: r, metadata: i } = n, a = globalThis.litPropertyMetadata.get(i);
 	if (a === void 0 && globalThis.litPropertyMetadata.set(i, a = /* @__PURE__ */ new Map()), r === "setter" && ((e = Object.create(e)).wrapped = !0), a.set(n.name, e), r === "accessor") {
@@ -569,22 +568,17 @@ var q = {
 		{
 			id: "overview",
 			title: "Overview",
-			html: "<p><a href=\"https://img.shields.io/github/release/FaserF/ha-googlehome.svg?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![GitHub Release</a>](https://github.com/FaserF/ha-googlehome/releases)</p>\n<p><a href=\"https://img.shields.io/github/downloads/FaserF/ha-googlehome/latest/google_home.zip?label=Downloads%20(Current%20release\" target=\"_blank\" rel=\"noopener noreferrer\">![Downloads (Current release)</a>&amp;style=flat-square)](https://github.com/FaserF/ha-googlehome/releases)</p>\n<p><a href=\"https://img.shields.io/github/license/FaserF/ha-googlehome.svg?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![License</a>](LICENSE)</p>\n<p><a href=\"https://img.shields.io/badge/Home%20Assistant-Marketplace-blue.svg?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![Home Assistant Marketplace (fka HACS)</a>](https://my.home-assistant.io/redirect/marketplace_repository/?owner=FaserF&amp;repository=ha-googlehome&amp;category=integration)</p>\n<p><a href=\"https://my.home-assistant.io/badges/config_flow_start.svg\" target=\"_blank\" rel=\"noopener noreferrer\">![Add to Home Assistant</a>](https://my.home-assistant.io/redirect/config_flow_start/?domain=google_home)</p>\n<p><a href=\"https://github.com/FaserF/ha-googlehome/actions/workflows/ci-orchestrator.yml/badge.svg\" target=\"_blank\" rel=\"noopener noreferrer\">![CI Orchestrator</a>](https://github.com/FaserF/ha-googlehome/actions/workflows/ci-orchestrator.yml)</p>\n<p>  &lt;img src=&quot;custom_components/google_home/brand/logo.png&quot; alt=&quot;Google Home Logo&quot; height=&quot;100&quot;&gt;</p>\n<p>A modern, fast, and feature-complete Home Assistant integration offering <strong>Hybrid Local &amp; Google Cloud HomeGraph control</strong> for all Google Home &amp; Nest speakers, smart home devices, household routines, and multi-home structures.</p>\n<p>---</p>"
+			html: "<p><a href=\"https://github.com/FaserF/ha-googlehome/actions/workflows/ci.yml/badge.svg\" target=\"_blank\" rel=\"noopener noreferrer\">![CI</a>](https://github.com/FaserF/ha-googlehome/actions/workflows/ci.yml)</p>\n<p><a href=\"https://img.shields.io/github/downloads/FaserF/ha-googlehome/latest/google_home.zip?label=Downloads%20(Current%20release\" target=\"_blank\" rel=\"noopener noreferrer\">![Downloads (Current release)</a>&amp;style=flat-square)](https://github.com/FaserF/ha-googlehome/releases)</p>\n<p><a href=\"https://img.shields.io/github/v/release/FaserF/ha-googlehome?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![GitHub Release</a>](https://github.com/FaserF/ha-googlehome/releases)</p>\n<p><a href=\"https://img.shields.io/github/license/FaserF/ha-googlehome.svg?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![License</a>](LICENSE)</p>\n<p><a href=\"https://img.shields.io/badge/HA-Marketplace-blue.svg?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![Home Assistant Marketplace (fka HACS)</a>](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-googlehome&amp;category=integration)</p>\n<p><a href=\"https://my.home-assistant.io/badges/config_flow_start.svg\" target=\"_blank\" rel=\"noopener noreferrer\">![Add to Home Assistant</a>](https://my.home-assistant.io/redirect/config_flow_start/?domain=google_home)</p>\n<p><a href=\"https://img.shields.io/badge/docs-Material--MkDocs-blue.svg?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![Documentation</a>](https://faserf.github.io/ha-googlehome/)</p>"
 		},
 		{
 			id: "quick-links",
 			title: "🧭 Quick Links",
-			html: "<p>| | | | |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| [✨ Features](#-features) | [🔄 Operation Modes Comparison](#-operation-modes-comparison) | [📦 Installation](#-installation) | [🔄 Migration from leikoilja](#-migration-from-leikoilja-ha-google-home) |</p>\n<p>| [⚙️ Configuration](#️-configuration) | [🛠️ Options Flow](#️-options-flow) | [⚡ Events](#-automation-events) | [🧱 Services](#-services) |</p>\n<p>---</p>\n<p>&lt;details&gt;</p>\n<p>&lt;summary&gt;&lt;h2&gt;🔄 Operation Modes Comparison&lt;/h2&gt;&lt;/summary&gt;</p>\n<p>Choose the best mode during setup or change it anytime in the Options Flow:</p>\n<p>| Feature / Device Type | 🏠 <strong>Local Only</strong> (<code>local</code>) | ☁️ <strong>Cloud Only</strong> (<code>cloud</code>) | ⚡ <strong>Hybrid (Recommended)</strong> (<code>hybrid</code>) |</p>\n<p>|---|:---:|:---:|:---:|</p>\n<p>| <strong>Internet Dependency</strong> | ❌ None (local network) | 🌐 Internet required | 🌐 Internet for cloud sync, local fallback |</p>\n<p>| <strong>Speaker Alarms &amp; Timers</strong> | ✅ Yes (zero latency) | ❌ No | ✅ Yes (zero latency via local API) |</p>\n<p>| <strong>Next Alarm / Timer Timestamps</strong> | ✅ Yes | ❌ No | ✅ Yes |</p>\n<p>| <strong>Speaker Volume &amp; Alarm Volume</strong> | ✅ Yes (Local &amp; Restored) | ❌ No | ✅ Yes (Local &amp; Restored) |</p>\n<p>| <strong>Do Not Disturb &amp; Night Mode</strong> | ✅ Yes | ❌ No | ✅ Yes |</p>\n<p>| <strong>Firmware Update Entity (<code>update</code>)</strong> | ✅ Yes (Local Version &amp; Status) | ❌ No | ✅ Yes (Local Version &amp; Status) |</p>\n<p>| <strong>Smart Clock Nightlight (<code>light</code> &amp; Brightness)</strong> | ❌ No | 🗣️ Via <a href=\"https://www.home-assistant.io/integrations/google_assistant_sdk/\" target=\"_blank\" rel=\"noopener noreferrer\">Assistant SDK</a> | 🗣️ Via <a href=\"https://www.home-assistant.io/integrations/google_assistant_sdk/\" target=\"_blank\" rel=\"noopener noreferrer\">Assistant SDK</a> |</p>\n<p>| <strong>Reboot Speaker &amp; Diagnostics</strong> | ✅ Yes (IP, Wi-Fi RSSI, Bluetooth) | ❌ No | ✅ Yes |</p>\n<p>| <strong>Cloud Device Live Telemetry &amp; Status Sensors</strong> | ❌ No | ✅ Yes (State, Brightness, Fan Speed %, Covers, etc.) | ✅ Yes |</p>\n<p>| <strong>Cloud Device Control (Lights, Switches, Fans, etc.)</strong> | ❌ No | 🗣️ Via <a href=\"https://www.home-assistant.io/integrations/google_assistant_sdk/\" target=\"_blank\" rel=\"noopener noreferrer\">Assistant SDK</a> | 🗣️ Via <a href=\"https://www.home-assistant.io/integrations/google_assistant_sdk/\" target=\"_blank\" rel=\"noopener noreferrer\">Assistant SDK</a> |</p>\n<p>| <strong>Google Routines &amp; Scenes (<code>scene</code>)</strong> | ❌ No | ✅ Yes (Trigger any routine/scene) | ✅ Yes |</p>\n<p>| <strong>Household Presence &amp; Attendance Tracker</strong> | ⚠️ Partly (Bluetooth Tracking only) | ✅ Yes | ✅ Yes |</p>\n<p>| <strong>Multi-Home Structure Filtering</strong> | ⚠️ Partly | ✅ Yes | ✅ Yes |</p>\n<p>&lt;/details&gt;</p>\n<p>---</p>\n<p>&lt;details&gt;</p>\n<p>&lt;summary&gt;&lt;h2&gt;✨ Features&lt;/h2&gt;&lt;/summary&gt;</p>\n<ul>\n<li><strong>👥 Multi-Account Support</strong>:</li>\n</ul>\n<p>  - Add <strong>multiple distinct Google Accounts</strong> simultaneously to your Home Assistant instance.</p>\n<p>  - Automatic deduplication prevents accidental duplicate setups of the same account.</p>\n<ul>\n<li><strong>🏡 Dynamic Multi-Home (Structure) Discovery &amp; Filtering</strong>:</li>\n</ul>\n<p>  - Automatically discovers all homes (structures) linked to your Google Account (e.g. *Main Home*, *Parents' House*, *Holiday Home*).</p>\n<p>  - Dynamically displays human-readable home names while internally binding to stable UUIDs (renaming a home in the Google Home app will never break your Home Assistant setup).</p>\n<p>  - Multi-select filter allows you to synchronize only specific homes into Home Assistant.</p>\n<ul>\n<li><strong>🌐 Full Google Home Ecosystem Support (Local &amp; Cloud HomeGraph)</strong>:</li>\n</ul>\n<p>  - <strong>Google Home &amp; Nest Speakers</strong>: Live Media &amp; Speech Volume Slider (0-100% with live local sync), Alarm Volume Slider, Timers, Alarms, Next Alarm/Timer timestamps, Do Not Disturb, Night Mode, Reboot, Wi-Fi RSSI, Bluetooth MAC diagnostics, call pickup status, and <strong>Firmware Update (<code>update</code>)</strong>:</p>\n<p>    - Speaker volume uses live Google Cast entity telemetry when available, then local device readings, with restored values used only as a historical fallback. If HTTP does not report media volume, the integration reads receiver status directly over local Cast TCP port 8009. This needs no enabled Google Cast integration or media player entity and refreshes at the configured local speaker polling interval. The direct reader sends no playback or volume commands. Cloud volume and alarm volume are never used as speaker-volume fallbacks. The slider exposes <code>volume_source</code> (<code>cast_direct</code> for the direct reader), <code>cast_volume</code>, <code>local_volume</code>, <code>restored_volume</code>, and <code>direct_cast_status</code> for diagnostics. An enabled HA Cast entity provides immediate volume updates through its state events.</p>\n<p>    - Missing local IP addresses are retried through mDNS during polling and before local commands such as Do Not Disturb. Recovery matches Google discovery IDs or Cast UUIDs and needs no enabled HA Cast entity. Home Assistant must be able to receive the speaker's mDNS announcements.</p>\n<p>    - Displays installed Cast / System firmware version, active OTA download progress/state, and direct links to the official <a href=\"https://support.google.com/googlehome/answer/7365257?hl=en\" target=\"_blank\" rel=\"noopener noreferrer\">Google Home Release Notes</a>.</p>\n<p>    - Nest displays use their <strong>System firmware version</strong> for update checks; speakers use their <strong>Cast firmware version</strong>. Both values, when available, are exposed as update entity attributes. If a display only reports its Cast component, it is not compared against the system firmware catalog, preventing false update alerts.</p>\n<p>    - <strong>Automated Firmware Tracking</strong>: A nightly GitHub Action scrapes Google's official release page into <code>firmware_versions.json</code> in this repository. The integration queries this remote catalog every 24 hours to accurately determine available firmware updates and release notes per model.</p>\n<p>    - <strong>Update Installation Limitation</strong>: Google Home and Nest devices do not provide an open public API to force an OTA flash. Clicking <strong>&quot;Install&quot;</strong> initiates a device reboot, which triggers Google's automated OTA check and download process upon boot. If Google has not yet rolled out the staged update to your device's specific unit or serial number, the update will simply reappear on the next coordinator poll. This is expected Google Home behavior rather than an integration bug.</p>\n<p>  - <strong>Smart Clocks &amp; Nightlights</strong>: Specialized Lenovo Smart Clock and smart clock nightlight support (<code>light.wohnzimmer_uhr</code> with On/Off &amp; Brightness), display brightness diagnostics, and alarm synchronization.</p>\n<p>  - <strong>Lights &amp; Dimmers</strong>: On/Off, Brightness, Color temperature, and RGB color control (<code>light</code>).</p>\n<p>  - <strong>Fans &amp; Air Purifiers</strong>: Power, oscillation, and percentage speed controls (<code>fan</code>).</p>\n<p>  - <strong>Media Players &amp; Smart TVs</strong>: Real-time state tracking, volume control, mute, play/pause, input selection, app listing, and transport control (<code>media_player</code>).</p>\n<p>  - <strong>Switches &amp; Smart Plugs</strong>: Control power and inspect real-time state (<code>switch</code>).</p>\n<p>  - <strong>Robot Vacuum Cleaners</strong>: Start, stop, dock, zone cleaning metadata, and status tracking for connected vacuums (<code>vacuum</code>).</p>\n<p>  - <strong>Thermostats &amp; Climate</strong>: Nest Thermostats and AC units with temperature setpoints, humidity, and HVAC modes (<code>climate</code>).</p>\n<p>  - <strong>Smart Locks</strong>: Lock/unlock Google Home and Nest x Yale locks (<code>lock</code>).</p>\n<p>  - <strong>Covers, Blinds &amp; Garage Doors</strong>: Open, close, and set position (0-100%) (<code>cover</code>).</p>\n<p>  - <strong>Cameras &amp; Video Doorbells</strong>: Live streams for Nest Cam, Nest Doorbell, and partner cameras (<code>camera</code>).</p>\n<p>  - <strong>Automations, Routines &amp; Partner Scenes (<code>scene</code>)</strong>:</p>\n<p>    - Trigger and activate Google Home household routines (such as *Home* / *Away*) and cloud scenes imported from partner bridges (Philips Hue, Tuya, WiZ, Smart Life etc.) directly from Home Assistant.</p>\n<p>    - Synchronizes all available scenes per selected home structure.</p>\n<p>    - Personal Google Assistant voice routines or trigger scripts without an executable cloud scene endpoint can be dispatched anytime via the <a href=\"https://www.home-assistant.io/integrations/google_assistant_sdk/\" target=\"_blank\" rel=\"noopener noreferrer\">Google Assistant SDK</a> (<code>google_assistant_sdk.send_text_command</code>).</p>\n<p>  - <strong>Security Systems</strong>: Arm home, arm away, disarm Nest Secure and security alarms (<code>alarm_control_panel</code>).</p>\n<p>  - <strong>Sensors &amp; Doorbells</strong>: Motion, occupancy, contact, presence, sound, and doorbell press binary sensors (<code>binary_sensor</code>).</p>\n<p>  - <strong>Household Presence &amp; Attendance Tracker</strong>: Real-time Home &amp; Away tracking (<code>device_tracker</code>) leveraging live Google HomeGraph <code>AreaPresenceStateTrait</code> and <code>AreaAttendanceStateTrait</code> (tracking whether *all household members* or individual members are present).</p>\n<p>  - <strong>Nest Aware Sound &amp; Smoke/CO Alarm Sensing</strong>: Acoustic smoke alarm, carbon monoxide, and glass break detection binary sensors for Nest speakers (<code>binary_sensor.xxx_rauch_co_alarmton</code>, disabled by default).</p>\n<p>  - <strong>Nest Aware Familiar Face Library</strong>: Sensor exposing recognized familiar face names and counts per household (<code>sensor.xxx_bekannte_gesichter</code>, disabled by default).</p>\n<p>  - <strong>Gemini Activity Briefs</strong>: Daily AI-generated activity summaries from Google Home Gemini AI (<code>sensor.xxx_home_briefs</code>, disabled by default).</p>\n<ul>\n<li><strong>🔄 Intelligent Home Assistant Loop Prevention &amp; Dynamic Cleanup</strong>:</li>\n</ul>\n<p>  - Automatically identifies devices that originated from Home Assistant (e.g., via Nabu Casa / Cloud Sync).</p>\n<p>  - Configurable toggle: <strong>&quot;Ignore devices synced from Home Assistant&quot;</strong> (default: <code>True</code>) to prevent duplicate entities and infinite automation loops.</p>\n<p>  - <strong>Dynamic Entity &amp; Device Registry Purge</strong>: When deselecting a home or switching third-party representation modes, stale or orphaned entities and devices are automatically and cleanly removed from Home Assistant's entity registry without leaving ghost entities.</p>\n<ul>\n<li><strong>🏛️ Google Home Cloud Architecture, Capabilities &amp; Third-Party Control</strong>:</li>\n</ul>\n<p>  - <strong>Universal Capability &amp; Attribute Extraction</strong>: The integration dynamically inspects all Google HomeGraph key-value pairs (<code>message20</code> and <code>message30</code>), uncovering hidden capabilities across all your devices:</p>\n<p>    - *Smart TVs*: Available streaming apps (<code>availableApplications</code>), HDMI inputs (<code>availableInputs</code>), supported media types, and toggle states.</p>\n<p>    - *Robot Vacuums*: Configured cleaning zones (<code>availableZones</code>) and pause capabilities (<code>pausable</code>).</p>\n<p>  - <strong>HomeGraph Discovery &amp; Third-Party Architecture (3 Modes in Options Flow)</strong>:</p>\n<p>    - <strong><code>readonly_sensors</code> (Default &amp; Recommended)</strong>: Cloud devices and specialized speaker/clock traits are represented as clean, descriptive status sensors (<code>sensor.xxx_status</code>) with real-world dynamic states (e.g. <code>on (75%)</code>, <code>cleaning</code>, <code>docked</code>). No duplicate control entities are created.</p>\n<p>    - <strong><code>control_entities</code></strong>: Exposes controllable entities (<code>light</code>, <code>fan</code>, <code>switch</code>, <code>cover</code>, <code>vacuum</code>, <code>climate</code>) reflecting live telemetry via Google HomeGraph without dispatching outbound voice commands.</p>\n<p>    - <strong><code>assistant_sdk_control</code></strong>: Dynamically available if the official <a href=\"https://www.home-assistant.io/integrations/google_assistant_sdk/\" target=\"_blank\" rel=\"noopener noreferrer\">Google Assistant SDK</a> integration is installed. Universal text commands are automatically dispatched (e.g. <code>&quot;Turn on night light on Wohnzimmer Uhr&quot;</code>, <code>&quot;Set fan speed on Bedroom Fan to 50%&quot;</code>, <code>&quot;Turn off Living Room Light&quot;</code>) while maintaining real-time telemetry from Google HomeGraph!</p>\n<ul>\n<li><strong>⚡ Direct Local Speaker Communication</strong>:</li>\n</ul>\n<p>  - <strong>Device identity repair</strong>: Zero, broadcast, and malformed MAC addresses are excluded from device matching. On startup, the integration removes old placeholder MAC connections and repairs unambiguous merges reported in <a href=\"https://github.com/FaserF/ha-googlehome/issues/8\" target=\"_blank\" rel=\"noopener noreferrer\">issue #8</a>, including disabled entities. It saves the affected identities and entity assignments in <code>.storage/google_home_device_registry_repair.&lt;config_entry_id&gt;</code> before making changes. Entity IDs and entity settings are preserved. Review areas and automations using device IDs after a split; the original device ID is retained for one device. Incomplete discovery or shared ownership defers the split until a later reload instead of guessing.</p>\n<p>  - Direct local HTTPS/REST polling and control for speakers within your local network (no cloud delay for alarms/timers).</p>\n<p>  - Automatic token management and background recovery when local authorization tokens expire.</p>\n<p>  - Zeroconf local IP resolution with intelligent caching &amp; dynamic discovery.</p>\n<p>  - Concurrently polled endpoints to minimize latency and eliminate timeout freezes.</p>\n<ul>\n<li><strong>Native User-Friendly Configuration</strong>:</li>\n</ul>\n<p>  - Clear multi-step Config Flow:</p>\n<p>    - <strong>Token Authentication (Recommended)</strong>: 100% reliable 30-second setup using a browser token from Google setup page, automatically exchanged for a permanent Master Token.</p>\n<p>    - <strong><a href=\"https://github.com/FaserF/hassio-addons/tree/master/googlehome\" target=\"_blank\" rel=\"noopener noreferrer\">Google Auth Hub Add-on</a></strong> *(formerly Google Home Token Hub)*: Automatic setup via Add-on (auto-discovered via Supervisor, auto-wakes when stopped, in-HA login/2FA + Live Browser Ingress fallback, silent background token recovery, and 4-option Reauth/Reconfigure wizard).</p>\n<ul>\n<li><strong>Alarm &amp; Timer Management</strong>:</li>\n</ul>\n<p>  - <strong>Next Alarm Sensor</strong>: Native timestamp sensor (<code>datetime | None</code>) with full alarm list, repeat days, and status in state attributes.</p>\n<p>  - <strong>Next Timer Sensor</strong>: Native timestamp sensor with duration, remaining time, and state details.</p>\n<p>  - <strong>Set Timer (<code>number</code>) &amp; Set Alarm (<code>time</code>) Entities</strong>: When *Hybrid mode* is configured with *Google Assistant SDK execution*, dedicated <code>number</code> (duration in minutes) and <code>time</code> (alarm clock time) entities are exposed per local speaker to schedule timers and alarms directly at the targeted device via voice command forwarding. Automatically cleaned up when SDK mode is disabled.</p>\n<p>  - <strong>Delete Buttons</strong>: Convenient <strong>Delete All Alarms</strong> and <strong>Delete All Timers</strong> buttons (<code>button.xxx_alle_wecker_loschen</code> &amp; <code>button.xxx_alle_timer_loschen</code>, disabled by default) to purge all active alarms and timers with one click.</p>\n<p>  - <strong>Native Bus Events</strong>: Automatically fires <code>google_home_timer_finished</code> and <code>google_home_alarm_triggered</code> on the Home Assistant event bus for easy automations.</p>\n<p>  - Dedicated entity services to delete alarms, delete timers, broadcast local announcements, and set alarm volume via automations or dashboard buttons.</p>\n<ul>\n<li><strong>Diagnostics &amp; Network Info</strong>:</li>\n</ul>\n<p>  - <strong>Device IP Sensor</strong>: Diagnostic sensor exposing speaker IP, hardware model, availability, and tokens.</p>\n<p>  - <strong>Wi-Fi Network Sensor</strong>: Shows connected Wi-Fi SSID with signal strength (RSSI in dBm) and IP in attributes.</p>\n<p>  - <strong>Bluetooth Sensor</strong>: Diagnostic sensor exposing the speaker local Bluetooth MAC address.</p>\n<p>  - Full English, German, and Greek (<code>de</code>, <code>en</code>, <code>el</code>) native translations.</p>\n<p>&lt;/details&gt;</p>\n<p>---</p>"
-		},
-		{
-			id: "installation",
-			title: "📦 Installation",
-			html: "<h4>Via Home Assistant Marketplace (fka HACS) (Recommended)</h4>\n<p><a href=\"https://my.home-assistant.io/badges/marketplace_repository.svg\" target=\"_blank\" rel=\"noopener noreferrer\">![Open your Home Assistant instance and open the repository in the Marketplace.</a>](https://my.home-assistant.io/redirect/marketplace_repository/?owner=FaserF&amp;repository=ha-googlehome&amp;category=integration)</p>\n<p>1. Click the &quot;Add Repository&quot; button above, or open <strong>Marketplace</strong> (or <strong>Home Assistant Marketplace (fka HACS)</strong> in older versions) in Home Assistant.</p>\n<p>2. Click on the 3 dots in the top right corner and select <strong>Custom repositories</strong>.</p>\n<p>3. Add the repository URL: <code>https://github.com/FaserF/ha-googlehome</code> with category <strong>Integration</strong>.</p>\n<p>4. Search for <strong>Google Home</strong>, click <strong>Download</strong>, and restart Home Assistant.</p>\n<h4>Manual Installation</h4>\n<p>1. Download <code>google_home.zip</code> from the <a href=\"https://github.com/FaserF/ha-googlehome/releases\" target=\"_blank\" rel=\"noopener noreferrer\">Latest Release</a>.</p>\n<p>2. Unpack and copy the <code>custom_components/google_home</code> folder to your Home Assistant <code>custom_components</code> directory.</p>\n<p>3. Restart Home Assistant.</p>\n<p>---</p>\n<p>&lt;details&gt;</p>\n<p>&lt;summary&gt;&lt;strong&gt;🔄 Migration from &lt;a href=&quot;https://github.com/leikoilja/ha-google-home&quot;&gt;leikoilja/ha-google-home&lt;/a&gt;&lt;/strong&gt;&lt;/summary&gt;</p>\n<p>Already running the original community integration by <a href=\"https://github.com/leikoilja\" target=\"_blank\" rel=\"noopener noreferrer\">@leikoilja</a>? <strong>Migration is fully automatic — no manual steps required.</strong></p>\n<h4>How it works</h4>\n<p>Both integrations use the same <code>google_home</code> domain. When you replace the files and restart Home Assistant, the new integration detects your existing config entry by its legacy schema (VERSION 1, no <code>auth_method</code> key) and automatically migrates it:</p>\n<p>| What is migrated | Notes |</p>\n<p>|---|---|</p>\n<p>| <strong>Google Account Email</strong> (<code>username</code>) | Carried over 1:1 |</p>\n<p>| <strong>Master Token</strong> (<code>aas_et/...</code>) | Carried over 1:1 |</p>\n<p>| <strong>Password</strong> | Carried over if no master token was present |</p>\n<p>| <strong>Android ID</strong> | Carried over 1:1 |</p>\n<p>| <strong>Polling interval</strong> (<code>update_interval</code>) | Mapped to <code>local_update_interval</code>; enforced min 60s |</p>\n<p>| <strong>Operation mode</strong> | Defaulted to <strong>Local Only</strong> (safe, identical to original behavior) |</p>\n<p>| <strong>Entity IDs &amp; device registry</strong> | All existing entities keep their IDs — no automations break |</p>\n<h4>Migration steps</h4>\n<p>1. <strong>Remove</strong> the old integration files (or let Marketplace/HACS replace them):</p>\n<p>   - Via <strong>Marketplace / Home Assistant Marketplace (fka HACS)</strong>: Add <code>https://github.com/FaserF/ha-googlehome</code> as a Custom Repository → Download → overwrite.</p>\n<p>   - Manually: copy the new <code>custom_components/google_home/</code> folder, replacing the old one.</p>\n<p>2. <strong>Restart</strong> Home Assistant.</p>\n<p>3. ✅ Done — the migration runs silently on startup. Check <strong>Settings → System → Logs</strong> for a <code>&quot;Successfully auto-migrated leikoilja entry&quot;</code> confirmation line.</p>\n<p>&gt; <strong>Tip:</strong> After migration the integration starts in <strong>Local Only</strong> mode (identical to leikoilja). To unlock cloud device support (lights, fans, thermostats, cameras, locks, vacuums, routines, etc.), go to <strong>Settings → Devices &amp; Services → Google Home → Configure</strong> and switch the Operation Mode to <strong>Hybrid (Local &amp; Cloud)</strong>.</p>\n<p>&lt;/details&gt;</p>\n<p>---</p>\n<p>&lt;details&gt;</p>\n<p>&lt;summary&gt;&lt;strong&gt;📊 Comparison with leikoilja/ha-google-home&lt;/strong&gt; &lt;em&gt;(as of 2026-08-27)&lt;/em&gt;&lt;/summary&gt;</p>\n<p>Both integrations share the same <code>google_home</code> domain and the same underlying library (<a href=\"https://github.com/leikoilja/glocaltokens\" target=\"_blank\" rel=\"noopener noreferrer\">glocaltokens</a>) to obtain local auth tokens.</p>\n<h4>🏗️ Architecture &amp; Setup</h4>\n<p>| Feature | <strong>This integration</strong> | <a href=\"https://github.com/leikoilja/ha-google-home\" target=\"_blank\" rel=\"noopener noreferrer\">leikoilja/ha-google-home</a> |</p>\n<p>|---|---|---|</p>\n<p>| <strong>Operation modes</strong> | ✅ Three modes: <code>local</code>, <code>cloud</code>, <code>hybrid</code> (configurable in Options Flow) | ❌ Local-only |</p>\n<p>| <strong>Authentication methods</strong> | ✅ Browser token (recommended), Add-on (auto-detected) | ✅ Username + password (glocaltokens) |</p>\n<p>| <strong>Multi-account support</strong> | ✅ Multiple distinct Google accounts per HA instance | ❌ One account per entry |</p>\n<p>| <strong>Multi-home (structure) filtering</strong> | ✅ Selectively sync specific homes; stable UUID binding | ❌ No concept of homes/structures |</p>\n<p>| <strong>Zeroconf discovery</strong> | ✅ <code>_googlecast._tcp.local.</code> + <code>_googlezone._tcp.local.</code> | ✅ <code>_googlecast._tcp.local.</code> |</p>\n<p>| <strong>HA-loop prevention</strong> | ✅ Filters out devices synced from HA (configurable) | ❌ Not present |</p>\n<p>| <strong>Dynamic entity/device cleanup</strong> | ✅ Stale entities auto-removed when homes are deselected | ❌ Not present |</p>\n<p>| <strong>Update intervals</strong> | ✅ Separate local (120s default) and cloud (300s default) | ⚠️ Single interval (default 180s, configurable) |</p>\n<p>| <strong>Maintenance status</strong> | ✅ Actively maintained (2025–2026) | ⚠️ Unmaintained since ~2023 |</p>\n<h4>🔌 Platforms &amp; Entity Types</h4>\n<p>| Platform | <strong>This integration</strong> | <strong>leikoilja</strong> |</p>\n<p>|---|---|---|</p>\n<p>| <code>sensor</code> | ✅ Alarms, Timers, Device Info, Wi-Fi SSID/RSSI, Bluetooth MAC, Familiar Faces, Gemini Briefs, cloud status sensors | ✅ Alarms, Timers, Device Info (IP) |</p>\n<p>| <code>switch</code> | ✅ Do Not Disturb + cloud smart plug/switch control | ✅ Do Not Disturb only |</p>\n<p>| <code>number</code> | ✅ Media Volume, Alarm Volume | ✅ Alarm Volume only |</p>\n<p>| <code>button</code> | ✅ Reboot, Delete All Alarms, Delete All Timers | ❌ Not present |</p>\n<p>| <code>binary_sensor</code> | ✅ Motion, occupancy, contact, presence, doorbell, smoke/CO (Nest Aware) | ❌ Not present |</p>\n<p>| <code>light</code> | ✅ Lights, dimmers, RGB, color temp, Smart Clock nightlight | ❌ Not present |</p>\n<p>| <code>fan</code> | ✅ Power, oscillation, speed % (fans &amp; air purifiers) | ❌ Not present |</p>\n<p>| <code>media_player</code> | ✅ Real-time state, volume, mute, play/pause, inputs, app listing | ❌ Not present |</p>\n<p>| <code>climate</code> | ✅ Nest Thermostat/AC (setpoint, humidity, HVAC mode) | ❌ Not present |</p>\n<p>| <code>lock</code> | ✅ Google Home / Nest x Yale locks | ❌ Not present |</p>\n<p>| <code>cover</code> | ✅ Blinds, garage doors (open/close/position) | ❌ Not present |</p>\n<p>| <code>camera</code> | ✅ Live streams for Nest Cam / Doorbell | ❌ Not present |</p>\n<p>| <code>vacuum</code> | ✅ Start/stop/dock, zone metadata | ❌ Not present |</p>\n<p>| <code>alarm_control_panel</code> | ✅ Nest Secure (arm home/away/disarm) | ❌ Not present |</p>\n<p>| <code>scene</code> | ✅ Trigger Google Home routines &amp; automations | ❌ Not present |</p>\n<p>| <code>event</code> | ✅ Speaker Alarm &amp; Timer state transitions (<code>ringing</code>, <code>snoozed</code>, <code>stopped</code>) | ✅ Speaker Alarm &amp; Timer state transitions (<code>ringing</code>, <code>snoozed</code>, <code>stopped</code>) |</p>\n<p>| <code>device_tracker</code> | ✅ Household presence (HomeGraph AreaPresenceState) &amp; Local Bluetooth presence tracker via speaker scanning (IRK / MAC) | ✅ Local Bluetooth presence tracker via speaker scanning (IRK / MAC) |</p>\n<h4>📡 Data Sources</h4>\n<p>| | <strong>This integration</strong> | <strong>leikoilja</strong> |</p>\n<p>|---|---|---|</p>\n<p>| <strong>Local speaker API</strong> | ✅ Alarms, timers, volume, DND, night mode, reboot, Wi-Fi, Bluetooth | ✅ Same local endpoints |</p>\n<p>| <strong>Google HomeGraph (Cloud)</strong> | ✅ Full device graph, traits, telemetry for all smart home device types | ❌ Not present |</p>\n<p>| <strong>Third-party entity modes</strong> | ✅ <code>readonly_sensors</code> / <code>control_entities</code> / <code>assistant_sdk_control</code> | ❌ Not applicable |</p>\n<p>| <strong>Google Assistant SDK integration</strong> | ✅ Optional – auto-detects installed SDK and dispatches voice commands | ❌ Not present |</p>\n<h4>⚡ Events &amp; Services</h4>\n<p>| | <strong>This integration</strong> | <strong>leikoilja</strong> |</p>\n<p>|---|---|---|</p>\n<p>| <strong>HA event bus events</strong> | ✅ <code>google_home_timer_finished</code>, <code>google_home_alarm_triggered</code> | ❌ Not present |</p>\n<p>| <strong>Services</strong> | <code>reboot_device</code>, <code>delete_alarm</code>, <code>delete_timer</code>, <code>delete_all_alarms</code>, <code>delete_all_timers</code>, <code>refresh_devices</code>, <code>set_alarm_volume</code>, <code>broadcast</code> | <code>reboot_device</code>, <code>delete_alarm</code>, <code>delete_timer</code>, <code>delete_all_alarms</code>, <code>delete_all_timers</code>, <code>refresh_devices</code> |</p>\n<p>| <strong><code>broadcast</code> service</strong> | ✅ Local TTS announcement via speaker | ❌ Not present |</p>\n<p>| <strong><code>set_alarm_volume</code> service</strong> | ✅ Yes | ❌ Not present |</p>\n<h4>🌍 Maintenance &amp; Quality</h4>\n<p>| | <strong>This integration</strong> | <strong>leikoilja</strong> |</p>\n<p>|---|---|---|</p>\n<p>| <strong>Marketplace / Home Assistant Marketplace (fka HACS) status</strong> | ⚠️ Custom repository | ✅ Official default |</p>\n<p>| <strong>Diagnostics support</strong> | ✅ Yes | ❌ Not present |</p>\n<p>| <strong>Repairs support</strong> | ✅ Built-in Home Assistant Repairs flow | ✅ Repairs flow |</p>\n<p>| <strong>Translations</strong> | ✅ 27 languages (English, German, and 25 community translations) | ✅ English + community translations |</p>\n<p>| <strong>Type hints / mypy + ruff CI</strong> | ✅ Full | ✅ Basic |</p>\n<p>&lt;/details&gt;</p>\n<p>---</p>"
+			html: "<p>| | | | |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <a href=\"https://faserf.github.io/ha-googlehome/\" target=\"_blank\" rel=\"noopener noreferrer\">📖 Docs</a> | [✨ Features](#-features) | [📦 Installation](#-installation) | <a href=\"https://github.com/FaserF/ha-googlehome/issues\" target=\"_blank\" rel=\"noopener noreferrer\">🐛 Issues</a> |</p>\n<p>| [🛡️ Security](SECURITY.md) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |</p>\n<p>A modern, fast, and feature-complete Home Assistant integration offering <strong>Hybrid Local &amp; Google Cloud HomeGraph control</strong> for all Google Home &amp; Nest speakers, smart home devices, household routines, and multi-home structures.</p>\n<p>---</p>\n<p>&lt;details&gt;</p>\n<p>&lt;summary&gt;&lt;h2&gt;🔄 Operation Modes Comparison&lt;/h2&gt;&lt;/summary&gt;</p>\n<p>Choose the best mode during setup or change it anytime in the Options Flow:</p>\n<p>| Feature / Device Type | 🏠 <strong>Local Only</strong> (<code>local</code>) | ☁️ <strong>Cloud Only</strong> (<code>cloud</code>) | ⚡ <strong>Hybrid (Recommended)</strong> (<code>hybrid</code>) |</p>\n<p>|---|:---:|:---:|:---:|</p>\n<p>| <strong>Internet Dependency</strong> | ❌ None (local network) | 🌐 Internet required | 🌐 Internet for cloud sync, local fallback |</p>\n<p>| <strong>Speaker Alarms &amp; Timers</strong> | ✅ Yes (zero latency) | ❌ No | ✅ Yes (zero latency via local API) |</p>\n<p>| <strong>Next Alarm / Timer Timestamps</strong> | ✅ Yes | ❌ No | ✅ Yes |</p>\n<p>| <strong>Speaker Volume &amp; Alarm Volume</strong> | ✅ Yes (Local &amp; Restored) | ❌ No | ✅ Yes (Local &amp; Restored) |</p>\n<p>| <strong>Do Not Disturb &amp; Night Mode</strong> | ✅ Yes | ❌ No | ✅ Yes |</p>\n<p>| <strong>Firmware Update Entity (<code>update</code>)</strong> | ✅ Yes (Local Version &amp; Status) | ❌ No | ✅ Yes (Local Version &amp; Status) |</p>\n<p>| <strong>Smart Clock Nightlight (<code>light</code> &amp; Brightness)</strong> | ❌ No | 🗣️ Via <a href=\"https://www.home-assistant.io/integrations/google_assistant_sdk/\" target=\"_blank\" rel=\"noopener noreferrer\">Assistant SDK</a> | 🗣️ Via <a href=\"https://www.home-assistant.io/integrations/google_assistant_sdk/\" target=\"_blank\" rel=\"noopener noreferrer\">Assistant SDK</a> |</p>\n<p>| <strong>Reboot Speaker &amp; Diagnostics</strong> | ✅ Yes (IP, Wi-Fi RSSI, Bluetooth) | ❌ No | ✅ Yes |</p>\n<p>| <strong>Cloud Device Live Telemetry &amp; Status Sensors</strong> | ❌ No | ✅ Yes (State, Brightness, Fan Speed %, Covers, etc.) | ✅ Yes |</p>\n<p>| <strong>Cloud Device Control (Lights, Switches, Fans, etc.)</strong> | ❌ No | 🗣️ Via <a href=\"https://www.home-assistant.io/integrations/google_assistant_sdk/\" target=\"_blank\" rel=\"noopener noreferrer\">Assistant SDK</a> | 🗣️ Via <a href=\"https://www.home-assistant.io/integrations/google_assistant_sdk/\" target=\"_blank\" rel=\"noopener noreferrer\">Assistant SDK</a> |</p>\n<p>| <strong>Google Routines &amp; Scenes (<code>scene</code>)</strong> | ❌ No | ✅ Yes (Trigger any routine/scene) | ✅ Yes |</p>\n<p>| <strong>Household Presence &amp; Attendance Tracker</strong> | ⚠️ Partly (Bluetooth Tracking only) | ✅ Yes | ✅ Yes |</p>\n<p>| <strong>Multi-Home Structure Filtering</strong> | ⚠️ Partly | ✅ Yes | ✅ Yes |</p>\n<p>&lt;/details&gt;</p>\n<p>---</p>\n<p>&lt;details&gt;</p>\n<p>&lt;summary&gt;&lt;h2&gt;✨ Features&lt;/h2&gt;&lt;/summary&gt;</p>\n<ul>\n<li><strong>👥 Multi-Account Support</strong>:</li>\n</ul>\n<p>  - Add <strong>multiple distinct Google Accounts</strong> simultaneously to your Home Assistant instance.</p>\n<p>  - Automatic deduplication prevents accidental duplicate setups of the same account.</p>\n<ul>\n<li><strong>🏡 Dynamic Multi-Home (Structure) Discovery &amp; Filtering</strong>:</li>\n</ul>\n<p>  - Automatically discovers all homes (structures) linked to your Google Account (e.g. *Main Home*, *Parents' House*, *Holiday Home*).</p>\n<p>  - Dynamically displays human-readable home names while internally binding to stable UUIDs (renaming a home in the Google Home app will never break your Home Assistant setup).</p>\n<p>  - Multi-select filter allows you to synchronize only specific homes into Home Assistant.</p>\n<ul>\n<li><strong>🌐 Full Google Home Ecosystem Support (Local &amp; Cloud HomeGraph)</strong>:</li>\n</ul>\n<p>  - <strong>Google Home &amp; Nest Speakers</strong>: Live Media &amp; Speech Volume Slider (0-100% with live local sync), Alarm Volume Slider, Timers, Alarms, Next Alarm/Timer timestamps, Do Not Disturb, Night Mode, Reboot, Wi-Fi RSSI, Bluetooth MAC diagnostics, call pickup status, and <strong>Firmware Update (<code>update</code>)</strong>:</p>\n<p>    - Speaker volume uses live Google Cast entity telemetry when available, then local device readings, with restored values used only as a historical fallback. If HTTP does not report media volume, the integration reads receiver status directly over local Cast TCP port 8009. This needs no enabled Google Cast integration or media player entity and refreshes at the configured local speaker polling interval. The direct reader sends no playback or volume commands. Cloud volume and alarm volume are never used as speaker-volume fallbacks. The slider exposes <code>volume_source</code> (<code>cast_direct</code> for the direct reader), <code>cast_volume</code>, <code>local_volume</code>, <code>restored_volume</code>, and <code>direct_cast_status</code> for diagnostics. An enabled HA Cast entity provides immediate volume updates through its state events.</p>\n<p>    - Missing local IP addresses are retried through mDNS during polling and before local commands such as Do Not Disturb. Recovery matches Google discovery IDs or Cast UUIDs and needs no enabled HA Cast entity. Home Assistant must be able to receive the speaker's mDNS announcements.</p>\n<p>    - Displays installed Cast / System firmware version, active OTA download progress/state, and direct links to the official <a href=\"https://support.google.com/googlehome/answer/7365257?hl=en\" target=\"_blank\" rel=\"noopener noreferrer\">Google Home Release Notes</a>.</p>\n<p>    - Nest displays use their <strong>System firmware version</strong> for update checks; speakers use their <strong>Cast firmware version</strong>. Both values, when available, are exposed as update entity attributes. If a display only reports its Cast component, it is not compared against the system firmware catalog, preventing false update alerts.</p>\n<p>    - <strong>Automated Firmware Tracking</strong>: A nightly GitHub Action scrapes Google's official release page into <code>firmware_versions.json</code> in this repository. The integration queries this remote catalog every 24 hours to accurately determine available firmware updates and release notes per model.</p>\n<p>    - <strong>Update Installation Limitation</strong>: Google Home and Nest devices do not provide an open public API to force an OTA flash. Clicking <strong>&quot;Install&quot;</strong> initiates a device reboot, which triggers Google's automated OTA check and download process upon boot. If Google has not yet rolled out the staged update to your device's specific unit or serial number, the update will simply reappear on the next coordinator poll. This is expected Google Home behavior rather than an integration bug.</p>\n<p>  - <strong>Smart Clocks &amp; Nightlights</strong>: Specialized Lenovo Smart Clock and smart clock nightlight support (<code>light.wohnzimmer_uhr</code> with On/Off &amp; Brightness), display brightness diagnostics, and alarm synchronization.</p>\n<p>  - <strong>Lights &amp; Dimmers</strong>: On/Off, Brightness, Color temperature, and RGB color control (<code>light</code>).</p>\n<p>  - <strong>Fans &amp; Air Purifiers</strong>: Power, oscillation, and percentage speed controls (<code>fan</code>).</p>\n<p>  - <strong>Media Players &amp; Smart TVs</strong>: Real-time state tracking, volume control, mute, play/pause, input selection, app listing, and transport control (<code>media_player</code>).</p>\n<p>  - <strong>Switches &amp; Smart Plugs</strong>: Control power and inspect real-time state (<code>switch</code>).</p>\n<p>  - <strong>Robot Vacuum Cleaners</strong>: Start, stop, dock, zone cleaning metadata, and status tracking for connected vacuums (<code>vacuum</code>).</p>\n<p>  - <strong>Thermostats &amp; Climate</strong>: Nest Thermostats and AC units with temperature setpoints, humidity, and HVAC modes (<code>climate</code>).</p>\n<p>  - <strong>Smart Locks</strong>: Lock/unlock Google Home and Nest x Yale locks (<code>lock</code>).</p>\n<p>  - <strong>Covers, Blinds &amp; Garage Doors</strong>: Open, close, and set position (0-100%) (<code>cover</code>).</p>\n<p>  - <strong>Cameras &amp; Video Doorbells</strong>: Live streams for Nest Cam, Nest Doorbell, and partner cameras (<code>camera</code>).</p>\n<p>  - <strong>Automations, Routines &amp; Partner Scenes (<code>scene</code>)</strong>:</p>\n<p>    - Trigger and activate Google Home household routines (such as *Home* / *Away*) and cloud scenes imported from partner bridges (Philips Hue, Tuya, WiZ, Smart Life etc.) directly from Home Assistant.</p>\n<p>    - Synchronizes all available scenes per selected home structure.</p>\n<p>    - Personal Google Assistant voice routines or trigger scripts without an executable cloud scene endpoint can be dispatched anytime via the <a href=\"https://www.home-assistant.io/integrations/google_assistant_sdk/\" target=\"_blank\" rel=\"noopener noreferrer\">Google Assistant SDK</a> (<code>google_assistant_sdk.send_text_command</code>).</p>\n<p>  - <strong>Security Systems</strong>: Arm home, arm away, disarm Nest Secure and security alarms (<code>alarm_control_panel</code>).</p>\n<p>  - <strong>Sensors &amp; Doorbells</strong>: Motion, occupancy, contact, presence, sound, and doorbell press binary sensors (<code>binary_sensor</code>).</p>\n<p>  - <strong>Household Presence &amp; Attendance Tracker</strong>: Real-time Home &amp; Away tracking (<code>device_tracker</code>) leveraging live Google HomeGraph <code>AreaPresenceStateTrait</code> and <code>AreaAttendanceStateTrait</code> (tracking whether *all household members* or individual members are present).</p>\n<p>  - <strong>Nest Aware Sound &amp; Smoke/CO Alarm Sensing</strong>: Acoustic smoke alarm, carbon monoxide, and glass break detection binary sensors for Nest speakers (<code>binary_sensor.xxx_rauch_co_alarmton</code>, disabled by default).</p>\n<p>  - <strong>Nest Aware Familiar Face Library</strong>: Sensor exposing recognized familiar face names and counts per household (<code>sensor.xxx_bekannte_gesichter</code>, disabled by default).</p>\n<p>  - <strong>Gemini Activity Briefs</strong>: Daily AI-generated activity summaries from Google Home Gemini AI (<code>sensor.xxx_home_briefs</code>, disabled by default).</p>\n<ul>\n<li><strong>🔄 Intelligent Home Assistant Loop Prevention &amp; Dynamic Cleanup</strong>:</li>\n</ul>\n<p>  - Automatically identifies devices that originated from Home Assistant (e.g., via Nabu Casa / Cloud Sync).</p>\n<p>  - Configurable toggle: <strong>&quot;Ignore devices synced from Home Assistant&quot;</strong> (default: <code>True</code>) to prevent duplicate entities and infinite automation loops.</p>\n<p>  - <strong>Dynamic Entity &amp; Device Registry Purge</strong>: When deselecting a home or switching third-party representation modes, stale or orphaned entities and devices are automatically and cleanly removed from Home Assistant's entity registry without leaving ghost entities.</p>\n<ul>\n<li><strong>🏛️ Google Home Cloud Architecture, Capabilities &amp; Third-Party Control</strong>:</li>\n</ul>\n<p>  - <strong>Universal Capability &amp; Attribute Extraction</strong>: The integration dynamically inspects all Google HomeGraph key-value pairs (<code>message20</code> and <code>message30</code>), uncovering hidden capabilities across all your devices:</p>\n<p>    - *Smart TVs*: Available streaming apps (<code>availableApplications</code>), HDMI inputs (<code>availableInputs</code>), supported media types, and toggle states.</p>\n<p>    - *Robot Vacuums*: Configured cleaning zones (<code>availableZones</code>) and pause capabilities (<code>pausable</code>).</p>\n<p>  - <strong>HomeGraph Discovery &amp; Third-Party Architecture (3 Modes in Options Flow)</strong>:</p>\n<p>    - <strong><code>readonly_sensors</code> (Default &amp; Recommended)</strong>: Cloud devices and specialized speaker/clock traits are represented as clean, descriptive status sensors (<code>sensor.xxx_status</code>) with real-world dynamic states (e.g. <code>on (75%)</code>, <code>cleaning</code>, <code>docked</code>). No duplicate control entities are created.</p>\n<p>    - <strong><code>control_entities</code></strong>: Exposes controllable entities (<code>light</code>, <code>fan</code>, <code>switch</code>, <code>cover</code>, <code>vacuum</code>, <code>climate</code>) reflecting live telemetry via Google HomeGraph without dispatching outbound voice commands.</p>\n<p>    - <strong><code>assistant_sdk_control</code></strong>: Dynamically available if the official <a href=\"https://www.home-assistant.io/integrations/google_assistant_sdk/\" target=\"_blank\" rel=\"noopener noreferrer\">Google Assistant SDK</a> integration is installed. Universal text commands are automatically dispatched (e.g. <code>&quot;Turn on night light on Wohnzimmer Uhr&quot;</code>, <code>&quot;Set fan speed on Bedroom Fan to 50%&quot;</code>, <code>&quot;Turn off Living Room Light&quot;</code>) while maintaining real-time telemetry from Google HomeGraph!</p>\n<ul>\n<li><strong>⚡ Direct Local Speaker Communication</strong>:</li>\n</ul>\n<p>  - <strong>Device identity repair</strong>: Zero, broadcast, and malformed MAC addresses are excluded from device matching. On startup, the integration removes old placeholder MAC connections and repairs unambiguous merges reported in <a href=\"https://github.com/FaserF/ha-googlehome/issues/8\" target=\"_blank\" rel=\"noopener noreferrer\">issue #8</a>, including disabled entities. It saves the affected identities and entity assignments in <code>.storage/google_home_device_registry_repair.&lt;config_entry_id&gt;</code> before making changes. Entity IDs and entity settings are preserved. Review areas and automations using device IDs after a split; the original device ID is retained for one device. Incomplete discovery or shared ownership defers the split until a later reload instead of guessing.</p>\n<p>  - Direct local HTTPS/REST polling and control for speakers within your local network (no cloud delay for alarms/timers).</p>\n<p>  - Automatic token management and background recovery when local authorization tokens expire.</p>\n<p>  - Zeroconf local IP resolution with intelligent caching &amp; dynamic discovery.</p>\n<p>  - Concurrently polled endpoints to minimize latency and eliminate timeout freezes.</p>\n<ul>\n<li><strong>Native User-Friendly Configuration</strong>:</li>\n</ul>\n<p>  - Clear multi-step Config Flow:</p>\n<p>    - <strong>Token Authentication (Recommended)</strong>: 100% reliable 30-second setup using a browser token from Google setup page, automatically exchanged for a permanent Master Token.</p>\n<p>    - <strong>Embedded Google Auth Hub (Web Panel)</strong>: Built-in 1-click Google Device Tracker (<code>GoogleFindMy-HA</code>) setup &amp; auto-reload, Master Token verification, ADM token minting, and shared Google Cloud OAuth2 <code>application_credentials</code> distribution.</p>\n<ul>\n<li><strong>Alarm &amp; Timer Management</strong>:</li>\n</ul>\n<p>  - <strong>Next Alarm Sensor</strong>: Native timestamp sensor (<code>datetime | None</code>) with full alarm list, repeat days, and status in state attributes.</p>\n<p>  - <strong>Next Timer Sensor</strong>: Native timestamp sensor with duration, remaining time, and state details.</p>\n<p>  - <strong>Set Timer (<code>number</code>) &amp; Set Alarm (<code>time</code>) Entities</strong>: When *Hybrid mode* is configured with *Google Assistant SDK execution*, dedicated <code>number</code> (duration in minutes) and <code>time</code> (alarm clock time) entities are exposed per local speaker to schedule timers and alarms directly at the targeted device via voice command forwarding. Automatically cleaned up when SDK mode is disabled.</p>\n<p>  - <strong>Delete Buttons</strong>: Convenient <strong>Delete All Alarms</strong> and <strong>Delete All Timers</strong> buttons (<code>button.xxx_alle_wecker_loschen</code> &amp; <code>button.xxx_alle_timer_loschen</code>, disabled by default) to purge all active alarms and timers with one click.</p>\n<p>  - <strong>Native Bus Events</strong>: Automatically fires <code>google_home_timer_finished</code> and <code>google_home_alarm_triggered</code> on the Home Assistant event bus for easy automations.</p>\n<p>  - Dedicated entity services to delete alarms, delete timers, broadcast local announcements, and set alarm volume via automations or dashboard buttons.</p>\n<ul>\n<li><strong>Diagnostics &amp; Network Info</strong>:</li>\n</ul>\n<p>  - <strong>Device IP Sensor</strong>: Diagnostic sensor exposing speaker IP, hardware model, availability, and tokens.</p>\n<p>  - <strong>Wi-Fi Network Sensor</strong>: Shows connected Wi-Fi SSID with signal strength (RSSI in dBm) and IP in attributes.</p>\n<p>  - <strong>Bluetooth Sensor</strong>: Diagnostic sensor exposing the speaker local Bluetooth MAC address.</p>\n<p>  - Full English, German, and Greek (<code>de</code>, <code>en</code>, <code>el</code>) native translations.</p>\n<p>&lt;/details&gt;</p>\n<p>---</p>\n<h4>Via Home Assistant Marketplace (fka HACS) (Recommended)</h4>\n<p>1. Click the &quot;Add Repository&quot; button above, or open <strong>Marketplace</strong> (or <strong>Home Assistant Marketplace (fka HACS)</strong> in older versions) in Home Assistant.</p>\n<p>2. Click on the 3 dots in the top right corner and select <strong>Custom repositories</strong>.</p>\n<p>3. Add the repository URL: <code>https://github.com/FaserF/ha-googlehome</code> with category <strong>Integration</strong>.</p>\n<p>4. Search for <strong>Google Home</strong>, click <strong>Download</strong>, and restart Home Assistant.</p>\n<h4>Manual Installation</h4>\n<p>1. Download <code>google_home.zip</code> from the <a href=\"https://github.com/FaserF/ha-googlehome/releases\" target=\"_blank\" rel=\"noopener noreferrer\">Latest Release</a>.</p>\n<p>2. Unpack and copy the <code>custom_components/google_home</code> folder to your Home Assistant <code>custom_components</code> directory.</p>\n<p>3. Restart Home Assistant.</p>\n<p>---</p>\n<p>&lt;details&gt;</p>\n<p>&lt;summary&gt;&lt;strong&gt;🔄 Migration from &lt;a href=&quot;https://github.com/leikoilja/ha-google-home&quot;&gt;leikoilja/ha-google-home&lt;/a&gt;&lt;/strong&gt;&lt;/summary&gt;</p>\n<p>Already running the original community integration by <a href=\"https://github.com/leikoilja\" target=\"_blank\" rel=\"noopener noreferrer\">@leikoilja</a>? <strong>Migration is fully automatic — no manual steps required.</strong></p>\n<h4>How it works</h4>\n<p>Both integrations use the same <code>google_home</code> domain. When you replace the files and restart Home Assistant, the new integration detects your existing config entry by its legacy schema (VERSION 1, no <code>auth_method</code> key) and automatically migrates it:</p>\n<p>| What is migrated | Notes |</p>\n<p>|---|---|</p>\n<p>| <strong>Google Account Email</strong> (<code>username</code>) | Carried over 1:1 |</p>\n<p>| <strong>Master Token</strong> (<code>aas_et/...</code>) | Carried over 1:1 |</p>\n<p>| <strong>Password</strong> | Carried over if no master token was present |</p>\n<p>| <strong>Android ID</strong> | Carried over 1:1 |</p>\n<p>| <strong>Polling interval</strong> (<code>update_interval</code>) | Mapped to <code>local_update_interval</code>; enforced min 60s |</p>\n<p>| <strong>Operation mode</strong> | Defaulted to <strong>Local Only</strong> (safe, identical to original behavior) |</p>\n<p>| <strong>Entity IDs &amp; device registry</strong> | All existing entities keep their IDs — no automations break |</p>\n<h4>Migration steps</h4>\n<p>1. <strong>Remove</strong> the old integration files (or let Marketplace/HACS replace them):</p>\n<p>   - Via <strong>Marketplace / Home Assistant Marketplace (fka HACS)</strong>: Add <code>https://github.com/FaserF/ha-googlehome</code> as a Custom Repository → Download → overwrite.</p>\n<p>   - Manually: copy the new <code>custom_components/google_home/</code> folder, replacing the old one.</p>\n<p>2. <strong>Restart</strong> Home Assistant.</p>\n<p>3. ✅ Done — the migration runs silently on startup. Check <strong>Settings → System → Logs</strong> for a <code>&quot;Successfully auto-migrated leikoilja entry&quot;</code> confirmation line.</p>\n<p>&gt; <strong>Tip:</strong> After migration the integration starts in <strong>Local Only</strong> mode (identical to leikoilja). To unlock cloud device support (lights, fans, thermostats, cameras, locks, vacuums, routines, etc.), go to <strong>Settings → Devices &amp; Services → Google Home → Configure</strong> and switch the Operation Mode to <strong>Hybrid (Local &amp; Cloud)</strong>.</p>\n<p>&lt;/details&gt;</p>\n<p>---</p>\n<p>&lt;details&gt;</p>\n<p>&lt;summary&gt;&lt;strong&gt;📊 Comparison with leikoilja/ha-google-home&lt;/strong&gt; &lt;em&gt;(as of 2026-08-27)&lt;/em&gt;&lt;/summary&gt;</p>\n<p>Both integrations share the same <code>google_home</code> domain and the same underlying library (<a href=\"https://github.com/leikoilja/glocaltokens\" target=\"_blank\" rel=\"noopener noreferrer\">glocaltokens</a>) to obtain local auth tokens.</p>\n<h4>🏗️ Architecture &amp; Setup</h4>\n<p>| Feature | <strong>This integration</strong> | <a href=\"https://github.com/leikoilja/ha-google-home\" target=\"_blank\" rel=\"noopener noreferrer\">leikoilja/ha-google-home</a> |</p>\n<p>|---|---|---|</p>\n<p>| <strong>Operation modes</strong> | ✅ Three modes: <code>local</code>, <code>cloud</code>, <code>hybrid</code> (configurable in Options Flow) | ❌ Local-only |</p>\n<p>| <strong>Authentication methods</strong> | ✅ Browser token (recommended), Add-on (auto-detected) | ✅ Username + password (glocaltokens) |</p>\n<p>| <strong>Multi-account support</strong> | ✅ Multiple distinct Google accounts per HA instance | ❌ One account per entry |</p>\n<p>| <strong>Multi-home (structure) filtering</strong> | ✅ Selectively sync specific homes; stable UUID binding | ❌ No concept of homes/structures |</p>\n<p>| <strong>Zeroconf discovery</strong> | ✅ <code>_googlecast._tcp.local.</code> + <code>_googlezone._tcp.local.</code> | ✅ <code>_googlecast._tcp.local.</code> |</p>\n<p>| <strong>HA-loop prevention</strong> | ✅ Filters out devices synced from HA (configurable) | ❌ Not present |</p>\n<p>| <strong>Dynamic entity/device cleanup</strong> | ✅ Stale entities auto-removed when homes are deselected | ❌ Not present |</p>\n<p>| <strong>Update intervals</strong> | ✅ Separate local (120s default) and cloud (300s default) | ⚠️ Single interval (default 180s, configurable) |</p>\n<p>| <strong>Maintenance status</strong> | ✅ Actively maintained (2025–2026) | ⚠️ Unmaintained since ~2023 |</p>\n<h4>🔌 Platforms &amp; Entity Types</h4>\n<p>| Platform | <strong>This integration</strong> | <strong>leikoilja</strong> |</p>\n<p>|---|---|---|</p>\n<p>| <code>sensor</code> | ✅ Alarms, Timers, Device Info, Wi-Fi SSID/RSSI, Bluetooth MAC, Familiar Faces, Gemini Briefs, cloud status sensors | ✅ Alarms, Timers, Device Info (IP) |</p>\n<p>| <code>switch</code> | ✅ Do Not Disturb + cloud smart plug/switch control | ✅ Do Not Disturb only |</p>\n<p>| <code>number</code> | ✅ Media Volume, Alarm Volume | ✅ Alarm Volume only |</p>\n<p>| <code>button</code> | ✅ Reboot, Delete All Alarms, Delete All Timers | ❌ Not present |</p>\n<p>| <code>binary_sensor</code> | ✅ Motion, occupancy, contact, presence, doorbell, smoke/CO (Nest Aware) | ❌ Not present |</p>\n<p>| <code>light</code> | ✅ Lights, dimmers, RGB, color temp, Smart Clock nightlight | ❌ Not present |</p>\n<p>| <code>fan</code> | ✅ Power, oscillation, speed % (fans &amp; air purifiers) | ❌ Not present |</p>\n<p>| <code>media_player</code> | ✅ Real-time state, volume, mute, play/pause, inputs, app listing | ❌ Not present |</p>\n<p>| <code>climate</code> | ✅ Nest Thermostat/AC (setpoint, humidity, HVAC mode) | ❌ Not present |</p>\n<p>| <code>lock</code> | ✅ Google Home / Nest x Yale locks | ❌ Not present |</p>\n<p>| <code>cover</code> | ✅ Blinds, garage doors (open/close/position) | ❌ Not present |</p>\n<p>| <code>camera</code> | ✅ Live streams for Nest Cam / Doorbell | ❌ Not present |</p>\n<p>| <code>vacuum</code> | ✅ Start/stop/dock, zone metadata | ❌ Not present |</p>\n<p>| <code>alarm_control_panel</code> | ✅ Nest Secure (arm home/away/disarm) | ❌ Not present |</p>\n<p>| <code>scene</code> | ✅ Trigger Google Home routines &amp; automations | ❌ Not present |</p>\n<p>| <code>event</code> | ✅ Speaker Alarm &amp; Timer state transitions (<code>ringing</code>, <code>snoozed</code>, <code>stopped</code>) | ✅ Speaker Alarm &amp; Timer state transitions (<code>ringing</code>, <code>snoozed</code>, <code>stopped</code>) |</p>\n<p>| <code>device_tracker</code> | ✅ Household presence (HomeGraph AreaPresenceState) &amp; Local Bluetooth presence tracker via speaker scanning (IRK / MAC) | ✅ Local Bluetooth presence tracker via speaker scanning (IRK / MAC) |</p>\n<h4>📡 Data Sources</h4>\n<p>| | <strong>This integration</strong> | <strong>leikoilja</strong> |</p>\n<p>|---|---|---|</p>\n<p>| <strong>Local speaker API</strong> | ✅ Alarms, timers, volume, DND, night mode, reboot, Wi-Fi, Bluetooth | ✅ Same local endpoints |</p>\n<p>| <strong>Google HomeGraph (Cloud)</strong> | ✅ Full device graph, traits, telemetry for all smart home device types | ❌ Not present |</p>\n<p>| <strong>Third-party entity modes</strong> | ✅ <code>readonly_sensors</code> / <code>control_entities</code> / <code>assistant_sdk_control</code> | ❌ Not applicable |</p>\n<p>| <strong>Google Assistant SDK integration</strong> | ✅ Optional – auto-detects installed SDK and dispatches voice commands | ❌ Not present |</p>\n<h4>⚡ Events &amp; Services</h4>\n<p>| | <strong>This integration</strong> | <strong>leikoilja</strong> |</p>\n<p>|---|---|---|</p>\n<p>| <strong>HA event bus events</strong> | ✅ <code>google_home_timer_finished</code>, <code>google_home_alarm_triggered</code> | ❌ Not present |</p>\n<p>| <strong>Services</strong> | <code>reboot_device</code>, <code>delete_alarm</code>, <code>delete_timer</code>, <code>delete_all_alarms</code>, <code>delete_all_timers</code>, <code>refresh_devices</code>, <code>set_alarm_volume</code>, <code>broadcast</code> | <code>reboot_device</code>, <code>delete_alarm</code>, <code>delete_timer</code>, <code>delete_all_alarms</code>, <code>delete_all_timers</code>, <code>refresh_devices</code> |</p>\n<p>| <strong><code>broadcast</code> service</strong> | ✅ Local TTS announcement via speaker | ❌ Not present |</p>\n<p>| <strong><code>set_alarm_volume</code> service</strong> | ✅ Yes | ❌ Not present |</p>\n<h4>🌍 Maintenance &amp; Quality</h4>\n<p>| | <strong>This integration</strong> | <strong>leikoilja</strong> |</p>\n<p>|---|---|---|</p>\n<p>| <strong>Marketplace / Home Assistant Marketplace (fka HACS) status</strong> | ⚠️ Custom repository | ✅ Official default |</p>\n<p>| <strong>Diagnostics support</strong> | ✅ Yes | ❌ Not present |</p>\n<p>| <strong>Repairs support</strong> | ✅ Built-in Home Assistant Repairs flow | ✅ Repairs flow |</p>\n<p>| <strong>Translations</strong> | ✅ 27 languages (English, German, and 25 community translations) | ✅ English + community translations |</p>\n<p>| <strong>Type hints / mypy + ruff CI</strong> | ✅ Full | ✅ Basic |</p>\n<p>&lt;/details&gt;</p>\n<p>---</p>"
 		},
 		{
 			id: "configuration",
 			title: "⚙️ Configuration",
-			html: "<p>1. In Home Assistant, go to <strong>Settings</strong> -&gt; <strong>Devices &amp; Services</strong> -&gt; <strong>Add Integration</strong> -&gt; <strong>Google Home</strong>.</p>\n<p>2. Select your preferred authentication method:</p>\n<h4>Option 1: Token Authentication (Recommended - 100% Reliable)</h4>\n<p>1. Open <strong><a href=\"https://accounts.google.com/EmbeddedSetup\" target=\"_blank\" rel=\"noopener noreferrer\">accounts.google.com/EmbeddedSetup</a></strong> in your browser and log in with your Google account.</p>\n<p>2. *Note*: The final page will remain on a loading/blank screen (this is normal and indicates the token was created!).</p>\n<p>3. Press <strong>F12</strong> (Developer Tools) -&gt; <strong>Application</strong> (or Storage) -&gt; <strong>Cookies</strong> (<code>https://accounts.google.com</code>).</p>\n<p>4. Copy the value of the <strong><code>oauth_token</code></strong> cookie (starts with <code>oauth2_4/...</code> or <code>1//...</code>).</p>\n<p>5. Enter your <strong>Google Email Address</strong>, paste the token into the <strong>Token</strong> field, and click <strong>Submit</strong>.</p>\n<p>6. ✨ <strong>Done!</strong> The integration automatically exchanges this token for a permanent Master Token (<code>aas_et/...</code>) in the background.</p>\n<p>*(If you already have a permanent Master Token starting with <code>aas_et/...</code>, you can also paste it directly into the Token field).*</p>\n<h4>Option 2: Google Auth Hub Add-on (Automated Setup)</h4>\n<p>1. Install the <strong><a href=\"https://github.com/FaserF/hassio-addons/tree/master/googlehome\" target=\"_blank\" rel=\"noopener noreferrer\">Google Auth Hub Add-on</a></strong> *(formerly Google Home Token Hub)* from the <a href=\"https://github.com/FaserF/hassio-addons\" target=\"_blank\" rel=\"noopener noreferrer\">FaserF Add-on Repository</a>.</p>\n<p>2. Home Assistant automatically discovers the add-on via Supervisor — or if it is stopped, selecting the <strong>Google Auth Hub Add-on</strong> method in the Config Flow automatically wakes it up.</p>\n<p>3. Log in directly inside the Home Assistant dialog (Email + Password, direct token, or toggle <strong>Open Google Auth Hub Ingress Web UI</strong> for the interactive Live Browser with 2FA/CAPTCHA support).</p>\n<p>4. Once the Master Token is acquired, the integration lets you stop or uninstall the add-on to conserve RAM/CPU, or keep it running for silent background token recovery.</p>\n<p>5. <strong>Re-authentication &amp; Account Switching</strong>: Use the <strong>Reconfigure</strong> menu (or the <strong>Re-authenticate / Switch Account now</strong> toggle in Options) at any time for a guided 4-option wizard: sync from a running add-on, log in directly in HA, open the Ingress Live Browser, or enter a token manually.</p>\n<p>---</p>"
+			html: "<p>1. In Home Assistant, go to <strong>Settings</strong> -&gt; <strong>Devices &amp; Services</strong> -&gt; <strong>Add Integration</strong> -&gt; <strong>Google Home</strong>.</p>\n<p>2. Select your preferred authentication method:</p>\n<h4>Option 1: Token Authentication (Recommended - 100% Reliable)</h4>\n<p>1. Open <strong><a href=\"https://accounts.google.com/EmbeddedSetup\" target=\"_blank\" rel=\"noopener noreferrer\">accounts.google.com/EmbeddedSetup</a></strong> in your browser and log in with your Google account.</p>\n<p>2. *Note*: The final page will remain on a loading/blank screen (this is normal and indicates the token was created!).</p>\n<p>3. Press <strong>F12</strong> (Developer Tools) -&gt; <strong>Application</strong> (or Storage) -&gt; <strong>Cookies</strong> (<code>https://accounts.google.com</code>).</p>\n<p>4. Copy the value of the <strong><code>oauth_token</code></strong> cookie (starts with <code>oauth2_4/...</code> or <code>1//...</code>).</p>\n<p>5. Enter your <strong>Google Email Address</strong>, paste the token into the <strong>Token</strong> field, and click <strong>Submit</strong>.</p>\n<p>6. ✨ <strong>Done!</strong> The integration automatically exchanges this token for a permanent Master Token (<code>aas_et/...</code>) in the background.</p>\n<p>*(If you already have a permanent Master Token starting with <code>aas_et/...</code>, you can also paste it directly into the Token field).*</p>\n<h4>Option 2: Embedded Google Auth Hub (Web Panel)</h4>\n<p>1. Open the <strong>Google Home</strong> panel in the Home Assistant sidebar.</p>\n<p>2. Verify your Google Master Token, mint the Find My ADM Token, and use <strong>1-Click Setup &amp; Reload Device Tracker</strong> to deploy <code>secrets.json</code> and automatically reload <code>GoogleFindMy-HA</code>.</p>\n<p>3. Optionally share one Google Cloud OAuth2 Client ID &amp; Secret across Calendar, Assistant SDK, Drive, Photos, and YouTube via <strong>Share OAuth2 Application Credentials</strong>.</p>\n<p>---</p>"
 		},
 		{
 			id: "options-flow",
@@ -619,27 +613,178 @@ var q = {
 		{
 			id: "recommended-hardware-ecosystem-links",
 			title: "🔌 Recommended Hardware & Ecosystem Links",
-			html: "<p>| Device / Service | Integration Use Case | Link |</p>\n<p>| :--- | :--- | :--- |</p>\n<p>| <strong>Home Assistant Green &amp; Official Hardware</strong> | Recommended hardware foundation for local Home Assistant integrations | <a href=\"https://fabiseitz.de/go/ha-hardware\" target=\"_blank\" rel=\"noopener noreferrer\">Official Device Page →</a> |</p>\n<p>| <strong>Home Assistant Connect ZBT-1 (Zigbee / Thread)</strong> | Local Zigbee2MQTT, ZHA &amp; Matter-over-Thread wireless mesh | <a href=\"https://fabiseitz.de/go/ha-zigbee\" target=\"_blank\" rel=\"noopener noreferrer\">Official Device Page →</a> |</p>\n<p>---</p>"
+			html: "<p>| Device / Service | Integration Use Case | Link |</p>\n<p>| :--- | :--- | :--- |</p>\n<p>| <strong>Home Assistant Green &amp; Official Hardware</strong> | Recommended hardware foundation for local Home Assistant integrations | <a href=\"https://fabiseitz.de/go/ha-hardware\" target=\"_blank\" rel=\"noopener noreferrer\">Official Device Page →</a> |</p>\n<p>| <strong>Home Assistant Connect ZBT-1 (Zigbee / Thread)</strong> | Local Zigbee2MQTT, ZHA &amp; Matter-over-Thread wireless mesh | <a href=\"https://fabiseitz.de/go/ha-zigbee\" target=\"_blank\" rel=\"noopener noreferrer\">Official Device Page →</a> |</p>"
+		},
+		{
+			id: "installation",
+			title: "📦 Installation",
+			html: "<h4>Home Assistant Marketplace (fka HACS) (Recommended)</h4>\n<p>1. Open <strong>Home Assistant Marketplace</strong> (or <strong>HACS</strong>) in Home Assistant.</p>\n<p>2. Search for <strong>ha-googlehome</strong> (or add <code>https://github.com/FaserF/ha-googlehome</code> as a custom repository).</p>\n<p>3. Download the integration and restart Home Assistant.</p>\n<p>4. Add the integration via <strong>Settings → Devices &amp; Services → Add Integration</strong> (<code>google_home</code>).</p>"
+		},
+		{
+			id: "support-this-project",
+			title: "❤️ Support This Project",
+			html: "<p>&gt; I maintain this project in my <strong>free time</strong> — bug hunting, new features, and testing on real hardware. Every donation helps keep open-source projects independent and 100% free.</p>\n<p>&lt;div align=&quot;center&quot;&gt;</p>\n<p><a href=\"https://img.shields.io/badge/Sponsor%20on-GitHub-%23EA4AAA?style=for-the-badge&amp;logo=github-sponsors&amp;logoColor=white\" target=\"_blank\" rel=\"noopener noreferrer\">![GitHub Sponsors</a>](https://github.com/sponsors/FaserF)&amp;nbsp;&amp;nbsp;</p>\n<p><a href=\"https://img.shields.io/badge/Donate%20via-PayPal-%2300457C?style=for-the-badge&amp;logo=paypal&amp;logoColor=white\" target=\"_blank\" rel=\"noopener noreferrer\">![PayPal</a>](https://paypal.me/FaserF)</p>\n<p>&lt;/div&gt;</p>"
+		},
+		{
+			id: "autonomous-agent-commands",
+			title: "🤖 Autonomous Agent Commands",
+			html: "<p>Interact with <code>faserf-hermes-agent[bot]</code> in issues and pull requests:</p>\n<ul>\n<li><code>@faserf-hermes-agent review</code> — Request an on-demand automated code review.</li>\n<li><code>@faserf-hermes-agent resolve</code> — Request autonomous investigation and bugfix PR generation.</li>\n<li><code>@faserf-hermes-agent help</code> — Display supported commands and capabilities.</li>\n</ul>"
+		},
+		{
+			id: "contributing",
+			title: "🤝 Contributing",
+			html: "<p>Contributions, issues, and feature requests are welcome via the <a href=\"https://github.com/FaserF/ha-googlehome/issues\" target=\"_blank\" rel=\"noopener noreferrer\">issues page</a>.</p>"
 		},
 		{
 			id: "license",
 			title: "📄 License",
-			html: "<p>This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.</p>"
+			html: "<p>Distributed under the [MIT License](LICENSE).</p>"
 		}
 	]
-}, we = o`
+}, we = [
+	{
+		id: "glass",
+		label: "FaserF Glass"
+	},
+	{
+		id: "oled",
+		label: "OLED Dark"
+	},
+	{
+		id: "minimal",
+		label: "Minimal"
+	}
+], Te = "faserf_ui_theme";
+function Ee() {
+	try {
+		let e = globalThis.localStorage?.getItem(Te);
+		if (e === "oled" || e === "minimal" || e === "glass") return e;
+	} catch {}
+	return "glass";
+}
+function De(e, t) {
+	try {
+		globalThis.localStorage?.setItem(Te, e);
+	} catch {}
+	return t && t.setAttribute("data-faserf-theme", e), e;
+}
+var Oe = o`
+  :host {
+    --ha-ui-spring: var(--faserf-spring, cubic-bezier(0.22, 1, 0.36, 1));
+    --ha-ui-spring-fast: var(--faserf-spring-fast, 180ms cubic-bezier(0.22, 1, 0.36, 1));
+    --ha-ui-spring-slow: var(--faserf-spring-slow, 320ms cubic-bezier(0.19, 1, 0.22, 1));
+
+    --ha-ui-glass-bg: var(
+      --faserf-glass-bg,
+      color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1c1c)) 76%, transparent)
+    );
+    --ha-ui-glass-elevated: var(
+      --faserf-glass-elevated,
+      color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1c1c)) 88%, transparent)
+    );
+    --ha-ui-glass-border: var(
+      --faserf-glass-border,
+      color-mix(in srgb, var(--primary-text-color, #ffffff) 11%, transparent)
+    );
+    --ha-ui-glass-highlight: var(
+      --faserf-glass-highlight,
+      inset 0 1px 0 color-mix(in srgb, var(--primary-text-color, #ffffff) 8%, transparent)
+    );
+    --ha-ui-glass-blur: var(--faserf-glass-blur, blur(26px) saturate(170%));
+    --ha-ui-shadow-soft: var(--faserf-shadow-soft, 0 8px 28px rgba(0, 0, 0, 0.14));
+    --ha-ui-shadow-float: var(--faserf-shadow-float, 0 14px 36px rgba(0, 0, 0, 0.28));
+    --ha-ui-focus-ring: var(--faserf-focus-ring, 0 0 0 2px color-mix(in srgb, var(--accent, #03a9f4) 45%, transparent));
+    --ha-list-padding: 8px 0;
+    --ha-list-gap: 4px;
+  }
+
+  :host([data-faserf-theme="oled"]) {
+    --primary-background-color: #000000;
+    --ha-panel-background: #000000;
+    --ha-panel-toolbar-background: rgba(10, 10, 14, 0.9);
+    --card-background-color: #0a0a0e;
+    --ha-card-background: #0a0a0e;
+    --secondary-background-color: rgba(255, 255, 255, 0.045);
+    --primary-text-color: #f8fafc;
+    --secondary-text-color: #94a3b8;
+    --divider-color: rgba(255, 255, 255, 0.12);
+    --ha-ui-glass-bg: rgba(14, 14, 18, 0.84);
+    --ha-ui-glass-elevated: rgba(20, 20, 26, 0.92);
+    --ha-ui-glass-border: rgba(255, 255, 255, 0.13);
+    --ha-ui-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  :host([data-faserf-theme="minimal"]) {
+    --ha-ui-glass-blur: blur(8px) saturate(110%);
+    --ha-ui-glass-bg: var(--ha-card-background, var(--card-background-color, #181a1f));
+    --ha-ui-glass-elevated: var(--ha-card-background, var(--card-background-color, #1e2128));
+    --ha-ui-glass-highlight: none;
+    --ha-ui-shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --ha-ui-shadow-float: 0 8px 24px rgba(0, 0, 0, 0.22);
+    font-family: "IBM Plex Sans", var(--paper-font-body1_-_font-family, system-ui, -apple-system, sans-serif);
+  }
+
+  .gpu-layer {
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+    contain: layout style;
+  }
+
+  .ha-ui-spring {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform var(--ha-ui-spring-slow),
+      opacity 220ms var(--ha-ui-spring),
+      border-color 160ms ease,
+      background-color 160ms ease,
+      box-shadow 180ms ease;
+  }
+
+  @keyframes ha-tab-enter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .ha-tab-enter {
+    animation: ha-tab-enter 240ms var(--ha-ui-spring) both;
+  }
+
+  @keyframes ha-modal-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ha-ui-spring,
+    .ha-tab-enter,
+    .ha-skeleton,
+    .ha-ui-skeleton,
+    .ha-ui-skeleton::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+`, ke = o`
   :host {
     display: block;
     min-height: 100vh;
-    background: var(--primary-background-color, #111827);
+    background: var(--ha-panel-background, var(--primary-background-color, #111827));
     color: var(--primary-text-color, #f3f4f6);
-    font-family: var(
-      --paper-font-body1_-_font-family,
-      Roboto,
-      system-ui,
-      -apple-system,
-      sans-serif
-    );
+    font-family: var(--paper-font-body1_-_font-family, Roboto, system-ui, -apple-system, sans-serif);
     -webkit-font-smoothing: antialiased;
     --accent: var(--primary-color, #03a9f4);
     --accent-fg: var(--text-primary-color, #ffffff);
@@ -650,7 +795,8 @@ var q = {
     --pos: var(--success-color, #10b981);
     --neg: var(--error-color, #ef4444);
     --warn: var(--warning-color, #f59e0b);
-    --card-radius: var(--ha-card-border-radius, 12px);
+    --card-radius: var(--ha-card-border-radius, 14px);
+    --ha-rail-width: 224px;
   }
 
   * {
@@ -661,17 +807,17 @@ var q = {
     position: sticky;
     top: 0;
     z-index: 30;
-    height: 56px;
-    padding: 0 8px 0 6px;
+    height: calc(56px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 10px 0 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    background: var(--ha-ui-glass-elevated, var(--app-header-background-color, var(--surface)));
+    background: var(--ha-panel-toolbar-background, var(--ha-ui-glass-elevated, var(--surface)));
     color: var(--app-header-text-color, var(--primary-text-color));
     border-bottom: 1px solid var(--ha-ui-glass-border, var(--border));
-    backdrop-filter: var(--ha-ui-glass-blur, blur(20px) saturate(160%));
-    -webkit-backdrop-filter: var(--ha-ui-glass-blur, blur(20px) saturate(160%));
+    backdrop-filter: var(--ha-ui-glass-blur, blur(24px) saturate(165%));
+    -webkit-backdrop-filter: var(--ha-ui-glass-blur, blur(24px) saturate(165%));
   }
 
   .ha-topbar-left,
@@ -705,10 +851,10 @@ var q = {
     top: 46px;
     right: 0;
     z-index: 60;
-    min-width: 190px;
+    min-width: 196px;
     background: var(--ha-ui-glass-elevated, var(--surface));
     border: 1px solid var(--ha-ui-glass-border, var(--border));
-    border-radius: 12px;
+    border-radius: 14px;
     box-shadow: var(--ha-ui-shadow-float, 0 10px 28px rgba(0, 0, 0, 0.28));
     backdrop-filter: var(--ha-ui-glass-blur, blur(24px) saturate(165%));
     -webkit-backdrop-filter: var(--ha-ui-glass-blur, blur(24px) saturate(165%));
@@ -725,7 +871,7 @@ var q = {
     font: inherit;
     font-size: 0.84rem;
     padding: 9px 10px;
-    border-radius: 8px;
+    border-radius: 9px;
     text-align: left;
     cursor: pointer;
     display: flex;
@@ -747,9 +893,9 @@ var q = {
   }
 
   .ha-topbar-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
     display: grid;
     place-items: center;
     flex-shrink: 0;
@@ -759,9 +905,9 @@ var q = {
 
   .ha-topbar-title {
     margin: 0;
-    font-size: 1.05rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: 1.04rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -781,11 +927,15 @@ var q = {
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
-    transition: background 0.15s ease;
+    transition: background 0.15s ease, transform 0.14s ease;
   }
 
   .ha-icon-btn:hover:not(:disabled) {
     background: var(--surface-2);
+  }
+
+  .ha-icon-btn:active:not(:disabled) {
+    transform: scale(0.94);
   }
 
   .ha-icon-btn.active {
@@ -819,11 +969,11 @@ var q = {
     animation: ha-spin 0.9s linear infinite;
   }
 
-  /* Revera-Style Floating Thumb Dock: glass pill + detached circular menu button */
+  /* Mobile (<960px): Revera-Style Floating Thumb Dock */
   .ha-dock {
     position: fixed;
-    left: 12px;
-    right: 12px;
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     z-index: 35;
     display: flex;
@@ -836,7 +986,7 @@ var q = {
   .ha-nav-strip {
     pointer-events: auto;
     flex: 1 1 auto;
-    max-width: 440px;
+    max-width: 480px;
     display: flex;
     align-items: stretch;
     justify-content: space-around;
@@ -856,16 +1006,25 @@ var q = {
     height: 54px;
     border-radius: 50%;
     flex-shrink: 0;
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     border: 1px solid var(--ha-ui-glass-border, var(--border));
     background: var(--ha-ui-glass-elevated, var(--surface));
     color: var(--primary-text-color);
+    font: inherit;
     box-shadow: var(--ha-ui-glass-highlight), var(--ha-ui-shadow-float, 0 12px 32px rgba(0, 0, 0, 0.28));
     backdrop-filter: var(--ha-ui-glass-blur, blur(28px) saturate(180%));
     -webkit-backdrop-filter: var(--ha-ui-glass-blur, blur(28px) saturate(180%));
     cursor: pointer;
     transition: transform var(--ha-ui-spring-fast, 200ms ease), color 160ms ease, border-color 160ms ease;
+  }
+
+  .ha-dock-action-label {
+    display: none;
+    font-size: 0.84rem;
+    font-weight: 600;
   }
 
   .ha-dock-action:hover {
@@ -883,6 +1042,7 @@ var q = {
   }
 
   .ha-nav-strip button {
+    position: relative;
     flex: 1 1 0;
     min-width: 0;
     border: none;
@@ -909,6 +1069,16 @@ var q = {
     white-space: nowrap;
   }
 
+  .ha-nav-badge {
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+    display: none;
+  }
+
   .ha-nav-strip button:hover {
     color: var(--primary-text-color);
     background: var(--surface-2);
@@ -917,13 +1087,12 @@ var q = {
   .ha-nav-strip button.active {
     background: color-mix(in srgb, var(--accent) 14%, transparent);
     color: var(--accent);
-    font-weight: 600;
   }
 
   .ha-content {
-    max-width: 1240px;
+    max-width: 1280px;
     margin: 0 auto;
-    padding: 12px 12px calc(82px + env(safe-area-inset-bottom, 0px));
+    padding: 14px max(12px, env(safe-area-inset-right, 0px)) calc(84px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
   }
 
   .ha-kpi-grid {
@@ -979,19 +1148,21 @@ var q = {
     position: fixed;
     left: 12px;
     right: 12px;
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-    z-index: 40;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    z-index: 45;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     padding: 10px 14px;
-    border-radius: 10px;
-    background: var(--surface);
+    border-radius: 12px;
+    background: var(--ha-ui-glass-elevated, var(--surface));
     color: var(--primary-text-color);
-    border: 1px solid var(--border);
+    border: 1px solid var(--ha-ui-glass-border, var(--border));
     border-left: 4px solid var(--accent);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    backdrop-filter: var(--ha-ui-glass-blur, blur(20px));
+    -webkit-backdrop-filter: var(--ha-ui-glass-blur, blur(20px));
+    box-shadow: var(--ha-ui-shadow-float, 0 6px 20px rgba(0, 0, 0, 0.22));
     font-size: 0.85rem;
   }
 
@@ -1003,23 +1174,31 @@ var q = {
     border-left-color: var(--neg);
   }
 
+  .ha-theme-pills {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--ha-ui-glass-border, var(--border));
+  }
+  .ha-theme-pill {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .ha-theme-pill.active {
+    background: var(--accent);
+    color: var(--accent-fg, #fff);
+  }
+
   @media (min-width: 640px) {
-    .ha-dock {
-      bottom: 18px;
-    }
-    .ha-nav-strip {
-      max-width: 520px;
-      padding: 5px 8px;
-    }
-    .ha-nav-strip button {
-      flex-direction: row;
-      gap: 6px;
-      padding: 9px 14px;
-      font-size: 0.82rem;
-    }
-    .ha-content {
-      padding: 18px 20px 104px;
-    }
     .ha-kpi-grid {
       grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 12px;
@@ -1037,8 +1216,76 @@ var q = {
       max-width: 420px;
     }
   }
+
+  /* Desktop (>=960px): Adaptive Glass Left Navigation Rail */
+  @media (min-width: 960px) {
+    .ha-topbar {
+      padding-left: calc(var(--ha-rail-width) + 16px);
+      padding-right: 18px;
+    }
+    .ha-dock {
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: auto;
+      width: var(--ha-rail-width);
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: stretch;
+      padding: 14px 10px 16px;
+      background: var(--ha-ui-glass-elevated, var(--surface));
+      border-right: 1px solid var(--ha-ui-glass-border, var(--border));
+      backdrop-filter: var(--ha-ui-glass-blur, blur(28px) saturate(180%));
+      -webkit-backdrop-filter: var(--ha-ui-glass-blur, blur(28px) saturate(180%));
+      pointer-events: auto;
+      gap: 12px;
+    }
+    .ha-nav-strip {
+      max-width: none;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 4px;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .ha-nav-strip button {
+      flex: 0 0 auto;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 10px;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+    .ha-nav-badge {
+      display: inline-block;
+      margin-left: auto;
+    }
+    .ha-dock-action {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      padding: 10px 12px;
+      justify-content: flex-start;
+      box-shadow: none;
+      background: var(--surface-2);
+    }
+    .ha-dock-action-label {
+      display: inline;
+    }
+    .ha-content {
+      max-width: none;
+      margin-left: var(--ha-rail-width);
+      padding: 20px 24px 36px;
+    }
+  }
 `;
-function Te(e) {
+function Ae(e) {
 	e.dispatchEvent(new CustomEvent("hass-toggle-menu", {
 		bubbles: !0,
 		composed: !0
@@ -1050,7 +1297,7 @@ function Te(e) {
 		}));
 	} catch {}
 }
-function Ee() {
+function je() {
 	try {
 		if (window.parent && window.parent !== window) {
 			if (window.parent.history.length > 1) {
@@ -1063,65 +1310,71 @@ function Ee() {
 	} catch {}
 	window.history.length > 1 ? window.history.back() : window.location.assign("/");
 }
-function De(e) {
+function Me(e) {
+	let t = Ee();
+	return e.setAttribute("data-faserf-theme", t), t;
+}
+function Ne(e) {
+	e.host.hasAttribute("data-faserf-theme") || Me(e.host);
 	let t = e.showSidebarToggle ?? !0, n = e.showBack ?? !0;
-	return P`
+	return N`
     <header class="ha-topbar">
       <div class="ha-topbar-left">
-        ${t ? P`
+        ${t ? N`
               <button
                 class="ha-icon-btn"
                 title="Toggle Home Assistant sidebar"
                 aria-label="Toggle Home Assistant sidebar"
-                @click=${() => Te(e.host)}
+                @click=${() => Ae(e.host)}
               >
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
                 </svg>
               </button>
-            ` : L}
-        ${n ? P`
+            ` : I}
+        ${n ? N`
               <button
                 class="ha-icon-btn"
                 title="Back to Home Assistant"
                 aria-label="Back to Home Assistant"
-                @click=${() => e.onBack ? e.onBack() : Ee()}
+                @click=${() => e.onBack ? e.onBack() : je()}
               >
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
                 </svg>
               </button>
-            ` : L}
+            ` : I}
         <div class="ha-topbar-title-wrap">
           <div class="ha-topbar-icon" aria-hidden="true">${e.icon}</div>
           <h1 class="ha-topbar-title">${e.title}</h1>
         </div>
       </div>
-      <div class="ha-topbar-right">${e.actions ?? L}</div>
+      <div class="ha-topbar-right">${e.actions ?? I}</div>
     </header>
   `;
 }
-function Oe(e, t, n, r = "Panel sections", i) {
-	let a = P`
-    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+function Pe(e, t, n, r = "Panel sections", i) {
+	let a = N`
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
     </svg>
   `;
-	return P`
+	return N`
     <div class="ha-dock">
       <nav class="ha-nav-strip" aria-label=${r}>
-        ${e.map((e) => P`
+        ${e.map((e) => N`
             <button
               class=${t === e.id ? "active" : ""}
               aria-current=${t === e.id ? "page" : "false"}
               @click=${() => n(e.id)}
             >
-              ${e.icon ?? L}
+              ${e.icon ?? I}
               <span class="ha-nav-label">${e.shortLabel ?? e.label}</span>
+              ${e.badge === void 0 ? I : N`<span class="ha-nav-badge">${e.badge}</span>`}
             </button>
           `)}
       </nav>
-      ${i ? P`
+      ${i ? N`
             <button
               class="ha-dock-action ${i.active ? "active" : ""}"
               title=${i.label ?? "Settings & About"}
@@ -1129,23 +1382,24 @@ function Oe(e, t, n, r = "Panel sections", i) {
               @click=${i.onClick}
             >
               ${i.icon ?? a}
+              <span class="ha-dock-action-label">${i.label ?? "System"}</span>
             </button>
-          ` : L}
+          ` : I}
     </div>
   `;
 }
 // node_modules/lit-html/directive.js
-var ke = {
+var Fe = {
 	ATTRIBUTE: 1,
 	CHILD: 2,
 	PROPERTY: 3,
 	BOOLEAN_ATTRIBUTE: 4,
 	EVENT: 5,
 	ELEMENT: 6
-}, Ae = (e) => (...t) => ({
+}, Ie = (e) => (...t) => ({
 	_$litDirective$: e,
 	values: t
-}), je = class {
+}), Le = class {
 	constructor(e) {}
 	get _$AU() {
 		return this._$AM._$AU;
@@ -1159,13 +1413,13 @@ var ke = {
 	update(e, t) {
 		return this.render(...t);
 	}
-}, J = class extends je {
+}, J = class extends Le {
 	constructor(e) {
-		if (super(e), this.it = L, e.type !== ke.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
+		if (super(e), this.it = I, e.type !== Fe.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
 	}
 	render(e) {
-		if (e === L || e == null) return this._t = void 0, this.it = e;
-		if (e === I) return e;
+		if (e === I || e == null) return this._t = void 0, this.it = e;
+		if (e === F) return e;
 		if (typeof e != "string") throw Error(this.constructor.directiveName + "() called with a non-string value");
 		if (e === this.it) return this._t;
 		this.it = e;
@@ -1178,7 +1432,7 @@ var ke = {
 	}
 };
 J.directiveName = "unsafeHTML", J.resultType = 1;
-var Me = Ae(J), Ne = o`
+var Re = Ie(J), ze = o`
   .ha-glass-card {
     background: var(--ha-ui-glass-bg);
     border: 1px solid var(--ha-ui-glass-border);
@@ -1391,50 +1645,50 @@ var Me = Ae(J), Ne = o`
   }
 `;
 function Y(e, t = "neutral") {
-	return P`<span class="ha-ui-pill ${t === "neutral" ? "" : t}">${e}</span>`;
+	return N`<span class="ha-ui-pill ${t === "neutral" ? "" : t}">${e}</span>`;
 }
 function X(e) {
-	return P`
+	return N`
     <section class="ha-hero-card gpu-layer">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
         <div>
           <div class="ha-hero-eyebrow">${e.eyebrow}</div>
           <div class="ha-hero-value">${e.value}</div>
-          ${e.subtitle ? P`<div class="ha-hero-sub">${e.subtitle}</div>` : L}
+          ${e.subtitle ? N`<div class="ha-hero-sub">${e.subtitle}</div>` : I}
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          ${e.badge ?? L}
-          ${e.actions ?? L}
+          ${e.badge ?? I}
+          ${e.actions ?? I}
         </div>
       </div>
     </section>
   `;
 }
-function Pe(e = 4, t = 88) {
-	return P`
+function Be(e = 4, t = 88) {
+	return N`
     <div class="ha-kpi-grid" aria-busy="true" aria-label="Loading">
-      ${Array.from({ length: e }).map(() => P`<div class="ha-ui-skeleton" style="height:${t}px"></div>`)}
+      ${Array.from({ length: e }).map(() => N`<div class="ha-ui-skeleton" style="height:${t}px"></div>`)}
     </div>
   `;
 }
-function Fe(e = 4, t = 44) {
-	return P`
+function Ve(e = 4, t = 44) {
+	return N`
     <div style="display:flex;flex-direction:column;gap:8px" aria-busy="true">
-      ${Array.from({ length: e }).map(() => P`<div class="ha-ui-skeleton" style="height:${t}px"></div>`)}
+      ${Array.from({ length: e }).map(() => N`<div class="ha-ui-skeleton" style="height:${t}px"></div>`)}
     </div>
   `;
 }
 function Z(e) {
-	return P`
+	return N`
     <div class="ha-ui-empty">
       <div class="ha-ui-empty-title">${e.title}</div>
-      ${e.subtitle ? P`<div style="font-size:0.84rem;max-width:380px">${e.subtitle}</div>` : L}
-      ${e.actionLabel && e.onAction ? P`<button class="ha-ui-btn primary" @click=${e.onAction}>${e.actionLabel}</button>` : L}
+      ${e.subtitle ? N`<div style="font-size:0.84rem;max-width:380px">${e.subtitle}</div>` : I}
+      ${e.actionLabel && e.onAction ? N`<button class="ha-ui-btn primary" @click=${e.onAction}>${e.actionLabel}</button>` : I}
     </div>
   `;
 }
 // shared/ha-ui/about-view.ts
-var Ie = o`
+var He = o`
   .ha-subtabs {
     display: flex;
     flex-wrap: wrap;
@@ -1525,22 +1779,22 @@ var Ie = o`
     color: var(--accent);
   }
 `;
-async function Le(e) {
+async function Ue(e) {
 	if (!e) return [];
 	let t = await fetch(`https://api.github.com/repos/${e}/issues?state=open&per_page=8`, { headers: { Accept: "application/vnd.github+json" } });
 	if (!t.ok) throw Error(`GitHub API ${t.status}`);
 	return (await t.json()).filter((e) => !e.pull_request);
 }
-function Re(e, t, n, r) {
+function We(e, t, n, r) {
 	let i = e.issueTracker ? `${e.issueTracker.replace(/\/$/, "")}/new/choose` : "";
-	return P`
+	return N`
     <div class="ha-tab-enter">
       ${X({
 		eyebrow: e.domain,
 		value: e.name,
 		subtitle: `License: ${e.license}${e.codeowners.length ? ` • Maintainers: ${e.codeowners.join(", ")}` : ""}`,
 		badge: Y(`v${e.version}`, "accent"),
-		actions: i ? P`
+		actions: i ? N`
               <a class="ha-ui-btn primary" href=${i} target="_blank" rel="noopener noreferrer">
                 Report Issue
               </a>
@@ -1559,20 +1813,20 @@ function Re(e, t, n, r) {
         </button>
       </div>
 
-      ${t.subTab === "overview" ? P`
+      ${t.subTab === "overview" ? N`
             <div class="ha-link-grid">
-              ${e.documentation ? P`
+              ${e.documentation ? N`
                     <a class="ha-link-tile" href=${e.documentation} target="_blank" rel="noopener noreferrer">
                       <span class="ha-hero-eyebrow">Repository</span>
                       <strong>GitHub & Docs ↗</strong>
                     </a>
-                  ` : L}
-              ${e.issueTracker ? P`
+                  ` : I}
+              ${e.issueTracker ? N`
                     <a class="ha-link-tile" href=${e.issueTracker} target="_blank" rel="noopener noreferrer">
                       <span class="ha-hero-eyebrow">Support</span>
                       <strong>Issue Tracker ↗</strong>
                     </a>
-                  ` : L}
+                  ` : I}
               <div class="ha-link-tile">
                 <span class="ha-hero-eyebrow">License</span>
                 <strong>${e.license}</strong>
@@ -1584,25 +1838,25 @@ function Re(e, t, n, r) {
               <p style="margin:8px 0 0;font-size:0.86rem;line-height:1.5">
                 Built with the <strong>HA-UI Standard</strong>${e.codeowners.length ? ` (${e.codeowners.join(", ")})` : ""}.
               </p>
-              ${e.credits.length ? P`
+              ${e.credits.length ? N`
                     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
                       ${e.credits.map((e) => Y(e, "neutral"))}
                     </div>
-                  ` : L}
+                  ` : I}
             </div>
-          ` : t.subTab === "readme" ? ze(e, t, n) : Be(e, t, i, r)}
+          ` : t.subTab === "readme" ? Ge(e, t, n) : Ke(e, t, i, r)}
     </div>
   `;
 }
-function ze(e, t, n) {
+function Ge(e, t, n) {
 	if (!e.readmeSections.length) return Z({
 		title: "No README found",
 		subtitle: "Add a README.md to the repository root."
 	});
 	let r = e.readmeSections.find((e) => e.id === t.readmeSectionId) ?? e.readmeSections[0];
-	return P`
+	return N`
     <div class="ha-subtabs" aria-label="README chapters">
-      ${e.readmeSections.map((e) => P`
+      ${e.readmeSections.map((e) => N`
           <button
             class="ha-subtab ${e.id === r.id ? "active" : ""}"
             @click=${() => n({ readmeSectionId: e.id })}
@@ -1613,12 +1867,12 @@ function ze(e, t, n) {
     </div>
     <div class="ha-glass-card ha-md">
       <h3 style="margin:0 0 8px;font-size:1.05rem">${r.title}</h3>
-      ${Me(r.html)}
+      ${Re(r.html)}
     </div>
   `;
 }
-function Be(e, t, n, r) {
-	if (t.issuesLoading) return Fe(4, 52);
+function Ke(e, t, n, r) {
+	if (t.issuesLoading) return Ve(4, 52);
 	if (t.issuesError) return Z({
 		title: "Could not load GitHub issues",
 		subtitle: t.issuesError,
@@ -1626,13 +1880,13 @@ function Be(e, t, n, r) {
 		onAction: r
 	});
 	let i = t.issues ?? [];
-	return i.length ? P`
+	return i.length ? N`
     <div class="ha-glass-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <span class="ha-hero-eyebrow">Open GitHub Issues (${e.githubRepo})</span>
-        ${r ? P`<button class="ha-ui-btn" style="padding:4px 10px;font-size:0.76rem" @click=${r}>Refresh</button>` : L}
+        ${r ? N`<button class="ha-ui-btn" style="padding:4px 10px;font-size:0.76rem" @click=${r}>Refresh</button>` : I}
       </div>
-      ${i.map((e) => P`
+      ${i.map((e) => N`
           <a class="ha-issue-row" href=${e.html_url} target="_blank" rel="noopener noreferrer">
             <div>
               <strong>#${e.number} ${e.title}</strong>
@@ -1654,88 +1908,199 @@ function Be(e, t, n, r) {
 	});
 }
 o`
-  .ha-chat-shell {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .ha-chat-feed {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    max-height: 52vh;
-    overflow-y: auto;
-    padding: 4px 2px;
-  }
-  .ha-chat-msg {
-    max-width: min(86%, 620px);
-    padding: 11px 14px;
-    border-radius: 16px;
-    border: 1px solid var(--ha-ui-glass-border);
-    background: var(--ha-ui-glass-bg);
-    backdrop-filter: var(--ha-ui-glass-blur);
-    -webkit-backdrop-filter: var(--ha-ui-glass-blur);
-    animation: ha-tab-enter 220ms var(--ha-ui-spring) both;
-  }
-  .ha-chat-msg.user {
-    align-self: flex-end;
-    background: color-mix(in srgb, var(--accent) 18%, var(--ha-ui-glass-elevated));
-    border-color: color-mix(in srgb, var(--accent) 34%, var(--ha-ui-glass-border));
-    border-bottom-right-radius: 5px;
-  }
-  .ha-chat-msg.assistant {
-    align-self: flex-start;
-    border-bottom-left-radius: 5px;
-  }
-  .ha-chat-msg.system {
-    align-self: center;
-    max-width: 100%;
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-  .ha-chat-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 0.72rem;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
-  .ha-chat-body {
-    margin: 0;
+  .ha-md-rich {
     font-size: 0.88rem;
-    line-height: 1.48;
-    white-space: pre-wrap;
+    line-height: 1.52;
     word-break: break-word;
   }
-  .ha-chat-composer {
-    display: flex;
-    gap: 8px;
-    align-items: flex-end;
-    padding: 8px;
-    border-radius: 16px;
-    background: var(--ha-ui-glass-elevated);
+  .ha-md-rich h1,
+  .ha-md-rich h2,
+  .ha-md-rich h3,
+  .ha-md-rich h4 {
+    margin: 10px 0 4px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .ha-md-rich p {
+    margin: 0 0 8px;
+  }
+  .ha-md-rich p:last-child {
+    margin-bottom: 0;
+  }
+  .ha-md-rich ul,
+  .ha-md-rich ol {
+    margin: 4px 0 8px;
+    padding-left: 20px;
+  }
+  .ha-md-rich blockquote {
+    margin: 6px 0;
+    padding: 6px 12px;
+    border-left: 3px solid var(--accent);
+    background: var(--surface-2);
+    border-radius: 0 8px 8px 0;
+    color: var(--muted);
+  }
+  .ha-md-rich code {
+    font-family: var(--paper-font-code_-_font-family, ui-monospace, SFMono-Regular, monospace);
+    font-size: 0.82em;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--surface-2);
+  }
+  .ha-md-rich pre {
+    margin: 8px 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.28);
     border: 1px solid var(--ha-ui-glass-border);
-    backdrop-filter: var(--ha-ui-glass-blur);
-    -webkit-backdrop-filter: var(--ha-ui-glass-blur);
+    overflow-x: auto;
+    font-size: 0.8rem;
   }
-  .ha-chat-input {
-    flex: 1 1 auto;
-    min-height: 40px;
-    max-height: 140px;
-    resize: vertical;
-    border: none;
+  .ha-md-rich pre code {
     background: transparent;
-    color: var(--primary-text-color);
-    font: inherit;
-    font-size: 0.88rem;
-    padding: 6px 8px;
-    outline: none;
+    padding: 0;
   }
-`;
+  .ha-md-rich table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 0.82rem;
+  }
+  .ha-md-rich th,
+  .ha-md-rich td {
+    padding: 6px 8px;
+    border: 1px solid var(--ha-ui-glass-border);
+    text-align: left;
+  }
+  .ha-file-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+    color: var(--accent);
+    font-family: var(--paper-font-code_-_font-family, ui-monospace, monospace);
+    font-size: 0.78em;
+    cursor: pointer;
+    text-decoration: none;
+  }
+`, o`
+    .ha-chat-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ha-chat-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 58vh;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+    .ha-chat-msg {
+      max-width: min(88%, 680px);
+      padding: 11px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--ha-ui-glass-border);
+      background: var(--ha-ui-glass-bg);
+      backdrop-filter: var(--ha-ui-glass-blur);
+      -webkit-backdrop-filter: var(--ha-ui-glass-blur);
+      animation: ha-tab-enter 220ms var(--ha-ui-spring) both;
+    }
+    .ha-chat-msg.user {
+      align-self: flex-end;
+      background: color-mix(in srgb, var(--accent) 18%, var(--ha-ui-glass-elevated));
+      border-color: color-mix(in srgb, var(--accent) 34%, var(--ha-ui-glass-border));
+      border-bottom-right-radius: 5px;
+    }
+    .ha-chat-msg.assistant {
+      align-self: flex-start;
+      border-bottom-left-radius: 5px;
+    }
+    .ha-chat-msg.system {
+      align-self: center;
+      max-width: 100%;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .ha-chat-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .ha-chat-time {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-align: right;
+      margin-top: 5px;
+      opacity: 0.78;
+    }
+    .ha-steps-card,
+    .ha-tool-group {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--ha-ui-glass-border);
+      font-size: 0.8rem;
+    }
+    .ha-step-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 0;
+    }
+    .ha-diff-block {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--ha-ui-glass-border);
+      font-family: var(--paper-font-code_-_font-family, ui-monospace, monospace);
+      font-size: 0.76rem;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    .ha-quick-replies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .ha-chat-composer {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      padding: 8px;
+      border-radius: 16px;
+      background: var(--ha-ui-glass-elevated);
+      border: 1px solid var(--ha-ui-glass-border);
+      backdrop-filter: var(--ha-ui-glass-blur);
+      -webkit-backdrop-filter: var(--ha-ui-glass-blur);
+    }
+    .ha-chat-input {
+      flex: 1 1 auto;
+      min-height: 40px;
+      max-height: 150px;
+      resize: vertical;
+      border: none;
+      background: transparent;
+      color: var(--primary-text-color);
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 6px 8px;
+      outline: none;
+    }
+  `;
 // shared/ha-ui/config-view.ts
-var Ve = o`
+var qe = o`
   .ha-cfg-field {
     display: flex;
     flex-direction: column;
@@ -1770,7 +2135,7 @@ var Ve = o`
     margin-bottom: 10px;
   }
 `;
-async function He(e, t, n) {
+async function Je(e, t, n) {
 	let r = await e.callApi("GET", `config/config_entries/entry?domain=${encodeURIComponent(t)}`);
 	if (!r.length) return {
 		entries: [],
@@ -1800,57 +2165,81 @@ async function He(e, t, n) {
 		error: ""
 	};
 }
-async function Ue(e, t, n) {
+async function Ye(e, t, n) {
 	return e.callApi("POST", `config/config_entries/options/flow/${t}`, n);
 }
-function We(e) {
+function Xe(e) {
 	return e.replace(/_/g, " ").replace(/\b\w/g, (e) => e.toUpperCase());
 }
-function Ge(e, t, n, r, i) {
-	if (t.loading) return Fe(4, 54);
-	let a = t.entries ?? [];
-	if (!a.length) return Z({
+function Ze(e, t, n, r, i, a) {
+	let o = Ee(), s = a ? N`
+        <div class="ha-glass-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <div class="ha-hero-eyebrow">Appearance (This Device)</div>
+              <div style="font-size:0.82rem;color:var(--muted);margin-top:2px">Choose your preferred theme preset.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${we.map((e) => N`
+                  <button
+                    class="ha-ui-btn ${o === e.id ? "primary" : ""}"
+                    style="padding:6px 12px;font-size:0.78rem"
+                    @click=${() => {
+		De(e.id, a), a.requestUpdate?.();
+	}}
+                  >
+                    ${e.label}
+                  </button>
+                `)}
+            </div>
+          </div>
+        </div>
+      ` : I;
+	if (t.loading) return N`${s}${Ve(4, 54)}`;
+	let c = t.entries ?? [];
+	if (!c.length) return N`${s}${Z({
 		title: "No Config Entries Found",
 		subtitle: `Configure ${e} in Home Assistant Settings -> Devices & Services.`,
 		actionLabel: "Open HA Integrations",
 		onAction: () => window.parent?.location?.assign("/config/integrations")
-	});
-	let o = a.find((e) => e.entry_id === t.selectedEntryId) ?? a[0], s = t.flow?.data_schema ?? [];
-	return P`
+	})}`;
+	let l = c.find((e) => e.entry_id === t.selectedEntryId) ?? c[0], u = t.flow?.data_schema ?? [];
+	return N`
     <div class="ha-tab-enter">
+      ${s}
       ${X({
 		eyebrow: "Integration Config",
-		value: o.title || e,
-		subtitle: `Entry state: ${o.state}`,
-		badge: Y(o.state === "loaded" ? "Loaded" : o.state, o.state === "loaded" ? "pos" : "warn"),
-		actions: P`
+		value: l.title || e,
+		subtitle: `Entry state: ${l.state}`,
+		badge: Y(l.state === "loaded" ? "Loaded" : l.state, l.state === "loaded" ? "pos" : "warn"),
+		actions: N`
           <a class="ha-ui-btn" href=${`/config/integrations/integration/${e}`} target="_top">
             HA Settings ↗
           </a>
         `
 	})}
 
-      ${a.length > 1 ? P`
+      ${c.length > 1 ? N`
             <div class="ha-glass-card">
               <label class="ha-cfg-label" for="ha-cfg-entry">Config Entry</label>
               <select
                 id="ha-cfg-entry"
                 class="ha-cfg-select"
-                .value=${o.entry_id}
+                .value=${l.entry_id}
                 @change=${(e) => i(e.target.value)}
               >
-                ${a.map((e) => P`<option value=${e.entry_id}>${e.title}</option>`)}
+                ${c.map((e) => N`<option value=${e.entry_id}>${e.title}</option>`)}
               </select>
             </div>
-          ` : L}
+          ` : I}
 
       <div class="ha-glass-card">
-        ${s.length ? P`
-              ${s.map((e) => Ke(e, t.values[e.name], n))}
-              ${t.error ? P`<div style="color:var(--neg);font-size:0.84rem;margin-bottom:10px">${t.error}</div>` : L}
-              ${t.savedMsg ? P`<div style="color:var(--pos);font-size:0.84rem;margin-bottom:10px">${t.savedMsg}</div>` : L}
+        ${u.length ? N`
+              ${u.map((e) => Qe(e, t.values[e.name], n))}
+              ${t.error ? N`<div style="color:var(--neg);font-size:0.84rem;margin-bottom:10px">${t.error}</div>` : I}
+              ${t.savedMsg ? N`<div style="color:var(--pos);font-size:0.84rem;margin-bottom:10px">${t.savedMsg}</div>` : I}
               <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
-                <button class="ha-ui-btn" ?disabled=${t.saving} @click=${() => i(o.entry_id)}>Reset</button>
+                <button class="ha-ui-btn" ?disabled=${t.saving} @click=${() => i(l.entry_id)}>Reset</button>
                 <button class="ha-ui-btn primary" ?disabled=${t.saving} @click=${r}>
                   ${t.saving ? "Saving..." : "Save Options"}
                 </button>
@@ -1865,9 +2254,9 @@ function Ge(e, t, n, r, i) {
     </div>
   `;
 }
-function Ke(e, t, n) {
-	let r = We(e.name);
-	if (e.type === "boolean" || e.selector?.boolean !== void 0) return P`
+function Qe(e, t, n) {
+	let r = Xe(e.name);
+	if (e.type === "boolean" || e.selector?.boolean !== void 0) return N`
       <label class="ha-cfg-toggle-row">
         <span class="ha-cfg-label">${r}</span>
         <input
@@ -1880,7 +2269,7 @@ function Ke(e, t, n) {
 	let i = e.options ?? e.selector?.select?.options;
 	if (i) {
 		let a = Array.isArray(i) ? i.map((e) => Array.isArray(e) ? [String(e[0]), String(e[1])] : [String(e), String(e)]) : Object.entries(i).map(([e, t]) => [e, String(t)]);
-		return P`
+		return N`
       <div class="ha-cfg-field">
         <label class="ha-cfg-label">${r}</label>
         <select
@@ -1888,13 +2277,13 @@ function Ke(e, t, n) {
           .value=${String(t ?? "")}
           @change=${(t) => n(e.name, t.target.value)}
         >
-          ${a.map(([e, t]) => P`<option value=${e}>${t}</option>`)}
+          ${a.map(([e, t]) => N`<option value=${e}>${t}</option>`)}
         </select>
       </div>
     `;
 	}
 	let a = e.type === "integer" || e.type === "float" || !!e.selector?.number, o = e.name.includes("token") || e.name.includes("password") || e.name.includes("key");
-	return P`
+	return N`
     <div class="ha-cfg-field">
       <label class="ha-cfg-label">${r}</label>
       <input
@@ -1909,78 +2298,227 @@ function Ke(e, t, n) {
     </div>
   `;
 }
-// shared/ha-ui/tokens.css.ts
-var qe = o`
-  :host {
-    --ha-ui-spring: var(--faserf-spring, cubic-bezier(0.22, 1, 0.36, 1));
-    --ha-ui-spring-fast: var(--faserf-spring-fast, 180ms cubic-bezier(0.22, 1, 0.36, 1));
-    --ha-ui-spring-slow: var(--faserf-spring-slow, 320ms cubic-bezier(0.19, 1, 0.22, 1));
-
-    --ha-ui-glass-bg: var(--faserf-glass-bg, color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1c1c)) 76%, transparent));
-    --ha-ui-glass-elevated: var(--faserf-glass-elevated, color-mix(in srgb, var(--ha-card-background, var(--card-background-color, #1c1c1c)) 88%, transparent));
-    --ha-ui-glass-border: var(--faserf-glass-border, color-mix(in srgb, var(--primary-text-color, #ffffff) 11%, transparent));
-    --ha-ui-glass-highlight: var(--faserf-glass-highlight, inset 0 1px 0 color-mix(in srgb, var(--primary-text-color, #ffffff) 8%, transparent));
-    --ha-ui-glass-blur: var(--faserf-glass-blur, blur(26px) saturate(170%));
-    --ha-ui-shadow-soft: var(--faserf-shadow-soft, 0 8px 28px rgba(0, 0, 0, 0.14));
-    --ha-ui-shadow-float: var(--faserf-shadow-float, 0 14px 36px rgba(0, 0, 0, 0.28));
+o`
+  .ha-filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
   }
-
-  .gpu-layer {
-    transform: translate3d(0, 0, 0);
-    backface-visibility: hidden;
-    will-change: transform, opacity;
-    contain: layout style;
+  .ha-filter-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
-
-  .ha-ui-spring {
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      transform var(--ha-ui-spring-slow),
-      opacity 220ms var(--ha-ui-spring),
-      border-color 160ms ease,
-      background-color 160ms ease,
-      box-shadow 180ms ease;
+  .ha-search-wrap {
+    position: relative;
+    flex: 1 1 220px;
+    min-width: 0;
   }
+  .ha-search-input {
+    width: 100%;
+    padding: 9px 12px 9px 34px;
+    border-radius: 12px;
+    border: 1px solid var(--ha-ui-glass-border);
+    background: var(--ha-ui-glass-bg);
+    color: var(--primary-text-color);
+    font: inherit;
+    font-size: 0.86rem;
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .ha-search-input:focus {
+    border-color: var(--accent);
+    box-shadow: var(--ha-ui-focus-ring);
+  }
+  .ha-search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .ha-chip-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .ha-chip-row::-webkit-scrollbar {
+    display: none;
+  }
+  .ha-chip {
+    border: 1px solid var(--ha-ui-glass-border);
+    background: var(--ha-ui-glass-bg);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 160ms var(--ha-ui-spring);
+  }
+  .ha-chip.active {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  }
+  .ha-seg {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--ha-ui-glass-border);
+    gap: 2px;
+  }
+  .ha-seg button {
+    border: none;
+    border-radius: 9px;
+    padding: 6px 12px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+  }
+  .ha-seg button.active {
+    background: var(--ha-ui-glass-elevated);
+    color: var(--primary-text-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  }
+  .ha-prog-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .ha-prog-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 320ms var(--ha-ui-spring);
+  }
+  .ha-prog-fill.pos { background: var(--pos); }
+  .ha-prog-fill.warn { background: var(--warn); }
+  .ha-prog-fill.neg { background: var(--neg); }
 
-  @keyframes ha-tab-enter {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 8px, 0);
+  .ha-table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+  }
+  .ha-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  .ha-data-table th {
+    text-align: left;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--ha-ui-glass-border);
+    white-space: nowrap;
+  }
+  .ha-data-table td {
+    padding: 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ha-ui-glass-border) 65%, transparent);
+    vertical-align: middle;
+  }
+  .ha-data-table tr:last-child td {
+    border-bottom: none;
+  }
+  .ha-data-table tr:hover td {
+    background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+  }
+  .ha-mobile-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ha-mobile-card {
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--ha-ui-glass-border);
+  }
+  @media (min-width: 640px) {
+    .ha-mobile-cards {
+      display: none;
     }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
+  }
+  @media (max-width: 639px) {
+    .ha-table-wrap {
+      display: none;
     }
   }
 
-  .ha-tab-enter {
-    animation: ha-tab-enter 240ms var(--ha-ui-spring) both;
+  .ha-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    background: rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+  }
+  .ha-drawer {
+    width: 100%;
+    max-height: 84vh;
+    overflow-y: auto;
+    border-radius: 20px 20px 0 0;
+    background: var(--ha-ui-glass-elevated);
+    border-top: 1px solid var(--ha-ui-glass-border);
+    box-shadow: var(--ha-ui-shadow-float);
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+    animation: ha-modal-in 220ms var(--ha-ui-spring) both;
+  }
+  @media (min-width: 640px) {
+    .ha-drawer-backdrop {
+      align-items: stretch;
+    }
+    .ha-drawer {
+      width: min(440px, 92vw);
+      height: 100%;
+      max-height: 100%;
+      border-radius: 20px 0 0 20px;
+      border-top: none;
+      border-left: 1px solid var(--ha-ui-glass-border);
+      padding: 20px;
+    }
   }
 
-  @keyframes ha-modal-in {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 12px, 0) scale(0.985);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
+  .ha-pulse {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    color: var(--muted);
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ha-ui-spring,
-    .ha-tab-enter,
-    .ha-skeleton,
-    .ha-ui-skeleton,
-    .ha-ui-skeleton::after {
-      animation: none !important;
-      transition: none !important;
-    }
+  .ha-pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pos);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pos) 22%, transparent);
+  }
+  .ha-pulse-dot.off {
+    background: var(--neg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--neg) 22%, transparent);
   }
 `;
-// \0@oxc-project+runtime@0.162.0/helpers/esm/decorate.js
+// \0@oxc-project+runtime@0.161.0/helpers/esm/decorate.js
 function Q(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
@@ -1988,7 +2526,7 @@ function Q(e, t, n, r) {
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
 }
 // panel/src/index.ts
-var Je = class extends G {
+var $e = class extends G {
 	constructor(...e) {
 		super(...e), this._tab = "overview", this._sysTab = "config", this._about = {
 			subTab: "overview",
@@ -2010,7 +2548,7 @@ var Je = class extends G {
 				savedMsg: ""
 			};
 			try {
-				let t = await He(this.hass, q.domain, e);
+				let t = await Je(this.hass, q.domain, e);
 				this._cfg = {
 					...this._cfg,
 					...t
@@ -2034,7 +2572,7 @@ var Je = class extends G {
 				savedMsg: ""
 			};
 			try {
-				await Ue(this.hass, e, this._cfg.values), this._cfg = {
+				await Ye(this.hass, e, this._cfg.values), this._cfg = {
 					...this._cfg,
 					saving: !1,
 					savedMsg: "Options saved."
@@ -2055,7 +2593,7 @@ var Je = class extends G {
 			issuesError: ""
 		};
 		try {
-			let e = await Le(q.githubRepo);
+			let e = await Ue(q.githubRepo);
 			this._about = {
 				...this._about,
 				issues: e,
@@ -2159,13 +2697,13 @@ var Je = class extends G {
 	}
 	_renderOverview() {
 		let e = this._status;
-		if (!e) return Pe(2, 110);
+		if (!e) return Be(2, 110);
 		if (!e.configured) return Z({
 			title: "Google Home Integration Not Configured",
 			subtitle: "Add the Google Home integration in Home Assistant Settings to enable Auth Hub."
 		});
 		let t = e.legacy_addon;
-		return P`
+		return N`
       <div class="ha-tab-enter">
         ${X({
 			eyebrow: "Google Auth Hub",
@@ -2174,7 +2712,7 @@ var Je = class extends G {
 			badge: Y(e.findmy?.ready ? "FindMy Ready" : "FindMy Incomplete", e.findmy?.ready ? "pos" : "warn")
 		})}
 
-        ${t?.found ? P`
+        ${t?.found ? N`
               <div class="legacy-banner">
                 <div>
                   <strong>Legacy Google Auth Hub Add-on Detected (${t.slug})</strong>
@@ -2186,7 +2724,7 @@ var Je = class extends G {
                   Migrate & Stop Add-on
                 </button>
               </div>
-            ` : L}
+            ` : I}
 
         <div class="ha-glass-card">
           <h3 style="margin:0 0 6px;font-size:1rem">Google Master Token (aas_et/...)</h3>
@@ -2216,12 +2754,12 @@ var Je = class extends G {
 	}
 	_renderFindMy() {
 		let e = this._status;
-		if (!e) return Pe(2, 110);
+		if (!e) return Be(2, 110);
 		let t = e.findmy || {
 			ready: !1,
 			checks: {}
 		}, n = t.checks || {};
-		return P`
+		return N`
       <div class="ha-tab-enter">
         <div class="ha-glass-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -2284,7 +2822,7 @@ var Je = class extends G {
               </button>
             </div>
           </div>
-          ${this._interactiveUrl ? P`<div style="margin-top:12px;padding:10px;border-radius:8px;border:1px solid var(--divider-color,#444)">
+          ${this._interactiveUrl ? N`<div style="margin-top:12px;padding:10px;border-radius:8px;border:1px solid var(--divider-color,#444)">
                 <div style="font-size:0.85rem;margin-bottom:6px">
                   Interactive Google confirmation required for E2EE shared_key:
                 </div>
@@ -2300,20 +2838,20 @@ var Je = class extends G {
 		let e = [{
 			id: "overview",
 			label: "Auth Hub",
-			icon: F`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>`
+			icon: P`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>`
 		}, {
 			id: "findmy",
 			label: "FindMy",
-			icon: F`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`
-		}], t = F`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L3 9v11h6v-6h6v6h6V9l-9-7z"/></svg>`, n = P`
+			icon: P`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`
+		}], t = P`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L3 9v11h6v-6h6v6h6V9l-9-7z"/></svg>`, n = N`
       <button class="ha-icon-btn" ?disabled=${this._busy} title="Refresh" aria-label="Refresh" @click=${() => this._load()}>
         <svg class=${this._busy ? "ha-spin" : ""} width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
         </svg>
       </button>
     `;
-		return P`
-      ${De({
+		return N`
+      ${Ne({
 			host: this,
 			title: "Google Auth Hub",
 			icon: t,
@@ -2322,7 +2860,7 @@ var Je = class extends G {
 			onBack: () => this._tab = "overview"
 		})}
       <div class="ha-content">
-        ${this._tab === "overview" ? this._renderOverview() : this._tab === "findmy" ? this._renderFindMy() : P`
+        ${this._tab === "overview" ? this._renderOverview() : this._tab === "findmy" ? this._renderFindMy() : N`
                 <div class="ha-subtabs">
                   <button class="ha-subtab ${this._sysTab === "config" ? "active" : ""}" @click=${() => this._openSystem("config")}>
                     Integration Config
@@ -2331,13 +2869,13 @@ var Je = class extends G {
                     About & README
                   </button>
                 </div>
-                ${this._sysTab === "config" ? Ge(q.domain, this._cfg, (e, t) => this._cfg = {
+                ${this._sysTab === "config" ? Ze(q.domain, this._cfg, (e, t) => this._cfg = {
 			...this._cfg,
 			values: {
 				...this._cfg.values,
 				[e]: t
 			}
-		}, () => void this._saveConfig(), (e) => void this._loadConfig(e)) : Re(q, this._about, (e) => {
+		}, () => void this._saveConfig(), (e) => void this._loadConfig(e)) : We(q, this._about, (e) => {
 			this._about = {
 				...this._about,
 				...e
@@ -2345,27 +2883,27 @@ var Je = class extends G {
 		}, () => void this._loadIssues())}
               `}
       </div>
-      ${Oe(e, this._tab === "system" ? "overview" : this._tab, (e) => this._tab = e, "Google Auth Hub sections", {
+      ${Pe(e, this._tab === "system" ? "overview" : this._tab, (e) => this._tab = e, "Google Auth Hub sections", {
 			active: this._tab === "system",
 			label: "Config & About",
 			onClick: () => this._openSystem(this._sysTab)
 		})}
-      ${this._err || this._msg ? P`
+      ${this._err || this._msg ? N`
             <div class="ha-toast ${this._err ? "err" : "ok"}" role="status">
               <span>${this._err || this._msg}</span>
               <button class="ha-ui-btn" style="padding:3px 8px;font-size:0.75rem" @click=${() => {
 			this._err = "", this._msg = "";
 		}}>✕</button>
             </div>
-          ` : L}
+          ` : I}
     `;
 	}
-}, $ = (Je.styles = [
+}, $ = ($e.styles = [
+	Oe,
+	ke,
+	ze,
+	He,
 	qe,
-	we,
-	Ne,
-	Ie,
-	Ve,
 	o`
       .field-label {
         display: block;
@@ -2406,6 +2944,6 @@ var Je = class extends G {
         border: 1px solid rgba(245, 158, 11, 0.35);
       }
     `
-], Je);
+], $e);
 Q([Ce({ attribute: !1 })], $.prototype, "hass", void 0), Q([K()], $.prototype, "_tab", void 0), Q([K()], $.prototype, "_sysTab", void 0), Q([K()], $.prototype, "_about", void 0), Q([K()], $.prototype, "_cfg", void 0), Q([K()], $.prototype, "_status", void 0), Q([K()], $.prototype, "_busy", void 0), Q([K()], $.prototype, "_msg", void 0), Q([K()], $.prototype, "_err", void 0), Q([K()], $.prototype, "_email", void 0), Q([K()], $.prototype, "_token", void 0), Q([K()], $.prototype, "_sharedKey", void 0), Q([K()], $.prototype, "_ownerKey", void 0), Q([K()], $.prototype, "_interactiveUrl", void 0), Q([K()], $.prototype, "_oauthClientId", void 0), Q([K()], $.prototype, "_oauthClientSecret", void 0), $ = Q([be("googlehome-panel")], $);
 export { $ as GoogleHomeAuthHubPanel };
