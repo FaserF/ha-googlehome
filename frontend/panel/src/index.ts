@@ -2,6 +2,9 @@ import { LitElement, css, html, nothing, svg } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import repoMeta from "virtual:ha-repo-meta";
 import {
+  resolveInitialPanelRoute,
+  reloadIntegrationConfigEntry,
+  extractFlowValues,
   type AboutViewState,
   type ConfigViewState,
   type HaNavItem,
@@ -115,7 +118,22 @@ export class GoogleHomeAuthHubPanel extends LitElement {
   @state() private _oauthClientId = "";
   @state() private _oauthClientSecret = "";
 
+  @state() private _preferredEntryId?: string;
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    const initial = resolveInitialPanelRoute(repoMeta.panelConfig);
+    if (initial.tab === "system") {
+      this._tab = "system";
+      this._sysTab = initial.sysTab;
+      this._preferredEntryId = initial.entryId;
+    }
+  }
+
   willUpdate(changed: Map<string, unknown>): void {
+    if (changed.has("hass") && this.hass && this._tab === "system" && this._sysTab === "config" && !this._cfg.entries && !this._cfg.loading) {
+      void this._loadConfig(this._preferredEntryId);
+    }
     if (changed.has("hass") && this.hass && !this._status && !this._busy) {
       void this._load();
     }
@@ -143,15 +161,43 @@ export class GoogleHomeAuthHubPanel extends LitElement {
     }
   }
 
-  private async _saveConfig(): Promise<void> {
+  private async _saveConfig(overrideValues?: Record<string, unknown>): Promise<void> {
     const flowId = this._cfg.flow?.flow_id;
     if (!this.hass || !flowId) return;
     this._cfg = { ...this._cfg, saving: true, error: "", savedMsg: "" };
     try {
-      await submitIntegrationOptionsFlow(this.hass, flowId, this._cfg.values);
-      this._cfg = { ...this._cfg, saving: false, savedMsg: "Options saved." };
+      const next = await submitIntegrationOptionsFlow(
+        this.hass as any,
+        flowId,
+        overrideValues ?? this._cfg.values,
+      );
+      if (next.type === "form" || next.type === "menu") {
+        const hist = [...(this._cfg.stepHistory ?? []), next.step_id || next.type];
+        this._cfg = {
+          ...this._cfg,
+          saving: false,
+          flow: next,
+          stepHistory: hist,
+          values: next.type === "form" ? extractFlowValues(next) : this._cfg.values,
+        };
+      } else {
+        this._cfg = { ...this._cfg, saving: false, flow: next, savedMsg: "Options saved." };
+      }
     } catch (err) {
       this._cfg = { ...this._cfg, saving: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  }
+
+  private async _reloadEntry(entryId: string): Promise<void> {
+    if (!this.hass) return;
+    this._cfg = { ...this._cfg, reloadingEntry: true, error: "" };
+    try {
+      await reloadIntegrationConfigEntry(this.hass as any, entryId);
+      await this._loadConfig(entryId);
+    } catch (err) {
+      this._cfg = { ...this._cfg, error: err instanceof Error ? err.message : String(err) };
+    } finally {
+      this._cfg = { ...this._cfg, reloadingEntry: false };
     }
   }
 

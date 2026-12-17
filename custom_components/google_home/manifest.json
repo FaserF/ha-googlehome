@@ -21,7 +21,10 @@
   "connectivity": [
     "network"
   ],
-  "dependencies": [],
+  "dependencies": [
+    "http",
+    "panel_custom"
+  ],
   "documentation": "https://github.com/FaserF/ha-googlehome",
   "integration_type": "hub",
   "iot_class": "local_polling",
