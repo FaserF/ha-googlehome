@@ -63,7 +63,7 @@ from .exceptions import AuthenticationFailed, InvalidMasterToken
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
 
-from .config_flow_base import BaseConfigFlow
+from .config_flow_base import BaseConfigFlow  # noqa: E402
 from .options_flow import GoogleHomeOptionsFlowHandler, _async_service_options  # noqa: E402
 from .reauth_flow import ReauthFlowMixin  # noqa: E402
 from .subentry_flow import BluetoothDeviceSubentryFlow  # noqa: E402
