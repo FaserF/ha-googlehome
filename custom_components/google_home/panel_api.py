@@ -13,7 +13,9 @@ from .auth_hub import (
     async_deploy_findmy_secrets,
     async_detect_legacy_googlehome_addon,
     async_migrate_legacy_addon_session,
+    async_sync_googlefindmy_entries,
     exchange_adm_token_sync,
+    exchange_oauth_token_sync,
     validate_findmy_bundle,
     verify_master_token_sync,
 )
@@ -102,12 +104,20 @@ class GoogleAuthHubVerifyView(HomeAssistantView):
         body = await request.json()
         merged = {**entry.data, **entry.options}
         email = str(body.get("email") or merged.get(CONF_USERNAME, "")).strip()
+        oauth_token = str(body.get("oauth_token") or "").strip()
         token = str(
             body.get("master_token") or merged.get(CONF_MASTER_TOKEN, "")
         ).strip()
+        if oauth_token and email:
+            exchanged, ex_msg = await hass.async_add_executor_job(
+                exchange_oauth_token_sync, email, oauth_token
+            )
+            if not exchanged:
+                return self.json({"valid": False, "message": ex_msg}, status_code=400)
+            token = exchanged
         if not email or not token:
             return self.json(
-                {"valid": False, "message": "Email and master_token required."},
+                {"valid": False, "message": "Email and master_token or oauth_token required."},
                 status_code=400,
             )
 
@@ -122,7 +132,9 @@ class GoogleAuthHubVerifyView(HomeAssistantView):
             if adm_token:
                 new_opts[CONF_FINDMY_ADM_TOKEN] = adm_token
             hass.config_entries.async_update_entry(entry, options=new_opts)
-        return self.json({"valid": valid, "message": msg})
+            await async_sync_googlefindmy_entries(hass, email, token)
+            await async_reload_domain_entries(hass, "googlefindmy")
+        return self.json({"valid": valid, "message": msg, "has_master_token": valid})
 
 
 class GoogleAuthHubFindMyView(HomeAssistantView):
@@ -215,6 +227,7 @@ class GoogleAuthHubOneClickSetupView(HomeAssistantView):
         body = await request.json()
         merged = {**entry.data, **entry.options}
         email = str(body.get("email") or merged.get(CONF_USERNAME, "")).strip()
+        oauth_token = str(body.get("oauth_token") or "").strip()
         master_token = str(
             body.get("master_token") or merged.get(CONF_MASTER_TOKEN, "")
         ).strip()
@@ -226,7 +239,15 @@ class GoogleAuthHubOneClickSetupView(HomeAssistantView):
         ).strip()
         adm_token = str(merged.get(CONF_FINDMY_ADM_TOKEN, "")).strip()
 
-        if email and master_token and body.get("master_token"):
+        if oauth_token and email:
+            exchanged, ex_msg = await hass.async_add_executor_job(
+                exchange_oauth_token_sync, email, oauth_token
+            )
+            if not exchanged:
+                return self.json({"success": False, "message": ex_msg}, status_code=400)
+            master_token = exchanged
+
+        if email and master_token and (body.get("master_token") or oauth_token):
             valid, msg = await hass.async_add_executor_job(
                 verify_master_token_sync, email, master_token
             )
@@ -249,6 +270,9 @@ class GoogleAuthHubOneClickSetupView(HomeAssistantView):
             CONF_FINDMY_OWNER_KEY: owner_key,
         }
         hass.config_entries.async_update_entry(entry, options=new_opts)
+        synced_entries = await async_sync_googlefindmy_entries(hass, email, master_token)
+        if synced_entries:
+            await async_reload_domain_entries(hass, "googlefindmy")
 
         oauth_shared: dict[str, bool] = {}
         client_id = str(body.get("client_id") or "").strip()

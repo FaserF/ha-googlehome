@@ -24,7 +24,7 @@ import {
   renderSkeletonCards,
   renderStatusPill,
   submitIntegrationOptionsFlow,
-} from "../../shared/ha-ui";
+} from "@faserf/ha-ui";
 
 interface HassLike {
   callApi: <T = unknown>(method: string, path: string, data?: Record<string, unknown>) => Promise<T>;
@@ -112,6 +112,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
   @state() private _err = "";
   @state() private _email = "";
   @state() private _token = "";
+  @state() private _oauthToken = "";
   @state() private _sharedKey = "";
   @state() private _ownerKey = "";
   @state() private _interactiveUrl = "";
@@ -237,10 +238,12 @@ export class GoogleHomeAuthHubPanel extends LitElement {
     try {
       const res = await this._api<{ valid?: boolean; message?: string }>("/api/google_home/hub/verify", "POST", {
         email: this._email,
-        master_token: this._token,
+        master_token: this._token || undefined,
+        oauth_token: this._oauthToken || undefined,
       });
       this._msg = res.message || (res.valid ? "Token verified and saved." : "Token invalid.");
       this._token = "";
+      this._oauthToken = "";
       await this._load();
     } catch (err) {
       this._err = `Verification failed: ${err instanceof Error ? err.message : String(err)}`;
@@ -321,6 +324,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
       }>("/api/google_home/hub/one-click-setup", "POST", {
         email: this._email,
         master_token: this._token || undefined,
+        oauth_token: this._oauthToken || undefined,
         shared_key: this._sharedKey || undefined,
         owner_key: this._ownerKey || undefined,
       });
@@ -417,10 +421,21 @@ export class GoogleHomeAuthHubPanel extends LitElement {
             placeholder=${st.has_master_token ? "Configured (enter new to replace)" : "aas_et/..."}
             @input=${(e: Event) => (this._token = (e.target as HTMLInputElement).value)}
           />
-          <div style="margin-top:12px">
+          <label class="field-label" for="gh-oauth-token">Or OAuth Token (oauth_token cookie from EmbeddedSetup)</label>
+          <input
+            id="gh-oauth-token"
+            type="password"
+            .value=${this._oauthToken}
+            placeholder="oauth2_4/... (exchanged automatically to aas_et/...)"
+            @input=${(e: Event) => (this._oauthToken = (e.target as HTMLInputElement).value)}
+          />
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
             <button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => this._verifyToken()}>
-              Verify & Save Token
+              Verify / Exchange &amp; Save Token
             </button>
+            <a class="ha-ui-btn" href="https://accounts.google.com/EmbeddedSetup" target="_blank" rel="noopener noreferrer">
+              Open EmbeddedSetup
+            </a>
           </div>
         </div>
       </div>

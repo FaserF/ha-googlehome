@@ -75,6 +75,25 @@ def verify_master_token_sync(email: str, master_token: str) -> tuple[bool, str]:
     return False, f"Google rejected token: {err}"
 
 
+def exchange_oauth_token_sync(email: str, oauth_token: str) -> tuple[str | None, str]:
+    """Exchange an EmbeddedSetup oauth_token cookie for a Google Master Token (aas_et/...)."""
+    import gpsoauth
+
+    res = gpsoauth.exchange_token(
+        email=email,
+        token=oauth_token,
+        android_id=DEFAULT_ANDROID_ID,
+    )
+    if isinstance(res, dict) and res.get("Token"):
+        return str(res["Token"]), "Master Token generated from OAuth token."
+    err = (
+        res.get("Error", "Failed to exchange OAuth token")
+        if isinstance(res, dict)
+        else "Unknown error"
+    )
+    return None, f"OAuth token exchange failed: {err}"
+
+
 def exchange_adm_token_sync(email: str, master_token: str) -> tuple[str | None, str]:
     """Mint an Android Device Manager (Find My) OAuth token from a master_token."""
     import gpsoauth
@@ -145,15 +164,45 @@ def _write_secrets_sync(path: Path, bundle: dict[str, Any]) -> None:
     tmp.replace(path)
 
 
+async def async_sync_googlefindmy_entries(
+    hass: HomeAssistant,
+    email: str,
+    master_token: str,
+) -> int:
+    """Update googlefindmy ConfigEntry credentials directly and clear auth_expired repairs."""
+    from homeassistant.helpers import issue_registry as ir
+
+    clean_email = email.strip()
+    clean_aas = _strip_secret(master_token)
+    if not clean_email or not clean_aas:
+        return 0
+    updated = 0
+    for fm_entry in hass.config_entries.async_entries("googlefindmy"):
+        new_data = {
+            **fm_entry.data,
+            "aas_token": clean_aas,
+            "google_email": clean_email,
+        }
+        if new_data != dict(fm_entry.data):
+            hass.config_entries.async_update_entry(fm_entry, data=new_data)
+        ir.async_delete_issue(hass, "googlefindmy", f"auth_expired_{fm_entry.entry_id}")
+        updated += 1
+    return updated
+
+
 async def async_deploy_findmy_secrets(
     hass: HomeAssistant,
     bundle: dict[str, Any],
 ) -> str:
-    """Atomically write GoogleFindMy-HA Auth/secrets.json."""
+    """Atomically write GoogleFindMy-HA Auth/secrets.json and sync ConfigEntries."""
     target = Path(
         hass.config.path("custom_components", "googlefindmy", "Auth", "secrets.json")
     )
     await hass.async_add_executor_job(_write_secrets_sync, target, bundle)
+    if bundle.get("email") and bundle.get("aas_token"):
+        await async_sync_googlefindmy_entries(
+            hass, str(bundle["email"]), str(bundle["aas_token"])
+        )
     return str(target)
 
 
