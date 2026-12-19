@@ -1,11 +1,9 @@
-# Hermes Fleet Configuration
 type: ha-integration
-
 ha_integration:
   domain: google_home
   categories:
-    - hubs_protocols.smart_home_hubs
-    - media_entertainment.speakers_audio
+  - hubs_protocols.smart_home_hubs
+  - media_entertainment.speakers_audio
 profile: full
 openhands:
   enabled: true
@@ -16,23 +14,36 @@ code_review:
 releases:
   enabled: true
 permissions:
-  # admins: (optional — omit to auto-detect from repo owner + collaborator write/admin permissions)
-  # admins:
-  #   - FaserF
-  #   - Eidolf
   allow_collaborators: true
   public_actions:
-    - review
-    - help
+  - review
+  - help
   restricted_actions:
-    - resolve
-    - autofix
-    - pause
-  min_ha_version: "2026.11.0"
-
+  - resolve
+  - autofix
+  - pause
+  min_ha_version: 2026.11.0
 pages:
   enabled: true
-
 frontend:
   enabled: true
   mode: ha-panel
+deprecated: false
+sponsors:
+  enabled: true
+  github: FaserF
+  paypal: FaserF
+readme:
+  managed: true
+  owner: FaserF
+  repo_name: ha-googlehome
+  title: Google Home
+  tagline: 'Complete Google Home & Nest ecosystem for Home Assistant: Local speaker
+    control (alarms, timers), full Cloud device mapping (fans, lights, switches, media
+    players), routines & household presence.'
+  docs_url: https://faserf.github.io/ha-googlehome/
+  banner:
+    mode: capsule
+  quick_links: true
+  show_support: true
+  show_agent_commands: true
