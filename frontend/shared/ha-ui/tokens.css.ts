@@ -1,8 +1,9 @@
 import { css } from "lit";
 
-export type FaserfThemeId = "glass" | "oled" | "minimal";
+export type FaserfThemeId = "auto" | "glass" | "oled" | "minimal";
 
 export const FASERF_THEMES: ReadonlyArray<{ id: FaserfThemeId; label: string }> = [
+  { id: "auto", label: "Auto" },
   { id: "glass", label: "FaserF Glass" },
   { id: "oled", label: "OLED Dark" },
   { id: "minimal", label: "Minimal" },
@@ -10,15 +11,15 @@ export const FASERF_THEMES: ReadonlyArray<{ id: FaserfThemeId; label: string }> 
 
 const THEME_STORAGE_KEY = "faserf_ui_theme";
 
-/** Read persisted per-device FaserF UI theme preset. */
+/** Read persisted per-device FaserF UI theme preset (defaults to "auto"). */
 export function getStoredFaserfTheme(): FaserfThemeId {
   try {
     const raw = globalThis.localStorage?.getItem(THEME_STORAGE_KEY);
-    if (raw === "oled" || raw === "minimal" || raw === "glass") return raw;
+    if (raw === "auto" || raw === "oled" || raw === "minimal" || raw === "glass") return raw;
   } catch {
     // Storage unavailable in restricted WebViews
   }
-  return "glass";
+  return "auto";
 }
 
 /** Persist and apply FaserF theme preset onto a panel host element. */

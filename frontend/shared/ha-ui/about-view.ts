@@ -288,5 +288,13 @@ function renderIssuesSubView(
         `,
       )}
     </div>
+    <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--ha-ui-glass-border);font-size:0.74rem;color:var(--muted);text-align:center;" data-faserf-footer>
+      <a href="https://github.com/FaserF" target="_blank" rel="noopener noreferrer" data-faserf-footer-profile style="color:var(--accent);margin:0 8px;">@FaserF ↗</a>
+      <a href="https://fabiseitz.de/sponsor.html" target="_blank" rel="noopener noreferrer" data-faserf-footer-sponsor style="color:var(--accent);margin:0 8px;">♥ Support / Donate</a>
+      <a href="https://github.com/FaserF/repo-template" target="_blank" rel="noopener noreferrer" data-faserf-footer-attribution style="color:var(--accent);margin:0 8px;">FaserF/repo-template</a>
+      <div data-faserf-ai-notice style="margin-top:6px;opacity:0.8;">
+        AI Transparency: Artificial intelligence assists in developing and maintaining FaserF open-source repositories under human oversight.
+      </div>
+    </div>
   `;
 }
