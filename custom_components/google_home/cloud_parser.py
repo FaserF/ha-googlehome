@@ -370,27 +370,27 @@ def parse_cloud_devices(
 
             # Extract Thermostat Temperature & Setpoint
             amb_match = re.search(
-                r"(?:thermostatTemperatureAmbient|temperatureAmbient)[^}]*?(?:int\d+|val\d+|num\d+|value|float\d+):\s*([0-9\.]+)",
+                r'(?:thermostatTemperatureAmbient|temperatureAmbient)[^}]*?(?:int\d+|val\d+|num\d+|value|float\d+):\s*([0-9\.]+)|"(?:thermostatTemperatureAmbient|temperatureAmbient)":\s*(-?[0-9\.]+)',
                 m30_str,
                 re.IGNORECASE | re.DOTALL,
             )
             if amb_match:
                 try:
-                    state_dict["thermostatTemperatureAmbient"] = float(
-                        amb_match.group(1)
-                    )
+                    raw_amb = amb_match.group(1) or amb_match.group(2)
+                    if raw_amb is not None:
+                        state_dict["thermostatTemperatureAmbient"] = float(raw_amb)
                 except ValueError:
                     pass
             set_match = re.search(
-                r"(?:thermostatTemperatureSetpoint|temperatureSetpoint)[^}]*?(?:int\d+|val\d+|num\d+|value|float\d+):\s*([0-9\.]+)",
+                r'(?:thermostatTemperatureSetpoint|temperatureSetpoint)[^}]*?(?:int\d+|val\d+|num\d+|value|float\d+):\s*([0-9\.]+)|"(?:thermostatTemperatureSetpoint|temperatureSetpoint)":\s*(-?[0-9\.]+)',
                 m30_str,
                 re.IGNORECASE | re.DOTALL,
             )
             if set_match:
                 try:
-                    state_dict["thermostatTemperatureSetpoint"] = float(
-                        set_match.group(1)
-                    )
+                    raw_set = set_match.group(1) or set_match.group(2)
+                    if raw_set is not None:
+                        state_dict["thermostatTemperatureSetpoint"] = float(raw_set)
                 except ValueError:
                     pass
 

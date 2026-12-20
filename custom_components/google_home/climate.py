@@ -136,7 +136,13 @@ class GoogleHomeCloudClimate(
         device = self.get_device()
         if not device:
             return None
-        return float(device.state.get("thermostatTemperatureAmbient", 20.0))
+        val = device.state.get("thermostatTemperatureAmbient")
+        if val is None:
+            return None
+        try:
+            return float(val)
+        except (TypeError, ValueError):
+            return None
 
     @property
     def native_target_temperature(self) -> float | None:
@@ -144,7 +150,13 @@ class GoogleHomeCloudClimate(
         device = self.get_device()
         if not device:
             return None
-        return float(device.state.get("thermostatTemperatureSetpoint", 21.0))
+        val = device.state.get("thermostatTemperatureSetpoint")
+        if val is None:
+            return None
+        try:
+            return float(val)
+        except (TypeError, ValueError):
+            return None
 
     @property
     def hvac_mode(self) -> HVACMode:
