@@ -369,11 +369,15 @@ class GoogleHomeAlarmsSensor(GoogleHomeBaseEntity, SensorEntity):
     def extra_state_attributes(self) -> AlarmsAttributes:
         """Return the state attributes."""
         device = self.get_device()
-        attrs: AlarmsAttributes = {
-            "next_alarm_status": self._get_next_alarm_status(),
-            "alarm_volume": self._get_alarm_volume(),
+        attrs: dict[str, Any] = {
             "alarms": self._get_alarms_data(),
         }
+        next_status = self._get_next_alarm_status()
+        if next_status and next_status.lower() != "none":
+            attrs["next_alarm_status"] = next_status
+        alarm_vol = self._get_alarm_volume()
+        if alarm_vol is not None:
+            attrs["alarm_volume"] = alarm_vol
         if device:
             if device.booted_at:
                 attrs["booted_at"] = device.booted_at.isoformat()
@@ -519,10 +523,12 @@ class GoogleHomeTimersSensor(GoogleHomeBaseEntity, SensorEntity):
         """Return the state attributes."""
         device = self.get_device()
         next_timer = device.get_next_timer() if device else None
-        attrs: TimersAttributes = {
-            "next_timer_status": self._get_next_timer_status(),
+        attrs: dict[str, Any] = {
             "timers": self._get_timers_data(),
         }
+        next_timer_status = self._get_next_timer_status()
+        if next_timer_status and next_timer_status.lower() != "none":
+            attrs["next_timer_status"] = next_timer_status
         if next_timer and next_timer.remaining:
             attrs["next_timer_remaining"] = next_timer.remaining
         return attrs

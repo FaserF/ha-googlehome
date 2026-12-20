@@ -316,7 +316,7 @@ class GoogleHomeDeviceVolumeNumber(GoogleHomeBaseEntity, RestoreNumber):
             cast_status = "restored"
         else:
             cast_status = "volume_missing"
-        return {
+        raw = {
             "volume_source": self._volume_reading()[1],
             "cast_volume": cast_volume,
             "local_volume": device.get_device_volume() if device else None,
@@ -327,6 +327,16 @@ class GoogleHomeDeviceVolumeNumber(GoogleHomeBaseEntity, RestoreNumber):
             "media_player_entity_id": target,
             "cast_status": cast_status,
             "cast_integration_loaded": "cast" in self.hass.config.components,
+        }
+        return {
+            k: v
+            for k, v in raw.items()
+            if v is not None
+            and not (
+                isinstance(v, str)
+                and v.strip().lower()
+                in ("unknown", "unavailable", "none", "null", "n/a")
+            )
         }
 
     async def async_set_native_value(self, value: float) -> None:
