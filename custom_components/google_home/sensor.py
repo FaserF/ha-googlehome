@@ -369,7 +369,7 @@ class GoogleHomeAlarmsSensor(GoogleHomeBaseEntity, SensorEntity):
     def extra_state_attributes(self) -> AlarmsAttributes:
         """Return the state attributes."""
         device = self.get_device()
-        attrs: dict[str, Any] = {
+        attrs: dict[str, object] = {
             "alarms": self._get_alarms_data(),
         }
         next_status = self._get_next_alarm_status()
@@ -523,7 +523,7 @@ class GoogleHomeTimersSensor(GoogleHomeBaseEntity, SensorEntity):
         """Return the state attributes."""
         device = self.get_device()
         next_timer = device.get_next_timer() if device else None
-        attrs: dict[str, Any] = {
+        attrs: dict[str, object] = {
             "timers": self._get_timers_data(),
         }
         next_timer_status = self._get_next_timer_status()
