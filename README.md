@@ -413,15 +413,6 @@ Legacy event bus events remain supported:
 
 ---
 
-## ❤️ Support & Sponsoring
-
-If you appreciate this integration and want to support ongoing maintenance:
-
-- [GitHub Sponsors](https://github.com/sponsors/FaserF)
-- [PayPal](https://paypal.me/FaserF)
-
----
-
 ## 💖 Credits & Acknowledgements
 
 A huge thank you to **[@leikoilja](https://github.com/leikoilja)**, **[@KapJI](https://github.com/KapJI)**, **[@IoannisArmamentos](https://github.com/IoannisArmamentos)**, **[@Lash-L](https://github.com/Lash-L)**, **[@marcusds](https://github.com/marcusds)**, **[@nikwilliamson](https://github.com/nikwilliamson)**, and the entire community of contributors to the original [ha-google-home](https://github.com/leikoilja/ha-google-home) repository.
@@ -474,7 +465,7 @@ The original concept, reverse engineering, and foundational local API interactio
 
 </div>
 
-More sponsorship options: [https://fabiseitz.de/sponsor.html](https://fabiseitz.de/sponsor.html)
+More sponsorship options: [https://github.com/sponsors/FaserF](https://github.com/sponsors/FaserF)
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->

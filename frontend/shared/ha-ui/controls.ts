@@ -436,7 +436,7 @@ export function renderToast(
           ? html`<button class="ha-ui-btn" style="padding:4px 10px;font-size:0.76rem" @click=${onAction}>${actionLabel}</button>`
           : nothing}
         ${onDismiss
-          ? html`<button class="ha-icon-btn" style="width:28px;height:28px" aria-label="Dismiss" @click=${onDismiss}>✕</button>`
+          ? html`<button class="ha-icon-btn" style="min-width:var(--faserf-tap-min,44px);min-height:var(--faserf-tap-min,44px)" aria-label="Dismiss" @click=${onDismiss}>✕</button>`
           : nothing}
       </div>
     </div>

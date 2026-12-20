@@ -6,6 +6,7 @@ import {
   renderHaNav,
   renderHaTopBar,
   resolveInitialPanelRoute,
+  syncPanelUrl,
   type HaNavItem,
 } from "../ha-panel-shell";
 import { fetchOpenGitHubIssues, haAboutStyles, renderAboutView, type AboutViewState } from "./about-view";
@@ -30,6 +31,7 @@ import {
   type OverviewHassApi,
 } from "./overview-view";
 import { haUiPrimitiveStyles } from "./primitives";
+import { HaPanelResilienceController, haResilienceStyles, type HaResilienceState } from "./resilience";
 import { haUiTokens } from "./tokens.css";
 
 export type HaPrimaryTab = "overview" | "custom";
@@ -49,9 +51,11 @@ export abstract class HaPanelBase extends LitElement {
     haOverviewStyles,
     haAboutStyles,
     haConfigStyles,
+    haResilienceStyles,
   ];
 
   @property({ attribute: false }) public hass?: ConfigHassApi & OverviewHassApi;
+  @property({ attribute: false }) public route?: { path?: string; prefix?: string };
   @property({ type: Boolean }) public narrow = false;
 
   @state() protected _tab: HaPrimaryTab | "system" = "overview";
@@ -72,6 +76,17 @@ export abstract class HaPanelBase extends LitElement {
   @state() protected _cfg: ConfigViewState = { values: {} };
 
   private _toastTimer?: number;
+  private _resilience?: HaPanelResilienceController;
+  private _onLocationChanged = (): void => {
+    this._applyRouteFromLocation(false);
+  };
+  @state() protected _resilienceState: HaResilienceState = {
+    status: "online",
+    queuedCount: 0,
+    secondsToRetry: 15,
+    isRetrying: false,
+    lowPerf: false,
+  };
 
   protected abstract get repoMeta(): HaRepoMeta;
 
@@ -87,6 +102,40 @@ export abstract class HaPanelBase extends LitElement {
     return undefined;
   }
 
+  protected _applyRouteFromLocation(isInitial = false): void {
+    const pathname =
+      this.route?.path || (typeof window !== "undefined" ? window.location.pathname : "");
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    const resolved = resolveInitialPanelRoute(this.repoMeta.panelConfig, search, pathname);
+    const hasExplicitRoute =
+      Boolean(resolved.entryId) ||
+      /[?&](tab|view|config_entry)=/i.test(search) ||
+      /\/(settings|config|about)\/?$/i.test(pathname);
+    if (isInitial || hasExplicitRoute) {
+      this._tab = resolved.tab;
+      this._sysTab = resolved.sysTab;
+      this._preferredEntryId = resolved.entryId;
+      if (resolved.aboutSubTab || resolved.readmeSectionId) {
+        this._about = {
+          ...this._about,
+          ...(resolved.aboutSubTab ? { subTab: resolved.aboutSubTab } : {}),
+          ...(resolved.readmeSectionId ? { readmeSectionId: resolved.readmeSectionId } : {}),
+        };
+      }
+      if (
+        !isInitial &&
+        this.hass &&
+        this._tab === "system" &&
+        this._sysTab === "config" &&
+        !this._cfg.loading &&
+        (!this._cfg.entries ||
+          (resolved.entryId && this._cfg.selectedEntryId !== resolved.entryId))
+      ) {
+        void this._loadConfig(resolved.entryId);
+      }
+    }
+  }
+
   connectedCallback(): void {
     super.connectedCallback();
     const meta = this.repoMeta;
@@ -94,13 +143,28 @@ export abstract class HaPanelBase extends LitElement {
       ...this._about,
       readmeSectionId: meta.readmeSections[0]?.id ?? "overview",
     };
-    const initial = resolveInitialPanelRoute(meta.panelConfig);
-    this._tab = initial.tab;
-    this._sysTab = initial.sysTab;
-    this._preferredEntryId = initial.entryId;
+    this._applyRouteFromLocation(true);
+    if (typeof window !== "undefined") {
+      window.addEventListener("location-changed", this._onLocationChanged);
+      window.addEventListener("popstate", this._onLocationChanged);
+    }
+    this._resilience = new HaPanelResilienceController(meta.domain ?? "panel", (state) => {
+      this._resilienceState = state;
+      this.classList.toggle("faserf-low-perf", state.lowPerf);
+    });
+    this._resilience.start((state) => {
+      this._resilienceState = state;
+      this.classList.toggle("faserf-low-perf", state.lowPerf);
+    });
   }
 
   disconnectedCallback(): void {
+    if (typeof window !== "undefined") {
+      window.removeEventListener("location-changed", this._onLocationChanged);
+      window.removeEventListener("popstate", this._onLocationChanged);
+    }
+    this._resilience?.stop();
+    this._resilience = undefined;
     if (this._toastTimer !== undefined) {
       window.clearTimeout(this._toastTimer);
       this._toastTimer = undefined;
@@ -109,6 +173,9 @@ export abstract class HaPanelBase extends LitElement {
   }
 
   willUpdate(changed: Map<string, unknown>): void {
+    if (changed.has("route") && changed.get("route") !== undefined) {
+      this._applyRouteFromLocation(false);
+    }
     if (changed.has("hass") && this.hass) {
       if (this._tab === "system" && this._sysTab === "config" && !this._cfg.entries && !this._cfg.loading) {
         void this._loadConfig(this._preferredEntryId);
@@ -139,9 +206,23 @@ export abstract class HaPanelBase extends LitElement {
     }
   }
 
+  protected _syncUrl(): void {
+    syncPanelUrl({
+      tab: this._tab,
+      sysTab: this._sysTab,
+      entryId: this._tab === "system" && this._sysTab === "config"
+        ? this._cfg.selectedEntryId ?? this._preferredEntryId
+        : undefined,
+      aboutSubTab: this._about.subTab,
+      readmeSectionId: this._about.readmeSectionId,
+    });
+  }
+
   protected _openSystem(sub: HaSystemSubTab = "config", entryId?: string): void {
     this._tab = "system";
     this._sysTab = sub;
+    if (entryId) this._preferredEntryId = entryId;
+    this._syncUrl();
     if (sub === "config" && this.hass && (!this._cfg.entries || entryId) && !this._cfg.loading) {
       void this._loadConfig(entryId ?? this._preferredEntryId);
     }
@@ -154,8 +235,14 @@ export abstract class HaPanelBase extends LitElement {
     if (!this.hass) return;
     this._cfg = { ...this._cfg, loading: true, error: "", savedMsg: "" };
     try {
-      const patch = await loadIntegrationOptionsFlow(this.hass, this.repoMeta.domain, entryId);
+      const patch = await loadIntegrationOptionsFlow(this.hass, this.repoMeta.domain, entryId, {
+        entries: this._cfg.entries,
+        liveTranslations: this._cfg.liveTranslations,
+      });
       this._cfg = { ...this._cfg, ...patch };
+      if (this._tab === "system" && this._sysTab === "config") {
+        this._syncUrl();
+      }
     } catch (err) {
       this._cfg = { ...this._cfg, loading: false, error: err instanceof Error ? err.message : String(err) };
     }
@@ -263,6 +350,7 @@ export abstract class HaPanelBase extends LitElement {
         showBack: this._tab !== defaultTab,
         onBack: () => {
           this._tab = defaultTab;
+          this._syncUrl();
         },
       })}
       <div class="ha-content">
@@ -332,6 +420,7 @@ export abstract class HaPanelBase extends LitElement {
                       this._about,
                       (patch) => {
                         this._about = { ...this._about, ...patch };
+                        this._syncUrl();
                         if (patch.subTab === "issues" && !this._about.issues && !this._about.issuesLoading) {
                           void this._loadIssues();
                         }
@@ -347,6 +436,7 @@ export abstract class HaPanelBase extends LitElement {
         : nothing}
       ${renderHaNav(tabs, activePrimary, (id) => {
         this._tab = id;
+        this._syncUrl();
       }, "Navigation", {
         active: this._tab === "system",
         label: "Settings & About",

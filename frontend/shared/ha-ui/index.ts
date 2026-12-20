@@ -1,4 +1,30 @@
 export {
+  FaserfAboutSheet,
+  FaserfAppShell,
+  FaserfCard,
+  FaserfDataTable,
+  FaserfEmptyState,
+  FaserfErrorState,
+  FaserfFooter,
+  FaserfSkeleton,
+  FaserfStat,
+  FaserfStatusBanner,
+  FaserfThemeSwitch,
+  FaserfToast,
+  applyTheme,
+  getStoredThemeState,
+  initFaserfTheme,
+  setEco,
+  setStoredOled,
+  setStoredTheme,
+  watchSystemTheme,
+  type FaserfDataTableColumn,
+  type FaserfEco,
+  type FaserfResolvedTheme,
+  type FaserfThemePreference,
+  type FaserfThemeState,
+} from "@faserf/ui-core";
+export {
   haPanelShellStyles,
   navigateBackToHa,
   renderHaNav,
@@ -75,9 +101,12 @@ export {
 export { haMarkdownStyles, markdownToSafeHtml, renderRichMarkdown } from "./markdown";
 export {
   haUiPrimitiveStyles,
+  renderCopyableValue,
   renderEmptyState,
   renderGlassModal,
   renderHeroCard,
+  renderKeyboardShortcutsModal,
+  renderNonLinearLoader,
   renderSkeletonCards,
   renderSkeletonRows,
   renderStatusPill,
@@ -87,12 +116,50 @@ export {
   type HeroCardOptions,
 } from "./primitives";
 export {
+  attachTableScrollIndicators,
+  HaPanelResilienceController,
+  haResilienceStyles,
+  renderOfflineBanner,
+  type HaResilienceState,
+} from "./resilience";
+export {
   FASERF_THEMES,
+  getStoredFaserfPrivacy,
   getStoredFaserfTheme,
   haUiTokens,
+  setStoredFaserfPrivacy,
   setStoredFaserfTheme,
   type FaserfThemeId,
 } from "./tokens.css";
+export {
+  haFintechStyles,
+  renderBentoKpiCard,
+  renderFab,
+  renderGroupedListHeader,
+  renderPrivacyToggle,
+  renderPullToRefreshBar,
+  renderSafeToSpendGauge,
+  type BentoKpiOptions,
+  type SafeToSpendOptions,
+} from "./fintech-primitives";
+export {
+  haBottomSheetStyles,
+  renderBottomSheet,
+  type BottomSheetOptions,
+} from "./bottom-sheet";
+export {
+  filterCommandItems,
+  haCommandPaletteStyles,
+  renderCommandPalette,
+  type CommandPaletteItem,
+  type CommandPaletteOptions,
+} from "./command-palette";
+export {
+  createStandaloneHass,
+  type StandaloneHassConfig,
+  type StandaloneHassLike,
+  type StandaloneSessionInfo,
+} from "./standalone-bridge";
 export { HaPanelBase, type HaPrimaryTab, type HaSystemSubTab } from "./panel-base";
 export type {
   HaFieldDocs,
