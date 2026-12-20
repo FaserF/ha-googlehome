@@ -186,41 +186,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             client=client,
             update_interval=local_update_interval,
         )
-        try:
-            await coordinator.async_config_entry_first_refresh()
-        except ConfigEntryAuthFailed:
-            recovered = await async_try_recover_token_from_addon(hass, entry)
-            if not recovered:
-                raise
-            client.master_token = recovered
-            client._client.master_token = recovered
-            master_token = recovered
-            await coordinator.async_config_entry_first_refresh()
-        except (AuthenticationFailed, InvalidMasterToken, TwoFactorRequired) as err:
-            recovered = await async_try_recover_token_from_addon(hass, entry)
-            if recovered:
-                client.master_token = recovered
-                client._client.master_token = recovered
-                master_token = recovered
-                try:
-                    await coordinator.async_config_entry_first_refresh()
-                except (
-                    AuthenticationFailed,
-                    InvalidMasterToken,
-                    TwoFactorRequired,
-                ) as retry_err:
-                    raise ConfigEntryAuthFailed(
-                        f"Google Home authentication expired or invalid: {retry_err}"
-                    ) from retry_err
-            else:
-                raise ConfigEntryAuthFailed(
-                    f"Google Home authentication expired or invalid: {err}"
-                ) from err
-        except Exception as err:
-            _LOGGER.warning("Initial local refresh warning: %s", err)
-
-        entry_data[DATA_CLIENT] = client
         coordinator.config_entry = entry
+        entry_data[DATA_CLIENT] = client
         entry_data[DATA_COORDINATOR] = coordinator
 
     # 2. Setup Cloud Subsystem (initialize None to avoid UnboundLocalError in MODE_LOCAL; fixes #27)
@@ -246,37 +213,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             update_interval=cloud_update_interval,
         )
         cloud_coordinator.config_entry = entry
-        try:
-            await cloud_coordinator.async_config_entry_first_refresh()
-        except ConfigEntryAuthFailed:
-            recovered = await async_try_recover_token_from_addon(hass, entry)
-            if not recovered:
-                raise
-            cloud_client.master_token = recovered
-            cloud_client._auth_client.master_token = recovered
-            await cloud_coordinator.async_config_entry_first_refresh()
-        except (AuthenticationFailed, InvalidMasterToken, TwoFactorRequired) as err:
-            recovered = await async_try_recover_token_from_addon(hass, entry)
-            if recovered:
-                cloud_client.master_token = recovered
-                cloud_client._auth_client.master_token = recovered
-                try:
-                    await cloud_coordinator.async_config_entry_first_refresh()
-                except (
-                    AuthenticationFailed,
-                    InvalidMasterToken,
-                    TwoFactorRequired,
-                ) as retry_err:
-                    raise ConfigEntryAuthFailed(
-                        f"Google Home Cloud authentication expired or invalid: {retry_err}"
-                    ) from retry_err
-            else:
-                raise ConfigEntryAuthFailed(
-                    f"Google Home Cloud authentication expired or invalid: {err}"
-                ) from err
-        except Exception as err:
-            _LOGGER.warning("Initial cloud refresh warning: %s", err)
-
         entry_data[DATA_CLOUD_CLIENT] = cloud_client
         entry_data[DATA_CLOUD_COORDINATOR] = cloud_coordinator
     # 0. Migrate legacy leikoilja entity unique_ids before setting up platforms
@@ -428,7 +364,35 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     # The cleanup helper also handles a successful refresh with every service excluded.
     if local_coord is not None or cloud_coord is not None:
-        await _async_cleanup_stale_devices_and_entities(hass, entry)
+        async def _async_deferred_google_home_refresh() -> None:
+            import asyncio
+
+            from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+
+            if not hass.is_running:
+                started = asyncio.Event()
+                unsub = hass.bus.async_listen_once(
+                    EVENT_HOMEASSISTANT_STARTED, lambda _ev: started.set()
+                )
+                try:
+                    await asyncio.wait_for(started.wait(), timeout=120)
+                except TimeoutError:
+                    unsub()
+                jitter = 1.0 + (hash(entry.entry_id) % 140) / 10.0
+                await asyncio.sleep(jitter)
+            tasks = []
+            if local_coord is not None:
+                tasks.append(local_coord.async_refresh())
+            if cloud_coord is not None:
+                tasks.append(cloud_coord.async_refresh())
+            if tasks:
+                await asyncio.gather(*tasks, return_exceptions=True)
+
+        entry.async_create_background_task(
+            hass,
+            _async_deferred_google_home_refresh(),
+            f"{DOMAIN}_deferred_refresh_{entry.entry_id}",
+        )
 
     return True
 
