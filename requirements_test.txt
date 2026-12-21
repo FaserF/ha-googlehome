@@ -1,5 +1,5 @@
 # Home Assistant fixtures include registry initialization and strict teardown checks.
-faserf-ha-templates[test] @ https://github.com/FaserF/repo-template/releases/download/v6.2.0/faserf_ha_templates-6.2.0-py3-none-any.whl
+faserf-ha-templates[test] @ https://github.com/FaserF/repo-template/releases/download/v8.0.0/faserf_ha_templates-8.0.0-py3-none-any.whl
 glocaltokens==2.1.1
 bluetooth-data-tools>=1.29.24
 pychromecast>=14.1.1
