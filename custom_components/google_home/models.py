@@ -25,7 +25,7 @@ def convert_from_ms_to_s(timestamp: int | float | str) -> int:
     try:
         ts = float(timestamp)
         return round(ts / 1000)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return 0
 
 
@@ -305,7 +305,7 @@ class GoogleHomeDevice:
                 if up_val >= 0:
                     self.uptime_seconds = up_val
                     self.booted_at = datetime.now(UTC) - timedelta(seconds=up_val)
-            except (ValueError, TypeError, OverflowError):
+            except ValueError, TypeError, OverflowError:
                 self.uptime_seconds = None
                 self.booted_at = None
 
@@ -333,12 +333,12 @@ class GoogleHomeTimer:
         if isinstance(status, str):
             try:
                 self.status = GoogleHomeTimerStatus[status.upper()]
-            except (KeyError, ValueError):
+            except KeyError, ValueError:
                 self.status = GoogleHomeTimerStatus.NONE
         else:
             try:
                 self.status = GoogleHomeTimerStatus(int(status))
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 self.status = GoogleHomeTimerStatus.NONE
         self.label = label
 
@@ -353,7 +353,7 @@ class GoogleHomeTimer:
                     round(convert_from_ms_to_s(float(remaining_duration)))
                 )
                 self.remaining = str(timedelta(seconds=max(0, rem_seconds)))
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 self.remaining = None
 
         if fire_time is None:
@@ -404,12 +404,12 @@ class GoogleHomeAlarm:
         if isinstance(status, str):
             try:
                 self.status = GoogleHomeAlarmStatus[status.upper()]
-            except (KeyError, ValueError):
+            except KeyError, ValueError:
                 self.status = GoogleHomeAlarmStatus.NONE
         else:
             try:
                 self.status = GoogleHomeAlarmStatus(int(status))
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 self.status = GoogleHomeAlarmStatus.NONE
         self.label = label
         self.recurrence = recurrence

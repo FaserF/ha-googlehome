@@ -69,7 +69,9 @@ from .reauth_flow import ReauthFlowMixin  # noqa: E402
 from .subentry_flow import BluetoothDeviceSubentryFlow  # noqa: E402
 
 
-class GoogleHomeFlowHandler(BaseConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=DOMAIN):  # type: ignore[call-arg]
+class GoogleHomeFlowHandler(
+    BaseConfigFlow, AddonFlowMixin, ReauthFlowMixin, domain=DOMAIN
+):  # type: ignore[call-arg]
     """Handle a config flow for Google Home."""
 
     VERSION = 3
@@ -324,7 +326,7 @@ class GoogleHomeFlowHandler(BaseConfigFlow, AddonFlowMixin, ReauthFlowMixin, dom
                         client._client.master_token = master_token
 
                     await client.get_access_token()
-                except (AuthenticationFailed, InvalidMasterToken):
+                except AuthenticationFailed, InvalidMasterToken:
                     self._errors["base"] = "invalid_master_token"
                 except Exception as err:
                     _LOGGER.exception("Unexpected error validating token: %s", err)

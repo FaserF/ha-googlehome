@@ -111,7 +111,7 @@ class ReauthFlowMixin:
         )
         try:
             await client.get_access_token()
-        except (AuthenticationFailed, InvalidMasterToken):
+        except AuthenticationFailed, InvalidMasterToken:
             self._errors["base"] = "invalid_master_token"
             return await self.async_step_reauth_confirm()
         except Exception as err:

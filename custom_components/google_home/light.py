@@ -197,7 +197,7 @@ class GoogleHomeCloudLight(
         if bri_pct is not None:
             try:
                 return int(round(float(bri_pct) * 255 / 100))
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 pass
         return 255
 

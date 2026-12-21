@@ -280,7 +280,7 @@ async def async_migrate_legacy_addon_session(
                     if isinstance(data, dict):
                         imported_data = data
                         break
-                except (OSError, json.JSONDecodeError):
+                except OSError, json.JSONDecodeError:
                     continue
 
     updated_options = dict(entry.options)

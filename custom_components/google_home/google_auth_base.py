@@ -82,7 +82,7 @@ async def async_share_google_oauth_credentials(
             ClientCredential,
             async_import_client_credential,
         )
-    except (ImportError, AttributeError):
+    except ImportError, AttributeError:
         return dict.fromkeys(domains, False)
 
     for domain in domains:

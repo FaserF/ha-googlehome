@@ -270,7 +270,7 @@ class GoogleHomeCloudMediaPlayer(
             try:
                 fv = float(v)
                 return fv / 100 if fv > 1.0 else fv
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 pass
 
         # Fallback to local coordinator volume if available
@@ -435,7 +435,7 @@ class GoogleHomeCloudMediaPlayer(
         """Set volume level (expected float 0.0 - 1.0)."""
         try:
             vol_float = float(volume)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             vol_float = 0.5
 
         if vol_float > 1.0:

@@ -9,13 +9,11 @@ from typing import Any, cast
 from homeassistant.components import zeroconf
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .addon_client import async_try_recover_token_from_addon
 from .api import GlocaltokensApiClient
 from .cleanup import (
     _async_cleanup_excluded_services,
@@ -57,7 +55,6 @@ from .const import (
     UPDATE_INTERVAL,
 )
 from .coordinator import GoogleHomeDataUpdateCoordinator
-from .exceptions import AuthenticationFailed, InvalidMasterToken, TwoFactorRequired
 from .migration import async_migrate_entry
 from .panel_api import async_setup_auth_hub, async_unload_auth_hub
 from .registry_repair import async_repair_placeholder_macs
@@ -364,6 +361,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     # The cleanup helper also handles a successful refresh with every service excluded.
     if local_coord is not None or cloud_coord is not None:
+
         async def _async_deferred_google_home_refresh() -> None:
             import asyncio
 

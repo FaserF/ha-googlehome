@@ -282,7 +282,7 @@ class BluetoothScanner:
         ]
         try:
             await asyncio.gather(*tasks)
-        except (Exception, asyncio.CancelledError):
+        except Exception, asyncio.CancelledError:
             # A failed coordinator cannot leave sibling requests mutating history.
             for task in tasks:
                 task.cancel()

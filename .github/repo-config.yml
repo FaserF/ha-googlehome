@@ -28,6 +28,8 @@ pages:
 frontend:
   enabled: true
   mode: ha-panel
+keep_local_workflows:
+- update-firmware-versions.yml
 deprecated: false
 sponsors:
   enabled: true

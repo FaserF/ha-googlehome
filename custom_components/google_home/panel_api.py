@@ -117,7 +117,10 @@ class GoogleAuthHubVerifyView(HomeAssistantView):
             token = exchanged
         if not email or not token:
             return self.json(
-                {"valid": False, "message": "Email and master_token or oauth_token required."},
+                {
+                    "valid": False,
+                    "message": "Email and master_token or oauth_token required.",
+                },
                 status_code=400,
             )
 
@@ -270,7 +273,9 @@ class GoogleAuthHubOneClickSetupView(HomeAssistantView):
             CONF_FINDMY_OWNER_KEY: owner_key,
         }
         hass.config_entries.async_update_entry(entry, options=new_opts)
-        synced_entries = await async_sync_googlefindmy_entries(hass, email, master_token)
+        synced_entries = await async_sync_googlefindmy_entries(
+            hass, email, master_token
+        )
         if synced_entries:
             await async_reload_domain_entries(hass, "googlefindmy")
 
@@ -399,7 +404,7 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
                     for p in sig.parameters.values()
                 ):
                     kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 pass
             await panel_custom.async_register_panel(hass, **kwargs)
         except Exception:
