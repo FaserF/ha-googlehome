@@ -30,6 +30,7 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
+from .config_flow_base import BaseOptionsFlow
 from .api import GlocaltokensApiClient
 from .cloud_api import GoogleHomeCloudClient
 from .const import (
@@ -112,7 +113,7 @@ def _is_ip_address(host: str) -> bool:
     return True
 
 
-class GoogleHomeOptionsFlowHandler(OptionsFlow):
+class GoogleHomeOptionsFlowHandler(BaseOptionsFlow):
     """Handle Google Home options."""
 
     async def async_step_init(

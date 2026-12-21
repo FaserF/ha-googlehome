@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Google Home Setup",
-        "description": "{discovery_intro}{addon_info_hint}Google requires authentication to communicate with your Google Home speakers and HomeGraph devices.\n\n### 🔐 Choose an authentication method:\n- **Token (Master Token / Web OAuth Token)**: 100% reliable, recommended by Google Home community.\n- **Google Auth Hub Add-on**: Automatic setup via Add-on (auto-detected, auto-starts via Supervisor, includes Live Browser).",
+        "description": "{start_banner}\n\n{discovery_intro}{addon_info_hint}Google requires authentication to communicate with your Google Home speakers and HomeGraph devices.\n\n### 🔐 Choose an authentication method:\n- **Token (Master Token / Web OAuth Token)**: 100% reliable, recommended by Google Home community.\n- **Google Auth Hub Add-on**: Automatic setup via Add-on (auto-detected, auto-starts via Supervisor, includes Live Browser).",
         "data": {
           "auth_method": "Authentication Method"
         }
@@ -106,7 +106,7 @@
       },
       "privacy": {
         "title": "Data Processing & Privacy",
-        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
         "data": {
           "privacy_accepted": "I understand and accept this data processing"
         }
@@ -125,7 +125,10 @@
       "assistant_sdk_missing": "The official Google Assistant SDK integration is not installed or configured in Home Assistant. Please set up the Google Assistant SDK integration before enabling Assistant SDK control mode.",
       "unknown": "An unexpected error occurred. Please check Home Assistant logs.",
       "privacy_required": "Please confirm the data processing notice to continue.",
-      "cannot_connect": "Failed to connect. Please check host, network, or service availability."
+      "cannot_connect": "Failed to connect. Please check host, network, or service availability.",
+      "timeout": "Connection timed out. Please try again.",
+      "invalid_url": "Invalid URL format.",
+      "no_results": "No matching results found. Please adjust your search."
     },
     "abort": {
       "reauth_successful": "Re-authentication was successful. Your Google Home devices are now updated.",
@@ -135,10 +138,16 @@
       "already_in_progress": "A Google Home setup is already in progress. Please complete or cancel it first.",
       "cannot_connect": "Cannot connect to the Google Auth Hub Add-on. Make sure the Add-on is running.",
       "no_devices_found": "No Google Home devices found on the local network.",
-      "migrated_from_leikoilja": "Your existing leikoilja/ha-google-home configuration has been automatically migrated. All your devices continue to work. You can switch to Hybrid mode in the Options Flow to gain cloud device support."
+      "migrated_from_leikoilja": "Your existing leikoilja/ha-google-home configuration has been automatically migrated. All your devices continue to work. You can switch to Hybrid mode in the Options Flow to gain cloud device support.",
+      "unknown": "Unexpected error occurred."
     },
     "progress": {
-      "connecting": "Connecting and validating configuration..."
+      "connecting": "Connecting and validating configuration...",
+      "discovering": "Searching for local services and devices...",
+      "searching": "Searching available entries...",
+      "validating": "Validating credentials and fetching metadata...",
+      "authenticating": "Authenticating with service...",
+      "loading": "Loading options and service capabilities..."
     }
   },
   "options": {

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Google Home Einrichtung",
-        "description": "{discovery_intro}{addon_info_hint}Google verlangt eine Authentifizierung, um deine Google Home & Nest Lautsprecher und Cloud-Geräte abzufragen.\n\n### 🔐 Wähle deine Anmeldemethode:\n- **Token (Master-Token / Web-OAuth-Token)**: 100% zuverlässig, von der Community empfohlen.\n- **Google Auth Hub Add-on**: Automatische Einrichtung über das Add-on (Auto-Erkennung, startet automatisch via Supervisor, inkl. Live-Browser).",
+        "description": "{start_banner}\n\n{discovery_intro}{addon_info_hint}Google verlangt eine Authentifizierung, um deine Google Home & Nest Lautsprecher und Cloud-Geräte abzufragen.\n\n### 🔐 Wähle deine Anmeldemethode:\n- **Token (Master-Token / Web-OAuth-Token)**: 100% zuverlässig, von der Community empfohlen.\n- **Google Auth Hub Add-on**: Automatische Einrichtung über das Add-on (Auto-Erkennung, startet automatisch via Supervisor, inkl. Live-Browser).",
         "data": {
           "auth_method": "Anmeldemethode"
         }
@@ -106,7 +106,7 @@
       },
       "privacy": {
         "title": "Datenverarbeitung & Datenschutz",
-        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}",
+        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Externe APIs / Datenquellen:** {external_apis}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}",
         "data": {
           "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie"
         }
@@ -125,7 +125,10 @@
       "assistant_sdk_missing": "Die offizielle Google Assistant SDK Integration ist in Home Assistant nicht konfiguriert. Bitte richte zuerst das Google Assistant SDK ein, bevor du diesen Modus aktivierst.",
       "unknown": "Ein unerwarteter Fehler ist aufgetreten. Bitte prüfe die Home Assistant Logs.",
       "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren.",
-      "cannot_connect": "Verbindung fehlgeschlagen. Bitte Host, Netzwerk oder Dienst prüfen."
+      "cannot_connect": "Verbindung fehlgeschlagen. Bitte Host, Netzwerk oder Dienst prüfen.",
+      "timeout": "Zeitüberschreitung bei der Verbindung. Bitte erneut versuchen.",
+      "invalid_url": "Ungültiges URL-Format.",
+      "no_results": "Keine passenden Ergebnisse gefunden. Bitte Suche anpassen."
     },
     "abort": {
       "reauth_successful": "Erneute Authentifizierung war erfolgreich",
@@ -135,10 +138,16 @@
       "already_in_progress": "Eine Google Home Einrichtung ist bereits im Gange. Bitte zuerst abschließen oder abbrechen.",
       "cannot_connect": "Verbindung zum Google Auth Hub Add-on fehlgeschlagen. Bitte sicherstellen, dass das Add-on läuft.",
       "no_devices_found": "Keine Google Home Geräte im lokalen Netzwerk gefunden.",
-      "migrated_from_leikoilja": "Deine bestehende leikoilja/ha-google-home-Konfiguration wurde automatisch migriert. Alle deine Geräte funktionieren weiterhin. Du kannst im Options-Flow auf den Hybrid-Modus wechseln, um auch Cloud-Geräte zu unterstützen."
+      "migrated_from_leikoilja": "Deine bestehende leikoilja/ha-google-home-Konfiguration wurde automatisch migriert. Alle deine Geräte funktionieren weiterhin. Du kannst im Options-Flow auf den Hybrid-Modus wechseln, um auch Cloud-Geräte zu unterstützen.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
     },
     "progress": {
-      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft..."
+      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft...",
+      "discovering": "Suche nach lokalen Diensten und Geräten...",
+      "searching": "Suche verfügbare Einträge...",
+      "validating": "Zugangsdaten werden geprüft und Metadaten geladen...",
+      "authenticating": "Authentifizierung läuft...",
+      "loading": "Optionen und Dienstfunktionen werden geladen..."
     }
   },
   "options": {
