@@ -215,7 +215,7 @@ def parse_cloud_devices(
 
         # Extract State data from message30
         state_dict: dict[str, Any] = {}
-        m30 = getattr(item, "message30", None)
+        m30 = getattr(item, "message30", None) or getattr(item, "message_30", None)
         if m30:
             m30_str = str(m30)
             # Specific onOff parsing: extract exact boolean value

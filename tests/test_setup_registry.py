@@ -54,9 +54,14 @@ async def test_setup_removes_only_own_fallback_device(
     cloud_client = MagicMock(_cached_homes={"real-home": "Home"})
     coordinator = MagicMock(client=cloud_client, data=[])
     coordinator.async_config_entry_first_refresh = AsyncMock()
+    coordinator.async_refresh = AsyncMock()
 
     with (
         patch("custom_components.google_home.async_get_clientsession"),
+        patch(
+            "custom_components.google_home.async_setup_auth_hub",
+            new_callable=AsyncMock,
+        ),
         patch(
             "custom_components.google_home.cloud_api.GoogleHomeCloudClient",
             return_value=cloud_client,

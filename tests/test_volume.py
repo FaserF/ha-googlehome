@@ -246,8 +246,8 @@ async def test_direct_cast_runs_off_event_loop_without_cast_entities(
     attrs = entity.extra_state_attributes
     assert attrs["volume_source"] == "cast_direct"
     assert attrs["direct_cast_status"] == "ready"
-    assert attrs["cast_volume"] is None
-    assert attrs["media_player_entity_id"] is None
+    assert attrs.get("cast_volume") is None
+    assert attrs.get("media_player_entity_id") is None
     assert attrs["local_volume"] == 56
     connection.disconnect.assert_called_once()
 

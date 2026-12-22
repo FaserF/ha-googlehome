@@ -1,0 +1,38 @@
+line_limit:
+  exclude:
+  - path: custom_components/google_home/static/panel/google-home-panel.js
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/panel/src/index.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/google_home/sensor.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/google_home/config_flow_introspection.py
+    reason: legacy pre-v8 file pending modular split
+  - path: tests/test_addon_flow.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/overview-view.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/google_home/light.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/chat.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/google_home/config_flow_helpers.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/google_home/config_flow_base.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/panel-shell/styles.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/google_home/fan.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/google_home/media_player.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/google_home/bluetooth_scanner.py
+    reason: legacy pre-v8 file pending modular split
+  - path: tests/test_volume.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/google_home/sensor_cloud.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/google_home/__init__.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/google_home/config_flow.py
+    reason: legacy pre-v8 file pending modular split
