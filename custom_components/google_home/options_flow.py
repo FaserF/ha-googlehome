@@ -12,7 +12,6 @@ except ImportError:
     import voluptuous as vol  # type: ignore[no-redef]
 from homeassistant.config_entries import (
     ConfigFlowResult,
-    OptionsFlow,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -30,9 +29,9 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
-from .config_flow_base import BaseOptionsFlow
 from .api import GlocaltokensApiClient
 from .cloud_api import GoogleHomeCloudClient
+from .config_flow_base import BaseOptionsFlow
 from .const import (
     CONF_BLUETOOTH_EXCLUDED,
     CONF_BLUETOOTH_TRACKING,
