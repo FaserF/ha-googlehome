@@ -25,6 +25,7 @@ def local_setup(hass: HomeAssistant):
     """Mock transport/coordinators while preserving real entry and HA lifecycle."""
     coordinator = MagicMock(data=[])
     coordinator.async_config_entry_first_refresh = AsyncMock()
+    coordinator.async_refresh = AsyncMock()
     with (
         patch("custom_components.google_home.async_get_clientsession"),
         patch(
