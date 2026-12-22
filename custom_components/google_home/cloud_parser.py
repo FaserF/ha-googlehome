@@ -394,12 +394,14 @@ def parse_cloud_devices(
                 except ValueError:
                     pass
             mode_match = re.search(
-                r'"thermostatMode":\s*"([a-zA-Z0-9_\-]+)"',
+                r'(?:thermostatMode|hvacMode)[^}]*?(?:string\d+|val\d+|value):\s*"([^"]+)"|"(?:thermostatMode|hvacMode)":\s*"([^"]+)"',
                 m30_str,
-                re.IGNORECASE,
+                re.IGNORECASE | re.DOTALL,
             )
             if mode_match:
-                state_dict["thermostatMode"] = mode_match.group(1)
+                raw_mode = mode_match.group(1) or mode_match.group(2)
+                if raw_mode:
+                    state_dict["thermostatMode"] = raw_mode.lower()
 
             # Extract Media Player / Speaker Volume (0-100%)
             vol_match = re.search(
