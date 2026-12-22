@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "domain": "google_home",
+  "integration_name": "Google Home",
+  "panel": {
+    "element": "google-home-panel",
+    "entry": "custom_components/google_home/static/panel/google-home-panel.js",
+    "title": "Google Home"
+  },
+  "config_entries": [
+    {
+      "entry_id": "google_home_demo_entry",
+      "domain": "google_home",
+      "title": "Google Home (Demo)",
+      "state": "loaded",
+      "supports_options": true
+    }
+  ],
+  "devices": [
+    {
+      "id": "google_home_demo_device",
+      "name": "Google Home Hub",
+      "manufacturer": "FaserF",
+      "model": "Google Home",
+      "sw_version": "1.0.0",
+      "identifiers": [["google_home", "demo"]]
+    }
+  ],
+  "entities": [
+    {
+      "entity_id": "sensor.google_home_status",
+      "platform": "google_home",
+      "device_id": "google_home_demo_device",
+      "config_entry_id": "google_home_demo_entry",
+      "name": "Status",
+      "original_name": "Status",
+      "disabled_by": null
+    },
+    {
+      "entity_id": "switch.google_home_enabled",
+      "platform": "google_home",
+      "device_id": "google_home_demo_device",
+      "config_entry_id": "google_home_demo_entry",
+      "name": "Enabled",
+      "original_name": "Enabled",
+      "disabled_by": null
+    }
+  ],
+  "states": {
+    "sensor.google_home_status": {
+      "entity_id": "sensor.google_home_status",
+      "state": "Connected",
+      "attributes": { "friendly_name": "Status" },
+      "last_changed": "2026-12-21T10:00:00+00:00",
+      "last_updated": "2026-12-21T10:00:00+00:00"
+    },
+    "switch.google_home_enabled": {
+      "entity_id": "switch.google_home_enabled",
+      "state": "on",
+      "attributes": { "friendly_name": "Enabled" },
+      "last_changed": "2026-12-21T10:00:00+00:00",
+      "last_updated": "2026-12-21T10:00:00+00:00"
+    }
+  },
+  "options_flow": {
+    "flow_id": "google_home_demo_flow",
+    "type": "form",
+    "step_id": "init",
+    "data_schema": [
+      { "name": "scan_interval", "type": "integer", "default": 30, "description": { "suggested_value": 30 } }
+    ]
+  },
+  "translations": {},
+  "ws_responses": {},
+  "scenarios": {
+    "default": { "label": "Normal Operation", "states": {} },
+    "attention": {
+      "label": "Warning State",
+      "states": {
+        "sensor.google_home_status": { "state": "Degraded", "attributes": { "friendly_name": "Status" } }
+      }
+    }
+  }
+}
