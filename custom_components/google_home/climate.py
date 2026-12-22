@@ -159,19 +159,24 @@ class GoogleHomeCloudClimate(
             return None
 
     @property
-    def hvac_mode(self) -> HVACMode:
-        """Return current HVAC mode."""
+    def hvac_mode(self) -> HVACMode | None:
+        """Return current HVAC mode, or None when HomeGraph omits it."""
         device = self.get_device()
         if not device:
-            return HVACMode.OFF
-        mode_str = str(device.state.get("thermostatMode", "heat")).lower()
+            return None
+        raw_mode = device.state.get("thermostatMode")
+        if raw_mode is None or str(raw_mode).strip() == "":
+            return None
+        mode_str = str(raw_mode).strip().lower()
         if mode_str == "cool":
             return HVACMode.COOL
         if mode_str in ("heatcool", "auto"):
             return HVACMode.HEAT_COOL
         if mode_str == "off":
             return HVACMode.OFF
-        return HVACMode.HEAT
+        if mode_str == "heat":
+            return HVACMode.HEAT
+        return None
 
     @property
     def available(self) -> bool:
