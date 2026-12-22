@@ -19,7 +19,7 @@ from .auth_hub import (
     validate_findmy_bundle,
     verify_master_token_sync,
 )
-from .config_flow_base import discover_companion_entries
+from .config_flow_helpers import discover_companion_entries
 from .const import (
     CONF_BROWSERLESS_URL,
     CONF_FINDMY_ADM_TOKEN,
