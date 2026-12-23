@@ -44,7 +44,7 @@ Complete Google Home & Nest ecosystem for Home Assistant: Local speaker control 
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-googlehome`
 - **HA Domain:** `google_home` (`local_polling`)
-- **Detected CLI Flags:** 6 option(s)
+- **Detected CLI Flags:** 3 option(s)
 
 ## 📋 Prerequisites
 
@@ -79,6 +79,8 @@ Complete Google Home & Nest ecosystem for Home Assistant: Local speaker control 
 | `addon_action` | `config:addon_action` | `string/auto` | Action for Add-on |
 | `reauth_action` | `config:reauth_addon, config:reauth_confirm, config:reauth_confirm_no_session, config:reauth_confirm_offline` | `string/auto` | Action |
 | `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
+| `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 | `local_update_interval` | `options:init` | `option` | Local Speaker Polling Interval (seconds, min 5s, default 120s) |
 | `cloud_update_interval` | `options:init` | `option` | Cloud HomeGraph Polling Interval (seconds, min 60s, default 300s) |
 | `trigger_reauth` | `options:init` | `option` | Re-authenticate / Switch Account now (opens guided login flow) |
@@ -102,7 +104,7 @@ Complete Google Home & Nest ecosystem for Home Assistant: Local speaker control 
 - `cannot_connect`: Failed to connect. Please check host, network, or service availability.
 - `cannot_connect_addon`: Could not connect to Google Auth Hub Add-on. Make sure it is installed and running.
 - `invalid_auth`: Invalid email address or credentials. Please verify your data.
-- `invalid_email`: Please enter a valid Google email address (e.g. name@gmail.com).
+- `invalid_email`: Please enter a valid Google email address (e.g. `name@gmail.com`).
 - `invalid_master_token`: The token provided is invalid or expired. Please generate a fresh token from {setup_url}.
 - `invalid_token_format`: Invalid token format. Token must start with 'aas_et/' (Master Token) or 'oauth2_4/' (Web OAuth Token).
 - `invalid_url`: Invalid URL format.
