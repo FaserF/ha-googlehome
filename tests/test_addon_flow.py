@@ -296,6 +296,12 @@ async def test_hassio_discovery_existing_token_to_create_entry(
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], user_input={CONF_OPERATION_MODE: MODE_HYBRID}
         )
+        if result.get("step_id") == "privacy":
+            schema_keys = {getattr(k, "schema", k) for k in result["data_schema"].schema}
+            p_in = {"privacy_accepted": True} if "privacy_accepted" in schema_keys else {}
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], user_input=p_in
+            )
         assert result["type"] is FlowResultType.CREATE_ENTRY
         assert result["data"][CONF_MASTER_TOKEN] == VALID_MASTER_TOKEN
         assert result["data"][CONF_ADDON_SLUG] == "605cee21_googlehome"
