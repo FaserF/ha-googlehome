@@ -44,7 +44,7 @@ Complete Google Home & Nest ecosystem for Home Assistant: Local speaker control 
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-googlehome`
 - **HA Domain:** `google_home` (`local_polling`)
-- **Detected CLI Flags:** 3 option(s)
+- **Detected CLI Flags:** 6 option(s)
 
 ## 📋 Prerequisites
 
@@ -102,7 +102,7 @@ Complete Google Home & Nest ecosystem for Home Assistant: Local speaker control 
 - `cannot_connect`: Failed to connect. Please check host, network, or service availability.
 - `cannot_connect_addon`: Could not connect to Google Auth Hub Add-on. Make sure it is installed and running.
 - `invalid_auth`: Invalid email address or credentials. Please verify your data.
-- `invalid_email`: Please enter a valid Google email address (e.g. `name@gmail.com`).
+- `invalid_email`: Please enter a valid Google email address (e.g. name@gmail.com).
 - `invalid_master_token`: The token provided is invalid or expired. Please generate a fresh token from {setup_url}.
 - `invalid_token_format`: Invalid token format. Token must start with 'aas_et/' (Master Token) or 'oauth2_4/' (Web OAuth Token).
 - `invalid_url`: Invalid URL format.
