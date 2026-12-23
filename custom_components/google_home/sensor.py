@@ -308,14 +308,14 @@ async def async_setup_entry(
     return True
 
 
-from .sensor_cloud import (
+from .sensor_cloud import (  # noqa: E402
     GoogleHomeBriefsSensor,
     GoogleHomeClockNightlightSensor,
     GoogleHomeCloudBridgeSensor,
     GoogleHomeCloudStatusSensor,
     GoogleHomeFaceLibrarySensor,
 )
-from .sensor_local import (
+from .sensor_local import (  # noqa: E402
     GoogleHomeAlarmsSensor,
     GoogleHomeTimersSensor,
 )
