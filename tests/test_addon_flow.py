@@ -297,8 +297,12 @@ async def test_hassio_discovery_existing_token_to_create_entry(
             result["flow_id"], user_input={CONF_OPERATION_MODE: MODE_HYBRID}
         )
         if result.get("step_id") == "privacy":
-            schema_keys = {getattr(k, "schema", k) for k in result["data_schema"].schema}
-            p_in = {"privacy_accepted": True} if "privacy_accepted" in schema_keys else {}
+            schema_keys = {
+                getattr(k, "schema", k) for k in result["data_schema"].schema
+            }
+            p_in = (
+                {"privacy_accepted": True} if "privacy_accepted" in schema_keys else {}
+            )
             result = await hass.config_entries.flow.async_configure(
                 result["flow_id"], user_input=p_in
             )
