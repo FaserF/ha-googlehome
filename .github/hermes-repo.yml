@@ -10,17 +10,14 @@ line_limit:
     reason: legacy pre-v8 file pending modular split
   - path: tests/test_addon_flow.py
     reason: legacy pre-v8 file pending modular split
-  - path: frontend/shared/ha-ui/overview-view.ts
     reason: legacy pre-v8 file pending modular split
   - path: custom_components/google_home/light.py
     reason: legacy pre-v8 file pending modular split
-  - path: frontend/shared/ha-ui/chat.ts
     reason: legacy pre-v8 file pending modular split
   - path: custom_components/google_home/config_flow_helpers.py
     reason: legacy pre-v8 file pending modular split
   - path: custom_components/google_home/config_flow_base.py
     reason: legacy pre-v8 file pending modular split
-  - path: frontend/shared/ha-ui/panel-shell/styles.ts
     reason: legacy pre-v8 file pending modular split
   - path: custom_components/google_home/fan.py
     reason: legacy pre-v8 file pending modular split
