@@ -279,7 +279,7 @@ class GoogleHomeDeviceVolumeNumber(GoogleHomeBaseEntity, RestoreNumber):
                 ), target_mp
         return None, target_mp
 
-    def _volume_reading(self) -> tuple[float | None, str]:
+    def _volume_reading(self) -> tuple[float | None, str | None]:
         """Use only local Cast/device telemetry, then explicitly labelled history."""
         cast_volume, _ = self._cast_volume()
         if cast_volume is not None:
@@ -293,7 +293,7 @@ class GoogleHomeDeviceVolumeNumber(GoogleHomeBaseEntity, RestoreNumber):
 
         if self._restored_value is not None:
             return self._restored_value, "restored"
-        return None, "unknown"
+        return None, None
 
     @property
     def native_value(self) -> float | None:
