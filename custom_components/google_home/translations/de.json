@@ -344,6 +344,17 @@
     "no_home": {
       "title": "Google meldet kein Zuhause für dein Konto",
       "description": "Google meldet, dass das Konto, mit dem sich die Integration angemeldet hat, kein Mitglied eines Zuhauses ist, daher gibt es keine Lautsprecher oder Displays zum Hinzufügen. Lade dieses Konto in der Google Home App in das Zuhause ein, in dem sich deine Geräte befinden, und nimm die Einladung an. Lade danach die [Google Home-Integration]({integration_url}) neu: Wähle **⋮** > **Neu laden**.\n\nWenn du die Integration absichtlich behältst, zum Beispiel während eines Umzugs, wähle **Ignorieren**. Wenn du sie nicht mehr brauchst, kannst du sie auf derselben Seite löschen."
+    },
+    "restart_required": {
+      "title": "Neustart erforderlich für Update von {domain}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Home Assistant neu starten",
+            "description": "{domain} wurde auf {version} aktualisiert. Bestätige, um Home Assistant jetzt neu zu starten."
+          }
+        }
+      }
     }
   },
   "services": {

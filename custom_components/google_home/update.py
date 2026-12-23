@@ -24,6 +24,7 @@ from .const import (
 from .coordinator import GoogleHomeDataUpdateCoordinator
 from .entity import GoogleHomeBaseEntity
 from .models import GoogleHomeDevice
+from .self_update_base import async_setup_self_update
 
 if TYPE_CHECKING:
     from .coordinator import GoogleHomeDataUpdateCoordinator
@@ -77,6 +78,7 @@ async def async_setup_entry(
             async_add_entities(new_entities)
 
     entry.async_on_unload(coordinator.async_add_listener(_async_add_new_devices))
+    await async_setup_self_update(hass, entry, async_add_entities)
     return True
 
 

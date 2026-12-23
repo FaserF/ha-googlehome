@@ -344,6 +344,17 @@
     "no_home": {
       "title": "Google reports no home for your account",
       "description": "Google reports that the account the integration signed in with isn't a member of any home, so there are no speakers or displays to add. In the Google Home app, invite this account to the home that your devices are in, and accept the invitation. Then reload the [Google Home integration]({integration_url}): select **⋮** > **Reload**.\n\nIf you're keeping the integration on purpose, for example while you're between homes, select **Ignore**. If you no longer need it, you can delete it on the same page."
+    },
+    "restart_required": {
+      "title": "Restart required to finish updating {domain}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Restart Home Assistant",
+            "description": "{domain} was updated to {version}. Confirm to restart Home Assistant now and load the new version."
+          }
+        }
+      }
     }
   },
   "services": {
