@@ -11,7 +11,7 @@ def volume_percentage(value: Any, *, normalized: bool | None = None) -> float | 
         return None
     try:
         level = float(value)
-    except ValueError, TypeError:
+    except (ValueError, TypeError):
         return None
     if not math.isfinite(level) or level < 0 or level > (1 if normalized else 100):
         return None

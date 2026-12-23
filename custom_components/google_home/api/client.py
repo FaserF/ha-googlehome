@@ -191,7 +191,7 @@ class GlocaltokensApiClient(AuthMixin, DiscoveryMixin, OperationsMixin):
                 if raw_rssi is not None:
                     try:
                         rssi_int = int(raw_rssi)
-                    except ValueError, TypeError:
+                    except (ValueError, TypeError):
                         pass
 
                 device.set_wifi_info(

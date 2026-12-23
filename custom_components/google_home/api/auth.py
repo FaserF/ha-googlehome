@@ -141,7 +141,7 @@ class AuthMixin:
                     raise TwoFactorRequired(
                         f"Google 2FA / App Password required ({res.get('Error')})"
                     )
-            except AuthenticationFailed, TwoFactorRequired, AdvancedProtectionActive:
+            except (AuthenticationFailed, TwoFactorRequired, AdvancedProtectionActive):
                 raise
             except Exception as err:
                 _LOGGER.debug("Direct master login exception: %s", err)
@@ -150,7 +150,7 @@ class AuthMixin:
 
         try:
             master_token = await self.hass.async_add_executor_job(_get_master_token)
-        except TwoFactorRequired, AdvancedProtectionActive:
+        except (TwoFactorRequired, AdvancedProtectionActive):
             raise
         except Exception as err:
             raise AuthenticationFailed(f"Failed to fetch master token: {err}") from err

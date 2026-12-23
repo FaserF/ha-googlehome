@@ -257,7 +257,7 @@ class GoogleHomeCloudFan(
         if pct is not None:
             try:
                 return int(round(float(pct)))
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 pass
         # Numeric speed level mapping
         speed = cdev.state.get("currentFanSpeedSetting", cdev.state.get("speed"))

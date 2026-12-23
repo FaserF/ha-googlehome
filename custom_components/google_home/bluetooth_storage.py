@@ -170,7 +170,7 @@ class BluetoothHistory:
             return
         try:
             data = await self._store.async_load()
-        except OSError, ValueError:
+        except (OSError, ValueError):
             _LOGGER.warning("Could not load Bluetooth continuity; starting fresh")
             data = None
         self._loaded = True

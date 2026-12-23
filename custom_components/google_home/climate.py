@@ -141,7 +141,7 @@ class GoogleHomeCloudClimate(
             return None
         try:
             return float(val)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return None
 
     @property
@@ -155,7 +155,7 @@ class GoogleHomeCloudClimate(
             return None
         try:
             return float(val)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return None
 
     @property

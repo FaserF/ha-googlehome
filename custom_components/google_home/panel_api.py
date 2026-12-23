@@ -404,7 +404,7 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
                     for p in sig.parameters.values()
                 ):
                     kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 pass
             await panel_custom.async_register_panel(hass, **kwargs)
         except Exception:
