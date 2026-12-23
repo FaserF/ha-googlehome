@@ -152,12 +152,16 @@ async def test_setup_saves_excluded_services():
         patch.object(flow, "_abort_if_unique_id_configured"),
         patch.object(flow, "async_create_entry", return_value={}) as create,
     ):
-        await flow.async_step_mode(
+        res = await flow.async_step_mode(
             {
                 CONF_OPERATION_MODE: MODE_HYBRID,
                 CONF_EXCLUDED_SERVICES: ["lutron-project"],
             }
         )
+        if isinstance(res, dict) and res.get("step_id") == "privacy":
+            schema_keys = {getattr(k, "schema", k) for k in res["data_schema"].schema}
+            p_in = {"privacy_accepted": True} if "privacy_accepted" in schema_keys else {}
+            await flow.async_step_privacy(p_in)
     assert create.call_args.kwargs["data"][CONF_EXCLUDED_SERVICES] == ["lutron-project"]
 
 
