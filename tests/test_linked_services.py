@@ -160,7 +160,9 @@ async def test_setup_saves_excluded_services():
         )
         if isinstance(res, dict) and res.get("step_id") == "privacy":
             schema_keys = {getattr(k, "schema", k) for k in res["data_schema"].schema}
-            p_in = {"privacy_accepted": True} if "privacy_accepted" in schema_keys else {}
+            p_in = (
+                {"privacy_accepted": True} if "privacy_accepted" in schema_keys else {}
+            )
             await flow.async_step_privacy(p_in)
     assert create.call_args.kwargs["data"][CONF_EXCLUDED_SERVICES] == ["lutron-project"]
 
