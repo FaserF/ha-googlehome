@@ -98,6 +98,59 @@ export class GoogleHomeAuthHubPanel extends LitElement {
         background: rgba(245, 158, 11, 0.14);
         border: 1px solid rgba(245, 158, 11, 0.35);
       }
+      .gh-sub-note {
+        font-size: 0.84rem;
+        color: var(--faserf-text-muted, var(--muted));
+        margin-top: 2px;
+      }
+      .gh-section-title {
+        margin: 0 0 6px;
+        font-size: 1rem;
+      }
+      .gh-section-title-flush {
+        margin: 0;
+        font-size: 1rem;
+      }
+      .gh-row-between {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .gh-actions-row {
+        margin-top: 12px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .gh-oauth-section {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--faserf-border, var(--divider-color));
+      }
+      .gh-oauth-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .gh-mt-md {
+        margin-top: 10px;
+      }
+      .gh-interactive-box {
+        margin-top: 12px;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid var(--faserf-border, var(--divider-color));
+      }
+      .gh-interactive-note {
+        font-size: 0.85rem;
+        margin-bottom: 6px;
+      }
+      .gh-toast-close {
+        padding: 3px 8px;
+        font-size: 0.75rem;
+      }
     `,
   ];
 
@@ -396,7 +449,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
               <div class="legacy-banner">
                 <div>
                   <strong>Legacy Google Auth Hub Add-on Detected (${legacy.slug})</strong>
-                  <div style="font-size:0.84rem;color:var(--muted);margin-top:2px">
+                  <div class="gh-sub-note">
                     Import tokens & FindMy keys and stop the deprecated add-on.
                   </div>
                 </div>
@@ -408,7 +461,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
           : nothing}
 
         <div class="ha-glass-card">
-          <h3 style="margin:0 0 6px;font-size:1rem">Google Master Token (aas_et/...)</h3>
+          <h3 class="gh-section-title">Google Master Token (aas_et/...)</h3>
           <label class="field-label" for="gh-email">Google Email</label>
           <input
             id="gh-email"
@@ -432,7 +485,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
             placeholder="oauth2_4/... (exchanged automatically to aas_et/...)"
             @input=${(e: Event) => (this._oauthToken = (e.target as HTMLInputElement).value)}
           />
-          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <div class="gh-actions-row">
             <button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => this._verifyToken()}>
               Verify / Exchange &amp; Save Token
             </button>
@@ -453,8 +506,8 @@ export class GoogleHomeAuthHubPanel extends LitElement {
     return html`
       <div class="ha-tab-enter">
         <div class="ha-glass-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <h3 style="margin:0;font-size:1rem">GoogleFindMy-HA v1.9+ Export</h3>
+          <div class="gh-row-between">
+            <h3 class="gh-section-title-flush">GoogleFindMy-HA v1.9+ Export</h3>
             ${renderStatusPill(fm.ready ? "Bundle Ready" : "Action Needed", fm.ready ? "pos" : "warn")}
           </div>
           <div class="checks-grid">
@@ -479,7 +532,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
             placeholder="Optional owner key"
             @input=${(e: Event) => (this._ownerKey = (e.target as HTMLInputElement).value)}
           />
-          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <div class="gh-actions-row">
             <button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => this._oneClickFindMySetup()}>
               1-Click Setup &amp; Reload Device Tracker
             </button>
@@ -487,8 +540,8 @@ export class GoogleHomeAuthHubPanel extends LitElement {
               Deploy secrets.json
             </button>
           </div>
-          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--divider-color,#333)">
-            <div style="font-size:0.9rem;font-weight:600;margin-bottom:6px">
+          <div class="gh-oauth-section">
+            <div class="gh-oauth-title">
               Shared Google Cloud OAuth2 (Calendar, Assistant SDK, Drive, Photos, YouTube)
             </div>
             <label class="field-label" for="oauth-cid">OAuth2 Client ID</label>
@@ -507,15 +560,15 @@ export class GoogleHomeAuthHubPanel extends LitElement {
               placeholder="GOCSPX-..."
               @input=${(e: Event) => (this._oauthClientSecret = (e.target as HTMLInputElement).value)}
             />
-            <div style="margin-top:10px">
+            <div class="gh-mt-md">
               <button class="ha-ui-btn" ?disabled=${this._busy} @click=${() => this._shareOAuthCredentials()}>
                 Share OAuth2 Application Credentials
               </button>
             </div>
           </div>
           ${this._interactiveUrl
-            ? html`<div style="margin-top:12px;padding:10px;border-radius:8px;border:1px solid var(--divider-color,#444)">
-                <div style="font-size:0.85rem;margin-bottom:6px">
+            ? html`<div class="gh-interactive-box">
+                <div class="gh-interactive-note">
                   Interactive Google confirmation required for E2EE shared_key:
                 </div>
                 <a class="ha-ui-btn" href=${this._interactiveUrl} target="_blank" rel="noopener noreferrer">
@@ -618,7 +671,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
         ? html`
             <div class="ha-toast ${this._err ? "err" : "ok"}" role="status">
               <span>${this._err || this._msg}</span>
-              <button class="ha-ui-btn" style="padding:3px 8px;font-size:0.75rem" @click=${() => { this._err = ""; this._msg = ""; }}>✕</button>
+              <button class="ha-ui-btn gh-toast-close" @click=${() => { this._err = ""; this._msg = ""; }}>✕</button>
             </div>
           `
         : nothing}
