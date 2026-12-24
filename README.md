@@ -28,9 +28,9 @@ Complete Google Home & Nest ecosystem for Home Assistant: Local speaker control 
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Website, Live Demo & Documentation
+## 📖 Documentation & Guides
 
-> Explore the website & interactive documentation at **[https://faserf.github.io/ha-googlehome/](https://faserf.github.io/ha-googlehome/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Browse the interactive documentation UI at **[https://faserf.github.io/ha-googlehome/](https://faserf.github.io/ha-googlehome/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
 [🛡️ Security](https://faserf.github.io/ha-googlehome/security/)
 <!-- readme:docs-end -->
