@@ -1,6 +1,4 @@
-# FaserF Fleet Repository Configuration
-# Schema version: 1.3
-
+# Repository Configuration
 type: ha-integration
 ha_integration:
   domain: google_home
@@ -48,7 +46,7 @@ readme:
     players), routines & household presence.'
   docs_url: https://faserf.github.io/ha-googlehome/
   banner:
-    mode: capsule
+    mode: github
   quick_links: true
   show_support: true
   show_agent_commands: true

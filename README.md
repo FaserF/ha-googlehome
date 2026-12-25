@@ -1,14 +1,14 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=Google%20Home&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Complete%20Google%20Home%20%26%20Nest%20ecosystem%20for%20Home%20Assistant%3A%20Local%20speaker%20control%20%28alarms...&descAlignY=68&descSize=18" alt="Google Home Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-googlehome" alt="Google Home Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # Google Home
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-googlehome/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-googlehome/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-googlehome/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-googlehome/actions/workflows/ci.yml)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-googlehome/latest/google_home.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-googlehome/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-googlehome?style=flat-square)](https://github.com/FaserF/ha-googlehome/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-googlehome.svg?style=flat-square)](LICENSE)
@@ -21,16 +21,13 @@ Complete Google Home & Nest ecosystem for Home Assistant: Local speaker control 
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-googlehome/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-googlehome/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-googlehome/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-googlehome/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Documentation & Guides
+## 📖 Website, Live Demo & Documentation
 
-> Browse the interactive documentation UI at **[https://faserf.github.io/ha-googlehome/](https://faserf.github.io/ha-googlehome/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Explore the website & interactive documentation at **[https://faserf.github.io/ha-googlehome/](https://faserf.github.io/ha-googlehome/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
 [🛡️ Security](https://faserf.github.io/ha-googlehome/security/)
 <!-- readme:docs-end -->
