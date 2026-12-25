@@ -267,6 +267,7 @@ async def async_migrate_legacy_addon_session(
             _LOGGER.debug("Could not fetch %s: %s", url, err)
 
     if not imported_data:
+
         def _read_legacy_session() -> dict[str, Any]:
             for base in (
                 Path("/config/.migrated_addons"),
