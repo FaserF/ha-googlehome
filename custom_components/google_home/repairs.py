@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import aiohttp
 from homeassistant.components.repairs import RepairsFlow, RepairsFlowResult
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -168,10 +169,12 @@ class LegacyAddonMigrationFlow(RepairsFlow):
                     await session.post(
                         f"http://supervisor/addons/{slug}/stop",
                         headers={"Authorization": f"Bearer {token}"},
+                        timeout=aiohttp.ClientTimeout(total=30),
                     )
                     await session.post(
                         f"http://supervisor/addons/{slug}/uninstall",
                         headers={"Authorization": f"Bearer {token}"},
+                        timeout=aiohttp.ClientTimeout(total=30),
                     )
             ir.async_delete_issue(
                 self.hass, DOMAIN, f"{const.ISSUE_LEGACY_ADDON_RUNNING}_{entry_id}"

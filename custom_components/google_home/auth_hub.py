@@ -267,21 +267,24 @@ async def async_migrate_legacy_addon_session(
             _LOGGER.debug("Could not fetch %s: %s", url, err)
 
     if not imported_data:
-        for base in (
-            Path("/config/.migrated_addons"),
-            Path("/addon_configs"),
-            Path("/config/addon_configs"),
-        ):
-            if not base.exists():
-                continue
-            for path in base.glob("*googlehome*/session.json"):
-                try:
-                    data = json.loads(path.read_text(encoding="utf-8"))
-                    if isinstance(data, dict):
-                        imported_data = data
-                        break
-                except (OSError, json.JSONDecodeError):
+        def _read_legacy_session() -> dict[str, Any]:
+            for base in (
+                Path("/config/.migrated_addons"),
+                Path("/addon_configs"),
+                Path("/config/addon_configs"),
+            ):
+                if not base.exists():
                     continue
+                for path in base.glob("*googlehome*/session.json"):
+                    try:
+                        data = json.loads(path.read_text(encoding="utf-8"))
+                        if isinstance(data, dict):
+                            return data
+                    except (OSError, json.JSONDecodeError):
+                        continue
+            return {}
+
+        imported_data = await hass.async_add_executor_job(_read_legacy_session)
 
     updated_options = dict(entry.options)
     if imported_data.get("email"):
