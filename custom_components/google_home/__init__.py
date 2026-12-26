@@ -57,6 +57,7 @@ from .entry_helpers import (
 )
 from .migration import async_migrate_entry
 from .panel_api import async_setup_auth_hub, async_unload_auth_hub
+from .pii_migration import async_sanitize_entry_and_registry
 from .registry_repair import async_repair_placeholder_macs
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
@@ -97,6 +98,7 @@ async def async_ensure_marketplace_repo(
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Google Home from a config entry."""
     hass.data.setdefault(DOMAIN, {})
+    await async_sanitize_entry_and_registry(hass, entry, "Google Home")
 
     async_show_polling_disabled(hass, entry)
     async_show_invalid_interval(hass, entry)

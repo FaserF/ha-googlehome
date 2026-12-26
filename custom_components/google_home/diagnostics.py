@@ -34,6 +34,10 @@ REDACT_CONFIG = {
     "token",
     "cookie",
     "email",
+    "title",
+    "known_hosts",
+    "addon_host",
+    "host",
 }
 ISSUE_KEYS_TO_REDACT = {"email", "username", "host"}
 
@@ -43,6 +47,9 @@ REDACT_DEVICE = {
     "ip_address",
     "device_id",
     "mac_address",
+    "bluetooth_mac",
+    "wifi_network",
+    "familiar_faces",
 }
 
 
@@ -92,13 +99,16 @@ async def async_get_config_entry_diagnostics(
             cloud_devices_data.append(async_redact_data(cdev_info, REDACT_DEVICE))
 
     return {
-        "entry": {
-            "title": entry.title,
-            "version": entry.version,
-            "domain": entry.domain,
-            "data": async_redact_data(dict(entry.data), REDACT_CONFIG),
-            "options": async_redact_data(dict(entry.options), REDACT_CONFIG),
-        },
+        "entry": async_redact_data(
+            {
+                "title": entry.title,
+                "version": entry.version,
+                "domain": entry.domain,
+                "data": dict(entry.data),
+                "options": dict(entry.options),
+            },
+            REDACT_CONFIG,
+        ),
         "devices": devices_data,
         "cloud_devices": cloud_devices_data,
         "client_initialized": client is not None,

@@ -122,12 +122,33 @@ def default_interval_options(entry: ConfigEntry) -> dict[str, object]:
     return {**entry.options, CONF_UPDATE_INTERVAL: const.UPDATE_INTERVAL}
 
 
+class ConfirmRepairFlow(RepairsFlow):
+    """Confirm restarting Home Assistant after an integration update."""
+
+    async def async_step_init(
+        self, user_input: dict[str, object] | None = None
+    ) -> RepairsFlowResult:
+        """Handle the first step of a fix flow."""
+        return await self.async_step_confirm(user_input)
+
+    async def async_step_confirm(
+        self, user_input: dict[str, object] | None = None
+    ) -> RepairsFlowResult:
+        """Confirm restarting Home Assistant."""
+        if user_input is not None:
+            await self.hass.services.async_call("homeassistant", "restart")
+            return self.async_create_entry(title="", data={})
+        return self.async_show_form(step_id="confirm")
+
+
 async def async_create_fix_flow(
     _hass: HomeAssistant,
     issue_id: str,
     _data: dict[str, str | int | float | None] | None,
 ) -> RepairsFlow:
     """Return the fix of a fixable repair."""
+    if issue_id.startswith("restart_required_"):
+        return ConfirmRepairFlow()
     if issue_id == ISSUE_INVALID_INTERVAL:
         return InvalidIntervalFlow()
     if issue_id.startswith(const.ISSUE_LEGACY_ADDON_RUNNING):

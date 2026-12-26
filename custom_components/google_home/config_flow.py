@@ -331,9 +331,7 @@ class GoogleHomeFlowHandler(
             if self._addon_slug:
                 entry_data[CONF_ADDON_SLUG] = self._addon_slug
             return await self.async_finish_with_privacy(
-                title=f"Google Home ({self._username})"
-                if self._username
-                else "Google Home",
+                title="Google Home",
                 data=entry_data,
             )
 

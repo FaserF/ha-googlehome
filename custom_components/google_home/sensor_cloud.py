@@ -124,6 +124,16 @@ class GoogleHomeCloudStatusSensor(
     In control mode or for Google-native devices: supplemental diagnostic entity.
     """
 
+    _unrecorded_attributes = frozenset(
+        {
+            "mac_address",
+            "bluetooth_mac",
+            "device_ip",
+            "wifi_network",
+            "familiar_faces",
+        }
+    )
+
     def __init__(
         self,
         coordinator: GoogleHomeCloudDataUpdateCoordinator,
