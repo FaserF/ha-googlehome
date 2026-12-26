@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Callable, Iterable, Mapping
-from statistics import median
 from time import monotonic
 from typing import Any
 
@@ -29,7 +28,11 @@ from .bluetooth_models import (
     TrackerUpdate,
     configured_departure_delay,
     evaluate_device_state,
-    normalize_mac,
+)
+from .bluetooth_scanner_helpers import (
+    build_tracker_update,
+    record_scan_sightings,
+    warn_about_blocking_speakers,
 )
 from .bluetooth_storage import BluetoothHistory, SourceEvidence
 from .const import (
@@ -37,10 +40,7 @@ from .const import (
     BLUETOOTH_MATCHED_SOURCE_TIMEOUT,
     BLUETOOTH_MAX_RESULT_AGE,
     BLUETOOTH_MAX_SCAN_GAP,
-    BLUETOOTH_MIN_RSSI,
     BLUETOOTH_PRESENCE_WINDOW,
-    BLUETOOTH_RSSI_MIN_SCANS,
-    BLUETOOTH_RSSI_WINDOW,
     BLUETOOTH_SCAN_INTERVAL,
     CONF_IRK,
 )
@@ -456,28 +456,7 @@ class BluetoothScanner:
             )
         # Only counts: the results include the neighbours' devices
         _LOGGER.debug("%s heard %d Bluetooth devices", speaker.name, len(results))
-        for result in results:
-            if result["rssi"] < BLUETOOTH_MIN_RSSI:
-                continue
-            address = normalize_mac(result["mac_address"])
-            if address is None:
-                continue
-            for device in self.tracked:
-                if not device.matches(address):
-                    continue
-                device.pending_departure = None
-                if device.last_sighted is None or device.last_sighted < start:
-                    # The scan's start, as the device may have been heard then
-                    device.last_sighted = start
-                    device.last_sighted_utc = (
-                        bluetooth_storage.utc_timestamp() + start - read
-                    )
-                device.live_sighting = True
-                # One reading per scan, even if it heard several of the
-                # device's addresses
-                device.heard[device_id] = max(
-                    result["rssi"], device.heard.get(device_id, result["rssi"])
-                )
+        record_scan_sightings(self.tracked, device_id, results, start, read)
         if (
             speaker.run_start is None
             or speaker.covered_until is None
@@ -502,59 +481,11 @@ class BluetoothScanner:
         if self._history:
             self._history.schedule_save()
 
-    @staticmethod
-    def _warn_about_blocking_speakers(answered: list[SpeakerScan], now: float) -> None:
-        """Warn once about each speaker that keeps trackers from showing away."""
-        for speaker in answered:
-            if speaker.covers(now):
-                speaker.uncovered_since = None
-                speaker.warned = False
-            elif speaker.uncovered_since is None:
-                speaker.uncovered_since = now
-            elif (
-                not speaker.warned
-                and now - speaker.uncovered_since >= BLUETOOTH_CONFIRMATION_LEASE
-            ):
-                speaker.warned = True
-                _LOGGER.warning(
-                    "%s has not provided continuous Bluetooth coverage for %d minutes, "
-                    "so Bluetooth trackers cannot show away. If it is out of service, add it to "
-                    "'Speakers not used for Bluetooth tracking' in the integration's "
-                    "options",
-                    speaker.name,
-                    BLUETOOTH_CONFIRMATION_LEASE // 60,
-                )
-
+    _warn_about_blocking_speakers = staticmethod(warn_about_blocking_speakers)
     _state = staticmethod(evaluate_device_state)
 
     def _tracker_update(
         self, device: TrackedDevice, state: TrackerState, now: float
     ) -> TrackerUpdate:
-        """Add the update's readings to the window and return the device's update.
-
-        A state change starts a new window and empties the speakers, so a summary
-        never mixes readings from before and after it, and away shows none. A
-        completed window replaces the speakers, even with none that qualify.
-        """
-        if state != device.shown_state:
-            device.shown_state, device.window_start = state, now
-            device.readings, device.speakers = {}, {}
-        for device_id, rssi in device.heard.items():
-            device.readings.setdefault(device_id, []).append(rssi)
-        if now - device.window_start >= BLUETOOTH_RSSI_WINDOW:
-            # Each speaker counts on its own readings, if it still scans: not one
-            # that Google stopped listing or that returned 404. Speakers with the
-            # same name share an entry, with the strongest median.
-            speakers: dict[str, int] = {}
-            for device_id, readings in device.readings.items():
-                if (
-                    len(readings) >= BLUETOOTH_RSSI_MIN_SCANS
-                    and (speaker := self._speakers.get(device_id)) is not None
-                ):
-                    rssi = round(median(readings))
-                    speakers[speaker.name] = max(rssi, speakers.get(speaker.name, rssi))
-            device.speakers = dict(
-                sorted(speakers.items(), key=lambda item: (-item[1], item[0]))
-            )
-            device.window_start, device.readings = now, {}
-        return TrackerUpdate(state, device.speakers)
+        """Add the update's readings to the window and return the device's update."""
+        return build_tracker_update(device, state, now, self._speakers)

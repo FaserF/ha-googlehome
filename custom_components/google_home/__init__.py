@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import inspect
 import logging
 from typing import Any, cast
 
@@ -11,7 +10,6 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import GlocaltokensApiClient
@@ -43,18 +41,20 @@ from .const import (
     DEFAULT_LOCAL_UPDATE_INTERVAL,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
-    ISSUE_INVALID_INTERVAL,
-    ISSUE_POLLING_DISABLED,
     MIN_LOCAL_UPDATE_INTERVAL,
-    MIN_UPDATE_INTERVAL,
     MODE_CLOUD,
     MODE_HYBRID,
     MODE_LOCAL,
     PLATFORMS,
     SUBENTRY_BLUETOOTH_DEVICE,
-    UPDATE_INTERVAL,
 )
 from .coordinator import GoogleHomeDataUpdateCoordinator
+from .entry_helpers import (
+    _async_create_issue,
+    async_show_invalid_interval,
+    async_show_polling_disabled,
+    saved_interval,
+)
 from .migration import async_migrate_entry
 from .panel_api import async_setup_auth_hub, async_unload_auth_hub
 from .registry_repair import async_repair_placeholder_macs
@@ -427,8 +427,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if "bluetooth_coordinator" in entry_data:
         try:
             entry_data["bluetooth_coordinator"].stop()
-        except Exception:
-            pass
+        except Exception as err:
+            _LOGGER.debug("Error stopping bluetooth coordinator during unload: %s", err)
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
         hass.data[DOMAIN].pop(entry.entry_id, None)
@@ -441,74 +441,10 @@ async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
 
 
-def saved_interval(entry: ConfigEntry) -> int:
-    """Return the update interval in the options, in seconds."""
-    return cast(
-        int,
-        entry.options.get(
-            CONF_LOCAL_UPDATE_INTERVAL,
-            entry.options.get(CONF_UPDATE_INTERVAL, UPDATE_INTERVAL),
-        ),
-    )
-
-
-def _async_create_issue(
-    hass: HomeAssistant,
-    domain: str,
-    issue_id: str,
-    *,
-    config_entry_id: str | None = None,
-    **kwargs: Any,
-) -> None:
-    """Create a repair issue compatible with HA versions before and after 2026.12."""
-    if (
-        config_entry_id is not None
-        and "config_entry_id" in inspect.signature(ir.async_create_issue).parameters
-    ):
-        kwargs["config_entry_id"] = config_entry_id
-    ir.async_create_issue(hass, domain, issue_id, **kwargs)
-
-
-@callback
-def async_show_polling_disabled(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Show a repair while polling is turned off, which can turn it back on."""
-    if not entry.pref_disable_polling:
-        ir.async_delete_issue(hass, DOMAIN, ISSUE_POLLING_DISABLED)
-        return
-    _async_create_issue(
-        hass,
-        DOMAIN,
-        ISSUE_POLLING_DISABLED,
-        config_entry_id=entry.entry_id,
-        data={"entry_id": entry.entry_id},
-        is_fixable=True,
-        severity=ir.IssueSeverity.WARNING,
-        translation_key=ISSUE_POLLING_DISABLED,
-    )
-
-
-@callback
-def async_show_invalid_interval(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Show a repair while the saved update interval is below 1 second and polling is on."""
-    if saved_interval(entry) >= MIN_UPDATE_INTERVAL or entry.pref_disable_polling:
-        ir.async_delete_issue(hass, DOMAIN, ISSUE_INVALID_INTERVAL)
-        return
-    _async_create_issue(
-        hass,
-        DOMAIN,
-        ISSUE_INVALID_INTERVAL,
-        config_entry_id=entry.entry_id,
-        data={"entry_id": entry.entry_id},
-        is_fixable=True,
-        severity=ir.IssueSeverity.WARNING,
-        translation_key=ISSUE_INVALID_INTERVAL,
-        translation_placeholders={"min_interval": str(MIN_UPDATE_INTERVAL)},
-    )
-
-
 __all__ = [
     "_async_cleanup_excluded_services",
     "_async_cleanup_stale_devices_and_entities",
+    "_async_create_issue",
     "async_migrate_entry",
     "async_reload_entry",
     "async_remove_config_entry_device",

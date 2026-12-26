@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from typing import Any
 
@@ -21,10 +20,8 @@ from .assistant_helper import format_command
 from .cloud_coordinator import GoogleHomeCloudDataUpdateCoordinator
 from .cloud_models import CloudHomeDevice
 from .const import (
-    CONF_MUTE_SDK_NIGHTLIGHT,
     CONF_THIRD_PARTY_ENTITY_MODE,
     DATA_CLOUD_COORDINATOR,
-    DEFAULT_MUTE_SDK_NIGHTLIGHT,
     DEFAULT_THIRD_PARTY_ENTITY_MODE,
     DOMAIN,
     MANUFACTURER,
@@ -34,6 +31,7 @@ from .const import (
     clean_mac_address,
     get_structure_url,
 )
+from .light_helpers import async_send_light_assistant_command
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
 
@@ -197,8 +195,13 @@ class GoogleHomeCloudLight(
         if bri_pct is not None:
             try:
                 return int(round(float(bri_pct) * 255 / 100))
-            except (ValueError, TypeError):
-                pass
+            except (ValueError, TypeError) as err:
+                _LOGGER.debug(
+                    "Invalid brightness value %r for %s: %s",
+                    bri_pct,
+                    device.name,
+                    err,
+                )
         return 255
 
     @property
@@ -286,103 +289,14 @@ class GoogleHomeCloudLight(
         is_nightlight: bool = False,
     ) -> None:
         """Forward command via Google Assistant SDK with optional media_player target."""
-        if not self.hass.services.has_service(
-            "google_assistant_sdk", "send_text_command"
-        ):
-            return
-
         target_mp = self._find_target_media_player() if target_media_player else None
-
-        # Check config option for muting nightlight command
-        config_entry = getattr(self.coordinator, "config_entry", None)
-        mute_enabled = DEFAULT_MUTE_SDK_NIGHTLIGHT
-        if config_entry:
-            mute_enabled = config_entry.options.get(
-                CONF_MUTE_SDK_NIGHTLIGHT,
-                config_entry.data.get(
-                    CONF_MUTE_SDK_NIGHTLIGHT, DEFAULT_MUTE_SDK_NIGHTLIGHT
-                ),
-            )
-
-        should_mute = bool(is_nightlight and mute_enabled and target_mp)
-        prev_volume: float | None = None
-        prev_muted: bool | None = None
-        did_mute = False
-
-        if should_mute and target_mp:
-            mp_state = self.hass.states.get(target_mp)
-            # Only mute if not currently playing media
-            if mp_state and mp_state.state != "playing":
-                prev_volume = mp_state.attributes.get("volume_level")
-                prev_muted = mp_state.attributes.get("is_volume_muted")
-
-                try:
-                    if self.hass.services.has_service("media_player", "volume_mute"):
-                        await self.hass.services.async_call(
-                            "media_player",
-                            "volume_mute",
-                            {"entity_id": target_mp, "is_volume_muted": True},
-                            blocking=True,
-                        )
-                        did_mute = True
-                    elif prev_volume is not None and self.hass.services.has_service(
-                        "media_player", "volume_set"
-                    ):
-                        await self.hass.services.async_call(
-                            "media_player",
-                            "volume_set",
-                            {"entity_id": target_mp, "volume_level": 0.0},
-                            blocking=True,
-                        )
-                        did_mute = True
-                except Exception as ex:
-                    _LOGGER.debug("Could not mute media player %s: %s", target_mp, ex)
-
-        try:
-            service_data: dict[str, Any] = {"command": command}
-
-            # For Issue #11: When is_nightlight and nightlight mute is enabled, or no supporting media player found,
-            # omit media_player from service_data to execute silently via fallback named commands
-            if target_mp and not should_mute:
-                service_data["media_player"] = target_mp
-
-            _LOGGER.debug(
-                "Sending Assistant SDK command: %s (data=%s)", command, service_data
-            )
-            # Use blocking=True to wait until Google Assistant has processed and spoken the response
-            await self.hass.services.async_call(
-                "google_assistant_sdk",
-                "send_text_command",
-                service_data,
-                blocking=True,
-            )
-        except Exception as ex:
-            _LOGGER.warning("Error invoking google_assistant_sdk: %s", ex)
-        finally:
-            if did_mute and target_mp:
-                try:
-                    # Give assistant response a brief moment to finish audio output if needed
-                    await asyncio.sleep(1.0)
-                    if prev_muted is not None and self.hass.services.has_service(
-                        "media_player", "volume_mute"
-                    ):
-                        await self.hass.services.async_call(
-                            "media_player",
-                            "volume_mute",
-                            {"entity_id": target_mp, "is_volume_muted": prev_muted},
-                            blocking=True,
-                        )
-                    elif prev_volume is not None and self.hass.services.has_service(
-                        "media_player", "volume_set"
-                    ):
-                        await self.hass.services.async_call(
-                            "media_player",
-                            "volume_set",
-                            {"entity_id": target_mp, "volume_level": prev_volume},
-                            blocking=True,
-                        )
-                except Exception as ex:
-                    _LOGGER.debug("Could not restore volume on %s: %s", target_mp, ex)
+        await async_send_light_assistant_command(
+            self.hass,
+            self.coordinator,
+            command,
+            target_mp,
+            is_nightlight=is_nightlight,
+        )
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn on light."""

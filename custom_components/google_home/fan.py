@@ -14,9 +14,6 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from homeassistant.util.percentage import (
-    ranged_value_to_percentage,
-)
 
 from .assistant_helper import format_command
 from .cloud_coordinator import GoogleHomeCloudDataUpdateCoordinator
@@ -32,6 +29,13 @@ from .const import (
     THIRD_PARTY_MODE_READONLY,
     clean_mac_address,
     get_structure_url,
+)
+from .fan_helpers import (
+    get_fan_is_on,
+    get_fan_percentage,
+    get_fan_preset_mode,
+    get_fan_speed_count,
+    get_fan_supported_features,
 )
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
@@ -164,48 +168,12 @@ class GoogleHomeCloudFan(
     @property
     def supported_features(self) -> FanEntityFeature:
         """Return supported fan features."""
-        features = FanEntityFeature.TURN_ON | FanEntityFeature.TURN_OFF
-        cdev = self.get_cloud_device()
-        if not cdev:
-            return features
-
-        traits = cdev.traits or []
-        if (
-            "action.devices.traits.FanSpeed" in traits
-            or "currentFanSpeedPercent" in cdev.state
-            or "fanSpeedPercent" in cdev.state
-            or "speed" in cdev.state
-        ):
-            features |= FanEntityFeature.SET_SPEED
-            features |= FanEntityFeature.PRESET_MODE
-
-        # Smart fans like Xiaomi / Dyson with FanSpeed also support oscillation and direction in HomeGraph
-        if (
-            "action.devices.traits.Oscillation" in traits
-            or "action.devices.traits.FanSpeed" in traits
-            or "isOscillating" in cdev.state
-        ):
-            features |= FanEntityFeature.OSCILLATE
-
-        if (
-            "action.devices.traits.Reverse" in traits
-            or "action.devices.traits.FanSpeed" in traits
-            or "fanDirection" in cdev.state
-        ):
-            features |= FanEntityFeature.DIRECTION
-
-        return features
+        return get_fan_supported_features(self.get_cloud_device())
 
     @property
     def speed_count(self) -> int:
         """Return the number of speeds the fan supports (e.g. 4 for Level1-Level4)."""
-        cdev = self.get_cloud_device()
-        if not cdev:
-            return 100
-        avail = cdev.attributes.get("availableFanSpeeds")
-        if isinstance(avail, dict) and "speeds" in avail and avail["speeds"]:
-            return len(avail["speeds"])
-        return 4
+        return get_fan_speed_count(self.get_cloud_device())
 
     @property
     def preset_modes(self) -> list[str] | None:
@@ -215,63 +183,17 @@ class GoogleHomeCloudFan(
     @property
     def preset_mode(self) -> str | None:
         """Return the current preset mode."""
-        cdev = self.get_cloud_device()
-        if not cdev:
-            return None
-        pct = self.percentage
-        if pct is not None:
-            if pct <= 25:
-                return "Level 1"
-            if pct <= 50:
-                return "Level 2"
-            if pct <= 75:
-                return "Level 3"
-            return "Level 4"
-        return str(cdev.state.get("currentFanSpeedSetting", "Level 1"))
+        return get_fan_preset_mode(self.get_cloud_device(), self.percentage)
 
     @property
     def is_on(self) -> bool | None:
         """Return True if fan is on."""
-        cdev = self.get_cloud_device()
-        if not cdev:
-            return None
-        # Check standard on/off state
-        if "on" in cdev.state:
-            return bool(cdev.state["on"])
-        if "is_on" in cdev.state:
-            return bool(cdev.state["is_on"])
-        if "currentFanSpeedPercent" in cdev.state:
-            return float(cdev.state["currentFanSpeedPercent"]) > 0
-        return False
+        return get_fan_is_on(self.get_cloud_device())
 
     @property
     def percentage(self) -> int | None:
         """Return current speed percentage (0-100)."""
-        cdev = self.get_cloud_device()
-        if not cdev:
-            return None
-        # Percentage directly in state
-        pct = cdev.state.get(
-            "currentFanSpeedPercent", cdev.state.get("fanSpeedPercent")
-        )
-        if pct is not None:
-            try:
-                return int(round(float(pct)))
-            except (ValueError, TypeError):
-                pass
-        # Numeric speed level mapping
-        speed = cdev.state.get("currentFanSpeedSetting", cdev.state.get("speed"))
-        if speed is not None:
-            try:
-                sp_num = float(speed)
-                max_speed = 100.0
-                avail = cdev.attributes.get("availableFanSpeeds")
-                if isinstance(avail, dict) and "speeds" in avail and avail["speeds"]:
-                    max_speed = float(len(avail["speeds"]))
-                return int(round(ranged_value_to_percentage((1, max_speed), sp_num)))
-            except Exception:
-                pass
-        return None
+        return get_fan_percentage(self.get_cloud_device())
 
     @property
     def oscillating(self) -> bool | None:
