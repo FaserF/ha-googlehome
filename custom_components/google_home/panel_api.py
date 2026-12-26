@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
+
+_LOGGER = logging.getLogger(__name__)
 
 from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
@@ -353,8 +356,10 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
             )
             async_register_hub_api_views(hass)
             hass.data[f"{DOMAIN}_hub_registered"] = True
-        except Exception:
-            pass
+        except Exception as err:
+            _LOGGER.debug(
+                "Failed to register Google Auth Hub static paths/views: %s", err
+            )
 
     show_panel = bool(
         entry.options.get(CONF_SHOW_PANEL, entry.data.get(CONF_SHOW_PANEL, True))
@@ -366,7 +371,7 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
             from homeassistant.components import frontend
 
             panel_file = (
-                Path(__file__).parent / "static" / "panel" / "googlehome-panel.js"
+                Path(__file__).parent / "static" / "panel" / "google-home-panel.js"
             )
             cache_key = await hass.async_add_executor_job(
                 lambda: (
@@ -375,7 +380,7 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
                     else ""
                 )
             )
-            js_url = f"{AUTH_HUB_STATIC_PATH}/googlehome-panel.js" + (
+            js_url = f"{AUTH_HUB_STATIC_PATH}/google-home-panel.js" + (
                 f"?v={cache_key}" if cache_key else ""
             )
 
@@ -404,11 +409,13 @@ async def async_setup_auth_hub(hass: HomeAssistant, entry: Any) -> None:
                     for p in sig.parameters.values()
                 ):
                     kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
-            except (TypeError, ValueError):
-                pass
+            except (TypeError, ValueError) as err:
+                _LOGGER.debug(
+                    "Could not inspect async_register_panel signature: %s", err
+                )
             await panel_custom.async_register_panel(hass, **kwargs)
-        except Exception:
-            pass
+        except Exception as err:
+            _LOGGER.debug("Failed to register Google Auth Hub panel: %s", err)
 
     if not hass.services.has_service(DOMAIN, "migrate_addon"):
 
@@ -455,5 +462,5 @@ def async_unload_auth_hub(hass: HomeAssistant) -> None:
             from .const import AUTH_HUB_PANEL_URL_PATH
 
             frontend.async_remove_panel(hass, AUTH_HUB_PANEL_URL_PATH)
-        except Exception:
-            pass
+        except Exception as err:
+            _LOGGER.debug("Failed to remove Google Auth Hub panel on unload: %s", err)

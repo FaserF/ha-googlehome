@@ -6,15 +6,28 @@ import logging
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
+from aiohttp import ClientError
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+try:
+    from homeassistant.helpers.update_coordinator import (  # type: ignore[attr-defined]
+        UpdateFailedUnreachable,
+    )
+except ImportError:
+    UpdateFailedUnreachable = UpdateFailed  # type: ignore[assignment,misc]
+
 from .addon_client import async_try_recover_token_from_addon
 from .cloud_models import CloudHomeDevice
 from .const import DOMAIN
-from .exceptions import AuthenticationFailed, InvalidMasterToken, TwoFactorRequired
+from .exceptions import (
+    AuthenticationFailed,
+    DeviceConnectionError,
+    InvalidMasterToken,
+    TwoFactorRequired,
+)
 
 if TYPE_CHECKING:
     from .cloud_api import GoogleHomeCloudClient
@@ -134,9 +147,15 @@ class GoogleHomeCloudDataUpdateCoordinator(
             raise ConfigEntryAuthFailed(
                 f"Google Home Cloud authentication expired or invalid: {err}"
             ) from err
+        except (ClientError, TimeoutError, OSError, DeviceConnectionError) as err:
+            msg = str(err).strip() or type(err).__name__
+            raise UpdateFailedUnreachable(
+                f"Google Home Cloud unreachable: {msg}"
+            ) from err
         except Exception as err:
+            msg = str(err).strip() or type(err).__name__
             raise UpdateFailed(
-                f"Error updating Google Home Cloud HomeGraph: {err}"
+                f"Error updating Google Home Cloud HomeGraph: {msg}"
             ) from err
 
     def get_device(self, device_id: str) -> CloudHomeDevice | None:

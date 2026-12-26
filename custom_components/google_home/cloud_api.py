@@ -356,6 +356,8 @@ class GoogleHomeCloudClient:
                         agent_name=agent_name,
                     )
                     return stub
-        except Exception:
-            pass
+        except Exception as err:
+            _LOGGER.debug(
+                "Could not resolve cloud device stub for %s: %s", device_id, err
+            )
         return None

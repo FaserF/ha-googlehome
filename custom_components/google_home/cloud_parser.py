@@ -11,6 +11,29 @@ from .const import clean_mac_address
 
 _LOGGER = logging.getLogger(__name__)
 
+
+def _parse_int(raw: str | None) -> int | None:
+    """Parse an integer string from protobuf text, returning None on invalid input."""
+    if raw is None:
+        return None
+    try:
+        return int(raw)
+    except ValueError:
+        _LOGGER.debug("Ignoring non-integer HomeGraph value: %r", raw)
+        return None
+
+
+def _parse_float(raw: str | None) -> float | None:
+    """Parse a float string from protobuf text, returning None on invalid input."""
+    if raw is None:
+        return None
+    try:
+        return float(raw)
+    except ValueError:
+        _LOGGER.debug("Ignoring non-float HomeGraph value: %r", raw)
+        return None
+
+
 KNOWN_HA_AGENT_PATTERNS = (
     "homeassistant",
     "home-assistant",
@@ -290,18 +313,13 @@ def parse_cloud_devices(
                 re.IGNORECASE | re.DOTALL,
             )
             if bri_match:
-                try:
-                    state_dict["brightness"] = int(bri_match.group(1))
-                except ValueError:
-                    pass
+                if (val := _parse_int(bri_match.group(1))) is not None:
+                    state_dict["brightness"] = val
             else:
                 # Generic brightness pattern in proto dumps
                 bri_gen = re.search(r'"brightness":\s*(\d+)', m30_str)
-                if bri_gen:
-                    try:
-                        state_dict["brightness"] = int(bri_gen.group(1))
-                    except ValueError:
-                        pass
+                if bri_gen and (val := _parse_int(bri_gen.group(1))) is not None:
+                    state_dict["brightness"] = val
 
             # Extract Color (spectrumRGB)
             color_match = re.search(
@@ -309,11 +327,8 @@ def parse_cloud_devices(
                 m30_str,
                 re.IGNORECASE | re.DOTALL,
             )
-            if color_match:
-                try:
-                    state_dict["color"] = {"spectrumRGB": int(color_match.group(1))}
-                except ValueError:
-                    pass
+            if color_match and (val := _parse_int(color_match.group(1))) is not None:
+                state_dict["color"] = {"spectrumRGB": val}
 
             # Extract Cover OpenPercent (0-100%)
             open_pct_match = re.search(
@@ -321,11 +336,11 @@ def parse_cloud_devices(
                 m30_str,
                 re.IGNORECASE | re.DOTALL,
             )
-            if open_pct_match:
-                try:
-                    state_dict["openPercent"] = int(open_pct_match.group(1))
-                except ValueError:
-                    pass
+            if (
+                open_pct_match
+                and (val := _parse_int(open_pct_match.group(1))) is not None
+            ):
+                state_dict["openPercent"] = val
 
             # Extract Fan Speed Percent / Fan Speed Setting
             fan_pct_match = re.search(
@@ -333,11 +348,11 @@ def parse_cloud_devices(
                 m30_str,
                 re.IGNORECASE | re.DOTALL,
             )
-            if fan_pct_match:
-                try:
-                    state_dict["currentFanSpeedPercent"] = int(fan_pct_match.group(1))
-                except ValueError:
-                    pass
+            if (
+                fan_pct_match
+                and (val := _parse_int(fan_pct_match.group(1))) is not None
+            ):
+                state_dict["currentFanSpeedPercent"] = val
 
             # Extract Lock State
             lock_match = re.search(
@@ -375,24 +390,18 @@ def parse_cloud_devices(
                 re.IGNORECASE | re.DOTALL,
             )
             if amb_match:
-                try:
-                    raw_amb = amb_match.group(1) or amb_match.group(2)
-                    if raw_amb is not None:
-                        state_dict["thermostatTemperatureAmbient"] = float(raw_amb)
-                except ValueError:
-                    pass
+                raw_amb = amb_match.group(1) or amb_match.group(2)
+                if (fval := _parse_float(raw_amb)) is not None:
+                    state_dict["thermostatTemperatureAmbient"] = fval
             set_match = re.search(
                 r'(?:thermostatTemperatureSetpoint|temperatureSetpoint)[^}]*?(?:int\d+|val\d+|num\d+|value|float\d+):\s*([0-9\.]+)|"(?:thermostatTemperatureSetpoint|temperatureSetpoint)":\s*(-?[0-9\.]+)',
                 m30_str,
                 re.IGNORECASE | re.DOTALL,
             )
             if set_match:
-                try:
-                    raw_set = set_match.group(1) or set_match.group(2)
-                    if raw_set is not None:
-                        state_dict["thermostatTemperatureSetpoint"] = float(raw_set)
-                except ValueError:
-                    pass
+                raw_set = set_match.group(1) or set_match.group(2)
+                if (fval := _parse_float(raw_set)) is not None:
+                    state_dict["thermostatTemperatureSetpoint"] = fval
             mode_match = re.search(
                 r'(?:thermostatMode|hvacMode)[^}]*?(?:string\d+|val\d+|value):\s*"([^"]+)"|"(?:thermostatMode|hvacMode)":\s*"([^"]+)"',
                 m30_str,
@@ -410,19 +419,14 @@ def parse_cloud_devices(
                 re.IGNORECASE | re.DOTALL,
             )
             if vol_match:
-                try:
-                    state_dict["currentVolume"] = int(vol_match.group(1))
-                    state_dict["volume"] = int(vol_match.group(1))
-                except ValueError:
-                    pass
+                if (val := _parse_int(vol_match.group(1))) is not None:
+                    state_dict["currentVolume"] = val
+                    state_dict["volume"] = val
             else:
                 vol_gen = re.search(r'"(?:currentVolume|volume)":\s*(\d+)', m30_str)
-                if vol_gen:
-                    try:
-                        state_dict["currentVolume"] = int(vol_gen.group(1))
-                        state_dict["volume"] = int(vol_gen.group(1))
-                    except ValueError:
-                        pass
+                if vol_gen and (val := _parse_int(vol_gen.group(1))) is not None:
+                    state_dict["currentVolume"] = val
+                    state_dict["volume"] = val
 
             # Extract Mute state
             mute_match = re.search(

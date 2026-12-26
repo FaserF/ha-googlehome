@@ -127,8 +127,10 @@ class GlocaltokensApiClient(AuthMixin, DiscoveryMixin, OperationsMixin):
                                 else round(raw_vol)
                             )
                             device.set_alarm_volume(vol_pct)
-                except Exception:
-                    pass
+                except Exception as err:
+                    _LOGGER.debug(
+                        "Failed to read alarm volume for %s: %s", device.name, err
+                    )
 
             # Poll Device Media / Speech Live Volume
             try:
@@ -191,8 +193,13 @@ class GlocaltokensApiClient(AuthMixin, DiscoveryMixin, OperationsMixin):
                 if raw_rssi is not None:
                     try:
                         rssi_int = int(raw_rssi)
-                    except (ValueError, TypeError):
-                        pass
+                    except (ValueError, TypeError) as err:
+                        _LOGGER.debug(
+                            "Invalid RSSI value %r for %s: %s",
+                            raw_rssi,
+                            device.name,
+                            err,
+                        )
 
                 device.set_wifi_info(
                     ssid=str(raw_ssid) if raw_ssid is not None else None,
@@ -293,8 +300,12 @@ class GlocaltokensApiClient(AuthMixin, DiscoveryMixin, OperationsMixin):
                             bt_mac = bt_status.get("mac_address") or bt_status.get(
                                 "device_address"
                             )
-                    except Exception:
-                        pass
+                    except Exception as err:
+                        _LOGGER.debug(
+                            "Failed to read Bluetooth status for %s: %s",
+                            device.name,
+                            err,
+                        )
                 device.set_bluetooth_mac(bt_mac)
 
             device.available = True

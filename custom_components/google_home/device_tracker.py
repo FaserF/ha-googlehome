@@ -185,8 +185,12 @@ class GoogleHomePresenceTracker(
                 raw_att = m_att.group(1).decode("utf-8", errors="ignore")
                 # Format into friendly text: e.g. "ALL_HOUSEHOLD_MEMBERS" -> "all_household_members"
                 attendance = raw_att.replace("ATTENDANCE_STATE_", "").lower()
-        except Exception:
-            pass
+        except Exception as err:
+            _LOGGER.debug(
+                "Could not parse HomeGraph presence for structure %s: %s",
+                self._structure_id,
+                err,
+            )
         return presence, attendance
 
     @property

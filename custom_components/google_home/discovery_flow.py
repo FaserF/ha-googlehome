@@ -89,8 +89,8 @@ class DiscoveryFlowMixin:
             if isinstance(fn_val, bytes):
                 try:
                     device_name = fn_val.decode("utf-8")
-                except UnicodeDecodeError:
-                    pass
+                except UnicodeDecodeError as err:
+                    _LOGGER.debug("Ignoring non-UTF-8 zeroconf fn property: %s", err)
             elif isinstance(fn_val, str):
                 device_name = fn_val
 

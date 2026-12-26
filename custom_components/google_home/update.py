@@ -200,8 +200,10 @@ class GoogleHomeUpdateEntity(GoogleHomeBaseEntity, UpdateEntity):
                     pct = int(match.group(1))
                     if 0 <= pct <= 100:
                         return pct
-                except ValueError:
-                    pass
+                except ValueError as err:
+                    _LOGGER.debug(
+                        "Could not parse OTA progress from %r: %s", status, err
+                    )
         return None
 
     @property

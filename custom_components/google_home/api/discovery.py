@@ -116,8 +116,12 @@ class DiscoveryMixin:
                                             dev_structure_id = p_uuid
                                             dev_structure_name = available_homes[p_uuid]
                                             break
-                    except Exception:
-                        pass
+                    except Exception as err:
+                        _LOGGER.debug(
+                            "Failed to scan HomeGraph rooms for %s: %s",
+                            getattr(device, "device_name", ""),
+                            err,
+                        )
 
                 if not dev_structure_id and available_homes:
                     first_hid = next(iter(available_homes))

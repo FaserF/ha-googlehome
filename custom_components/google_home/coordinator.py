@@ -7,13 +7,20 @@ import logging
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from aiohttp import ClientTimeout
+from aiohttp import ClientError, ClientTimeout
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+try:
+    from homeassistant.helpers.update_coordinator import (  # type: ignore[attr-defined]
+        UpdateFailedUnreachable,
+    )
+except ImportError:
+    UpdateFailedUnreachable = UpdateFailed  # type: ignore[assignment,misc]
 
 from .addon_client import async_try_recover_token_from_addon
 from .const import (
@@ -24,7 +31,12 @@ from .const import (
     FIRMWARE_VERSIONS_URL,
     HARDWARE_MODEL_MAP,
 )
-from .exceptions import AuthenticationFailed, InvalidMasterToken, TwoFactorRequired
+from .exceptions import (
+    AuthenticationFailed,
+    DeviceConnectionError,
+    InvalidMasterToken,
+    TwoFactorRequired,
+)
 from .firmware import firmware_version_family
 from .models import (
     GoogleHomeAlarmStatus,
@@ -109,8 +121,14 @@ class GoogleHomeDataUpdateCoordinator(DataUpdateCoordinator[list[GoogleHomeDevic
             raise ConfigEntryAuthFailed(
                 f"Google Home authentication expired or invalid: {err}"
             ) from err
+        except (ClientError, TimeoutError, OSError, DeviceConnectionError) as err:
+            msg = str(err).strip() or type(err).__name__
+            raise UpdateFailedUnreachable(
+                f"Google Home unreachable while updating devices: {msg}"
+            ) from err
         except Exception as err:
-            raise UpdateFailed(f"Error updating Google Home devices: {err}") from err
+            msg = str(err).strip() or type(err).__name__
+            raise UpdateFailed(f"Error updating Google Home devices: {msg}") from err
 
     async def _async_sync_firmware_versions(
         self, devices: list[GoogleHomeDevice]

@@ -353,9 +353,12 @@ async def _async_cleanup_stale_devices_and_entities(
                                                 ("cast", c_uuid)
                                             )
                                         )
-                                    except TypeError:
-                                        # HA version requires config_entry_id — skip merge
-                                        pass
+                                    except TypeError as err:
+                                        _LOGGER.debug(
+                                            "Skipping Cast device merge for %s (HA signature mismatch): %s",
+                                            c_uuid,
+                                            err,
+                                        )
                                     if cast_dev and cast_dev.id != dev_entry.id:
                                         _LOGGER.info(
                                             "Merging Cast device %s with Google Home device %s (%s)",
@@ -379,8 +382,12 @@ async def _async_cleanup_stale_devices_and_entities(
                                             )
                                         try:
                                             dev_reg.async_remove_device(cast_dev.id)
-                                        except Exception:
-                                            pass
+                                        except Exception as err:
+                                            _LOGGER.debug(
+                                                "Failed to remove merged Cast device %s: %s",
+                                                cast_dev.id,
+                                                err,
+                                            )
                                 break
                         # 2. Cloud coordinator
                         if cloud_coordinator:
