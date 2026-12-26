@@ -12,12 +12,13 @@ permissions:
 
 concurrency:
   group: update-firmware-versions
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   update-firmware:
     name: Scrape & Update Firmware Versions
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1

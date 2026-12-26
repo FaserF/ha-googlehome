@@ -16,11 +16,11 @@ install:
 	pre-commit install
 
 test:
-	pytest --cov=custom_components.openwrt --cov-report=term-missing
+	pytest --cov=custom_components.google_home --cov-report=term-missing
 
 lint:
 	ruff check .
-	mypy custom_components/openwrt
+	mypy custom_components/google_home
 
 format:
 	ruff format .
