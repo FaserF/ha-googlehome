@@ -66,7 +66,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.04em;
-        color: var(--muted);
+        color: var(--faserf-text-muted, var(--muted));
         margin: 10px 0 5px;
       }
       input {
@@ -422,9 +422,32 @@ export class GoogleHomeAuthHubPanel extends LitElement {
     }
   }
 
+  private async _copyText(text: string): Promise<void> {
+    try {
+      await navigator.clipboard?.writeText(text);
+      this._msg = "Copied to clipboard.";
+    } catch {
+      this._err = "Could not copy to clipboard.";
+    }
+  }
+
+  private _renderLoadError() {
+    return html`
+      <div class="ha-glass-card" role="alert">
+        <h3 class="gh-section-title">Unable to load Google Auth Hub</h3>
+        <div class="gh-sub-note">${this._err}</div>
+        <div class="gh-actions-row">
+          <button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => this._load()}>
+            Retry
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
   private _renderOverview() {
     const st = this._status;
-    if (!st) return renderSkeletonCards(2, 110);
+    if (!st) return this._err ? this._renderLoadError() : renderSkeletonCards(2, 110);
     if (!st.configured) {
       return renderEmptyState({
         title: "Google Home Integration Not Configured",
@@ -500,7 +523,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
 
   private _renderFindMy() {
     const st = this._status;
-    if (!st) return renderSkeletonCards(2, 110);
+    if (!st) return this._err ? this._renderLoadError() : renderSkeletonCards(2, 110);
     const fm = st.findmy || { ready: false, checks: {} };
     const checks = fm.checks || {};
     return html`
@@ -566,7 +589,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
               </button>
             </div>
           </div>
-          ${this._interactiveUrl
+          ${this._interactiveUrl && this._interactiveUrl.startsWith("https://")
             ? html`<div class="gh-interactive-box">
                 <div class="gh-interactive-note">
                   Interactive Google confirmation required for E2EE shared_key:
@@ -575,7 +598,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
                   Open Google EmbeddedSetup
                 </a>
               </div>`
-            : ""}
+            : nothing}
         </div>
       </div>
     `;
@@ -639,7 +662,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
                         onOpenReadme: (sectionId) => { this._about = { ...this._about, subTab: "readme", readmeSectionId: sectionId }; this._openSystem("about"); },
                         onReloadEntry: (eid) => void this._reloadEntry(eid),
                         onNavigateHa: (path) => navigateToHaPath(path),
-                        onCopyDeepLink: (url) => { void navigator.clipboard?.writeText(url); },
+                        onCopyDeepLink: (url) => { void this._copyText(url); },
                       },
                     )
                   : renderAboutView(
@@ -656,7 +679,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
                       {
                         locale: (this.hass as any)?.locale?.language?.toLowerCase().startsWith("de") || (this.hass as any)?.language?.toLowerCase().startsWith("de") ? "de" : "en",
                         onNavigateHa: (path) => navigateToHaPath(path),
-                        onCopyText: (text) => { void navigator.clipboard?.writeText(text); },
+                        onCopyText: (text) => { void this._copyText(text); },
                         onOpenSettings: () => this._openSystem("config"),
                       },
                     )}
@@ -669,9 +692,9 @@ export class GoogleHomeAuthHubPanel extends LitElement {
       })}
       ${this._err || this._msg
         ? html`
-            <div class="ha-toast ${this._err ? "err" : "ok"}" role="status">
+            <div class="ha-toast ${this._err ? "err" : "ok"}" role=${this._err ? "alert" : "status"} aria-live=${this._err ? "assertive" : "polite"}>
               <span>${this._err || this._msg}</span>
-              <button class="ha-ui-btn gh-toast-close" @click=${() => { this._err = ""; this._msg = ""; }}>✕</button>
+              <button class="ha-ui-btn gh-toast-close" aria-label="Dismiss message" @click=${() => { this._err = ""; this._msg = ""; }}>✕</button>
             </div>
           `
         : nothing}
