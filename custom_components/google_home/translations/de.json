@@ -6,6 +6,9 @@
         "description": "{start_banner}\n\n{discovery_intro}{addon_info_hint}Google verlangt eine Authentifizierung, um deine Google Home & Nest Lautsprecher und Cloud-Geräte abzufragen.\n\n### 🔐 Wähle deine Anmeldemethode:\n- **Token (Master-Token / Web-OAuth-Token)**: 100% zuverlässig, von der Community empfohlen.\n- **Google Auth Hub Add-on**: Automatische Einrichtung über das Add-on (Auto-Erkennung, startet automatisch via Supervisor, inkl. Live-Browser).",
         "data": {
           "auth_method": "Anmeldemethode"
+        },
+        "data_description": {
+          "auth_method": "Wähle, ob du einen Google-Token direkt einfügst oder dich über das Google Auth Hub Add-on anmeldest."
         }
       },
       "token": {
@@ -14,6 +17,10 @@
         "data": {
           "username": "Google-Konto E-Mail-Adresse",
           "master_token": "Token (oauth2_4/... oder aas_et/...)"
+        },
+        "data_description": {
+          "username": "E-Mail-Adresse des Google-Kontos, mit dem deine Google Home Geräte verknüpft sind.",
+          "master_token": "Füge entweder einen langlebigen Master-Token (aas_et/...) oder ein frisches EmbeddedSetup oauth_token Cookie (oauth2_4/...) ein."
         }
       },
       "mode": {
@@ -28,6 +35,11 @@
           "excluded_services": "Auszuschließende verknüpfte Dienste"
         },
         "data_description": {
+          "operation_mode": "Wähle Hybrid für lokale Lautsprecher-Abfragen plus Cloud HomeGraph, Nur Lokal für LAN-Lautsprecher oder Nur Cloud ohne lokale Abfragen.",
+          "third_party_entity_mode": "Steuert, wie in Google Home verknüpfte Drittanbieter-Geräte als Entitäten in Home Assistant bereitgestellt werden.",
+          "selected_homes": "Wähle die zu importierenden Google Home Haushalte aus. Leer lassen, um alle zu synchronisieren.",
+          "ignore_ha_synced_devices": "Überspringt Geräte, die aus Home Assistant zu Google Home synchronisiert wurden, um Duplikate und Rückkopplungen zu vermeiden.",
+          "mute_sdk_nightlight": "Schaltet den Ziellautsprecher bei Nachtlicht-Befehlen über das Google Assistant SDK kurzzeitig stumm, sofern nichts abgespielt wird.",
           "excluded_services": "Geräte und Routinen der ausgewählten Dienste werden nicht importiert. Leer lassen, um alle Dienste einzubeziehen."
         }
       },
@@ -37,6 +49,10 @@
         "data": {
           "addon_host": "Add-on Host",
           "addon_port": "Add-on Port"
+        },
+        "data_description": {
+          "addon_host": "Hostname oder IP-Adresse des laufenden Google Auth Hub Add-ons.",
+          "addon_port": "HTTP-API-Port des Google Auth Hub Add-ons."
         }
       },
       "addon_login": {
@@ -47,6 +63,12 @@
           "password": "Passwort (optional bei Token oder Ingress)",
           "master_token": "Master- / OAuth-Token (optional: aas_et/... oder oauth2_4/...)",
           "open_ingress": "Google Auth Hub Ingress Web UI öffnen (Live-Browser)"
+        },
+        "data_description": {
+          "username": "E-Mail-Adresse des Google-Kontos für die Anmeldung.",
+          "password": "Google-Kontopasswort oder App-Passwort. Leer lassen, wenn ein Token angegeben oder der Live-Browser genutzt wird.",
+          "master_token": "Optionaler Master-Token (aas_et/...) oder oauth_token Cookie (oauth2_4/...), um die Passwort-Anmeldung zu überspringen.",
+          "open_ingress": "Aktivieren, um Anmeldung, 2FA oder CAPTCHA interaktiv direkt im Live-Browser des Add-ons abzuschließen."
         }
       },
       "addon_existing": {
@@ -54,6 +76,9 @@
         "description": "Ein aktiver Master-Token für **{email}** wurde im Google Auth Hub Add-on gefunden.\n\nMöchtest du diesen bestehenden Master-Token übernehmen oder dich neu anmelden?",
         "data": {
           "existing_action": "Aktion"
+        },
+        "data_description": {
+          "existing_action": "Wähle, ob der im Add-on gespeicherte Token übernommen oder eine neue Anmeldung gestartet werden soll."
         }
       },
       "addon_2fa": {
@@ -62,6 +87,10 @@
         "data": {
           "two_factor_code": "Bestätigungscode (SMS / Authenticator-App)",
           "open_ingress": "Zur Google Auth Hub Ingress Web UI wechseln (Live-Browser)"
+        },
+        "data_description": {
+          "two_factor_code": "Gib den Einmal-Bestätigungscode von Google oder aus deiner Authenticator-App ein.",
+          "open_ingress": "Wechsle in den interaktiven Live-Browser, falls Google eine Browser-Prüfung verlangt."
         }
       },
       "addon_ingress": {
@@ -74,6 +103,9 @@
         "description": "✅ **Master-Token für {email} erfolgreich gespeichert!**\n\nDie Integration ist eingerichtet und benötigt das Add-on im Dauerbetrieb nicht mehr.\n\nWas möchtest du mit dem Add-on tun?",
         "data": {
           "addon_action": "Aktion für Add-on"
+        },
+        "data_description": {
+          "addon_action": "Wähle, ob das Google Auth Hub Add-on nach dem Token-Import gestoppt, deinstalliert oder weiter betrieben werden soll."
         }
       },
       "reauth_addon": {
@@ -81,6 +113,9 @@
         "description": "Im **Google Auth Hub Add-on** wurde ein neuer aktiver Master-Token für **{username}** gefunden.\n\nMöchtest du diesen Master-Token direkt und automatisch übernehmen?",
         "data": {
           "reauth_action": "Aktion"
+        },
+        "data_description": {
+          "reauth_action": "Erkannten Token aus dem Add-on übernehmen oder Zugangsdaten manuell eingeben."
         }
       },
       "reauth_confirm": {
@@ -88,6 +123,9 @@
         "description": "✅ Eine aktive Google Auth Hub Sitzung wurde auf `{addon_host}:{addon_port}` für **{username}** erkannt.\n\nWähle, wie du die Zugangsdaten erneuern oder das Konto wechseln möchtest:",
         "data": {
           "reauth_action": "Anmeldemethode"
+        },
+        "data_description": {
+          "reauth_action": "Wähle, wie deine Google-Sitzung erneuert oder ein anderes Konto verbunden werden soll."
         }
       },
       "reauth_confirm_no_session": {
@@ -95,6 +133,9 @@
         "description": "⚠️ Google Auth Hub ist unter `{addon_host}:{addon_port}` erreichbar, enthält aber noch keinen aktiven Master-Token für **{username}**.\n\nWähle die Methode zur Neuanmeldung:",
         "data": {
           "reauth_action": "Anmeldemethode"
+        },
+        "data_description": {
+          "reauth_action": "Wähle, ob du dich über den Add-on Live-Browser anmeldest oder direkt einen neuen Token einfügst."
         }
       },
       "reauth_confirm_offline": {
@@ -102,6 +143,9 @@
         "description": "Google Home benötigt eine erneute Anmeldung für **{username}** (Google Auth Hub Add-on war unter `{addon_host}:{addon_port}` nicht erreichbar).\n\nWähle die Methode zur Neuanmeldung:",
         "data": {
           "reauth_action": "Anmeldemethode"
+        },
+        "data_description": {
+          "reauth_action": "Wähle die Anmeldemethode, da das Add-on aktuell nicht erreichbar ist."
         }
       },
       "privacy": {
@@ -111,6 +155,11 @@
           "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie",
           "sentinel_issues_opt_in": "Optional: Geschwärzte Fehler- & Diagnoseberichte über HA Sentinel teilen",
           "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
+        },
+        "data_description": {
+          "privacy_accepted": "Erforderlich zur Bestätigung, wie Zugangsdaten und Gerätedaten lokal und gegenüber Google-APIs verarbeitet werden.",
+          "sentinel_issues_opt_in": "Wenn aktiviert, kann HA Sentinel geschwärzte Fehler- und Absturzberichte zur Fehlerbehebung senden.",
+          "sentinel_analytics_opt_in": "Wenn aktiviert, kann HA Sentinel anonyme Nutzungszähler ohne personenbezogene Daten teilen."
         }
       }
     },
@@ -171,6 +220,15 @@
           "known_hosts": "Bekannte Hosts"
         },
         "data_description": {
+          "operation_mode": "Wähle Hybrid für lokale Lautsprecher-Abfragen plus Cloud HomeGraph, Nur Lokal für LAN-Lautsprecher oder Nur Cloud ohne lokale Abfragen.",
+          "third_party_entity_mode": "Steuert, wie in Google Home verknüpfte Drittanbieter-Geräte als Entitäten in Home Assistant bereitgestellt werden.",
+          "selected_homes": "Wähle die zu importierenden Google Home Haushalte aus. Leer lassen, um alle zu synchronisieren.",
+          "ignore_ha_synced_devices": "Überspringt Geräte, die aus Home Assistant zu Google Home synchronisiert wurden, um Duplikate und Rückkopplungen zu vermeiden.",
+          "mute_sdk_nightlight": "Schaltet den Ziellautsprecher bei Nachtlicht-Befehlen über das Google Assistant SDK kurzzeitig stumm, sofern nichts abgespielt wird.",
+          "local_update_interval": "Wie oft lokale Google Home Lautsprecher nach Weckern, Timern und Status abgefragt werden (Sekunden).",
+          "cloud_update_interval": "Wie oft Google HomeGraph Cloud-Geräte aktualisiert werden (Sekunden).",
+          "master_token": "Leer lassen, um den gespeicherten Token zu behalten. Neuen aas_et/... Master-Token oder oauth2_4/... oauth_token Cookie einfügen, um ihn zu ersetzen.",
+          "trigger_reauth": "Aktivieren und speichern, um die geführte Neuanmeldung zum Erneuern der Zugangsdaten oder Kontowechsel zu starten.",
           "excluded_services": "Geräte und Routinen der ausgewählten Dienste werden nicht importiert. Leer lassen, um alle Dienste einzubeziehen.",
           "known_hosts": "IP-Adressen von Lautsprechern und Displays, die die Integration nicht selbst findet, etwa weil sie in einem anderen Netzwerk oder VLAN sind."
         },
