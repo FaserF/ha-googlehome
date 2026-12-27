@@ -1,50 +1,44 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=Google%20Home&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Complete%20Google%20Home%20%26%20Nest%20ecosystem%20for%20Home%20Assistant%3A%20Local%20speaker%20control%20%28alarms...&descAlignY=68&descSize=18" alt="Google Home Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-googlehome" alt="Google Home Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # Google Home
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-googlehome/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-googlehome/actions/workflows/ci.yml)
-[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-googlehome/latest/google_home.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-googlehome/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-googlehome/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-googlehome/actions/workflows/ci.yml)
+[![Downloads](https://img.shields.io/github/downloads/FaserF/ha-googlehome/latest/google_home.zip?label=Downloads&style=flat-square)](https://github.com/FaserF/ha-googlehome/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-googlehome?style=flat-square)](https://github.com/FaserF/ha-googlehome/releases)
-[![License](https://img.shields.io/github/license/FaserF/ha-googlehome.svg?style=flat-square)](LICENSE)
-[![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/HA-Marketplace-blue.svg?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-googlehome&category=integration)
+[![License](https://img.shields.io/github/license/FaserF/ha-googlehome?style=flat-square)](LICENSE)
+[![Home Assistant Marketplace](https://img.shields.io/badge/HA-Marketplace-blue?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-googlehome&category=integration)
 [![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=google_home)
-[![Documentation](https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square)](https://faserf.github.io/ha-googlehome/)
+[![Documentation](https://img.shields.io/badge/docs-Documentation-blue?style=flat-square)](https://faserf.github.io/ha-googlehome/)
 <!-- ha-marketplace:exclude-end -->
 
 Complete Google Home & Nest ecosystem for Home Assistant: Local speaker control (alarms, timers), full Cloud device mapping (fans, lights, switches, media players), routines & household presence.
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-googlehome/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-googlehome/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-googlehome/) · [🚀 Quickstart](#-quickstart) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-googlehome/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Documentation & Guides
+## 📖 Website, Live Demo & Documentation
 
-> Browse the interactive documentation UI at **[https://faserf.github.io/ha-googlehome/](https://faserf.github.io/ha-googlehome/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Explore the documentation at **[https://faserf.github.io/ha-googlehome/](https://faserf.github.io/ha-googlehome/)** — configuration guides, usage examples, and troubleshooting.
 
 [🛡️ Security](https://faserf.github.io/ha-googlehome/security/)
 <!-- readme:docs-end -->
 
 <!-- readme:auto-start -->
 
-## 🏗️ Architecture Overview
+## 🏗️ Overview
 
-Complete Google Home & Nest ecosystem for Home Assistant: Local speaker control (alarms, timers), full Cloud device mapping (fans, lights, switches, media players), routines & household presence. (`v1.3.1-dev0`)
+Complete Google Home & Nest ecosystem for Home Assistant: Local speaker control (alarms, timers), full Cloud device mapping (fans, lights, switches, media players), routines & household presence.
 
-- **Type:** `ha-integration`
-- **Repository:** `https://github.com/FaserF/ha-googlehome`
-- **HA Domain:** `google_home` (`local_polling`)
-- **Detected CLI Flags:** 3 option(s)
+- **Home Assistant Domain:** `google_home` (`local_polling`)
 
 ## 📋 Prerequisites
 
@@ -53,7 +47,7 @@ Complete Google Home & Nest ecosystem for Home Assistant: Local speaker control 
 
 ## 🚀 Quickstart
 
-1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/google_home` into your HA `/config/custom_components/`.
+1. Install via **Home Assistant Marketplace** or copy `custom_components/google_home` into your HA `/config/custom_components/`.
 2. Restart Home Assistant.
 3. Go to **Settings → Devices & Services → Add Integration** and select **Google Home**.
 
@@ -90,9 +84,9 @@ Complete Google Home & Nest ecosystem for Home Assistant: Local speaker control 
 
 **Home Assistant Services:** `google_home.broadcast`, `google_home.delete_alarm`, `google_home.delete_all_alarms`, `google_home.delete_all_timers`, `google_home.delete_timer`, `google_home.export_findmy_secrets`, `google_home.migrate_addon`, `google_home.reboot_device`, `google_home.refresh_devices`, `google_home.set_alarm_volume`
 
-## 🔗 Automatic FaserF Ecosystem Connectors
+## 🔌 Integrations & Protocols
 
-| Connector | Protocol | Integration |
+| Integration | Protocol | Description |
 | :--- | :--- | :--- |
 | **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
 
@@ -145,14 +139,6 @@ More sponsorship options: [https://github.com/sponsors/FaserF](https://github.co
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
-## 🤖 Autonomous Agent Commands
-
-Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
-
-- `@faserf-hermes-agent review` — Request an on-demand automated code review.
-- `@faserf-hermes-agent resolve` — Request autonomous investigation and bugfix PR generation.
-- `@faserf-hermes-agent help` — Display supported commands and capabilities.
-
 ## 🤝 Contributing
 
 Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/ha-googlehome/issues).
