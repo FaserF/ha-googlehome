@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, svg } from "lit";
+import { LitElement, html, nothing, svg } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import repoMeta from "virtual:ha-repo-meta";
 import {
@@ -19,37 +19,15 @@ import {
   navigateToHaPath,
   renderAboutView,
   renderConfigView,
-  renderEmptyState,
   renderHaNav,
   renderHaTopBar,
-  renderHeroCard,
-  renderSkeletonCards,
-  renderStatusPill,
   submitIntegrationOptionsFlow,
   syncPanelUrl,
 } from "@faserf/ha-ui";
 
-interface HassLike {
-  callApi: <T = unknown>(method: string, path: string, data?: Record<string, unknown>) => Promise<T>;
-}
-
-interface HubStatus {
-  configured: boolean;
-  email?: string;
-  has_master_token?: boolean;
-  browserless_url?: string;
-  findmy?: {
-    ready: boolean;
-    checks?: Record<string, boolean>;
-    missing?: string[];
-  };
-  legacy_addon?: {
-    found: boolean;
-    slug?: string;
-  };
-}
-
-type TabId = "overview" | "findmy" | "system";
+import { googleHomePanelStyles } from "./styles.ts";
+import { renderFindMyView, renderOverviewView } from "./views.ts";
+import type { HassLike, HubStatus, TabId } from "./types.ts";
 
 @customElement("googlehome-panel")
 export class GoogleHomeAuthHubPanel extends LitElement {
@@ -59,99 +37,7 @@ export class GoogleHomeAuthHubPanel extends LitElement {
     haUiPrimitiveStyles,
     haAboutStyles,
     haConfigStyles,
-    css`
-      .field-label {
-        display: block;
-        font-size: 0.76rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--faserf-text-muted, var(--muted));
-        margin: 10px 0 5px;
-      }
-      input {
-        width: 100%;
-        padding: 9px 12px;
-        border-radius: 10px;
-        border: 1px solid var(--ha-ui-glass-border);
-        background: var(--surface-2);
-        color: var(--primary-text-color);
-        font: inherit;
-        font-size: 0.86rem;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      }
-      .checks-grid {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin: 10px 0 14px;
-      }
-      .legacy-banner {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        padding: 14px 16px;
-        margin-bottom: 14px;
-        border-radius: 14px;
-        background: rgba(245, 158, 11, 0.14);
-        border: 1px solid rgba(245, 158, 11, 0.35);
-      }
-      .gh-sub-note {
-        font-size: 0.84rem;
-        color: var(--faserf-text-muted, var(--muted));
-        margin-top: 2px;
-      }
-      .gh-section-title {
-        margin: 0 0 6px;
-        font-size: 1rem;
-      }
-      .gh-section-title-flush {
-        margin: 0;
-        font-size: 1rem;
-      }
-      .gh-row-between {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .gh-actions-row {
-        margin-top: 12px;
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .gh-oauth-section {
-        margin-top: 14px;
-        padding-top: 12px;
-        border-top: 1px solid var(--faserf-border, var(--divider-color));
-      }
-      .gh-oauth-title {
-        font-size: 0.9rem;
-        font-weight: 600;
-        margin-bottom: 6px;
-      }
-      .gh-mt-md {
-        margin-top: 10px;
-      }
-      .gh-interactive-box {
-        margin-top: 12px;
-        padding: 10px;
-        border-radius: 8px;
-        border: 1px solid var(--faserf-border, var(--divider-color));
-      }
-      .gh-interactive-note {
-        font-size: 0.85rem;
-        margin-bottom: 6px;
-      }
-      .gh-toast-close {
-        padding: 3px 8px;
-        font-size: 0.75rem;
-      }
-    `,
+    googleHomePanelStyles,
   ];
 
   @property({ attribute: false }) public hass?: HassLike;
@@ -446,162 +332,33 @@ export class GoogleHomeAuthHubPanel extends LitElement {
   }
 
   private _renderOverview() {
-    const st = this._status;
-    if (!st) return this._err ? this._renderLoadError() : renderSkeletonCards(2, 110);
-    if (!st.configured) {
-      return renderEmptyState({
-        title: "Google Home Integration Not Configured",
-        subtitle: "Add the Google Home integration in Home Assistant Settings to enable Auth Hub.",
-      });
-    }
-    const legacy = st.legacy_addon;
-    return html`
-      <div class="ha-tab-enter">
-        ${renderHeroCard({
-          eyebrow: "Google Auth Hub",
-          value: st.has_master_token ? "Token Active" : "Setup Required",
-          subtitle: st.email || "No Google account email configured",
-          badge: renderStatusPill(
-            st.findmy?.ready ? "FindMy Ready" : "FindMy Incomplete",
-            st.findmy?.ready ? "pos" : "warn",
-          ),
-        })}
-
-        ${legacy?.found
-          ? html`
-              <div class="legacy-banner">
-                <div>
-                  <strong>Legacy Google Auth Hub Add-on Detected (${legacy.slug})</strong>
-                  <div class="gh-sub-note">
-                    Import tokens & FindMy keys and stop the deprecated add-on.
-                  </div>
-                </div>
-                <button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => this._migrateAddon()}>
-                  Migrate & Stop Add-on
-                </button>
-              </div>
-            `
-          : nothing}
-
-        <div class="ha-glass-card">
-          <h3 class="gh-section-title">Google Master Token (aas_et/...)</h3>
-          <label class="field-label" for="gh-email">Google Email</label>
-          <input
-            id="gh-email"
-            .value=${this._email}
-            placeholder="user@gmail.com"
-            @input=${(e: Event) => (this._email = (e.target as HTMLInputElement).value)}
-          />
-          <label class="field-label" for="gh-token">Master Token</label>
-          <input
-            id="gh-token"
-            type="password"
-            .value=${this._token}
-            placeholder=${st.has_master_token ? "Configured (enter new to replace)" : "aas_et/..."}
-            @input=${(e: Event) => (this._token = (e.target as HTMLInputElement).value)}
-          />
-          <label class="field-label" for="gh-oauth-token">Or OAuth Token (oauth_token cookie from EmbeddedSetup)</label>
-          <input
-            id="gh-oauth-token"
-            type="password"
-            .value=${this._oauthToken}
-            placeholder="oauth2_4/... (exchanged automatically to aas_et/...)"
-            @input=${(e: Event) => (this._oauthToken = (e.target as HTMLInputElement).value)}
-          />
-          <div class="gh-actions-row">
-            <button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => this._verifyToken()}>
-              Verify / Exchange &amp; Save Token
-            </button>
-            <a class="ha-ui-btn" href="https://accounts.google.com/EmbeddedSetup" target="_blank" rel="noopener noreferrer">
-              Open EmbeddedSetup
-            </a>
-          </div>
-        </div>
-      </div>
-    `;
+    return renderOverviewView({
+      status: this._status, err: this._err, busy: this._busy,
+      email: this._email, token: this._token, oauthToken: this._oauthToken,
+      renderLoadError: () => this._renderLoadError(),
+      onMigrateAddon: () => this._migrateAddon(),
+      onEmailChange: (v) => (this._email = v),
+      onTokenChange: (v) => (this._token = v),
+      onOAuthTokenChange: (v) => (this._oauthToken = v),
+      onVerifyToken: () => this._verifyToken(),
+    });
   }
 
   private _renderFindMy() {
-    const st = this._status;
-    if (!st) return this._err ? this._renderLoadError() : renderSkeletonCards(2, 110);
-    const fm = st.findmy || { ready: false, checks: {} };
-    const checks = fm.checks || {};
-    return html`
-      <div class="ha-tab-enter">
-        <div class="ha-glass-card">
-          <div class="gh-row-between">
-            <h3 class="gh-section-title-flush">GoogleFindMy-HA v1.9+ Export</h3>
-            ${renderStatusPill(fm.ready ? "Bundle Ready" : "Action Needed", fm.ready ? "pos" : "warn")}
-          </div>
-          <div class="checks-grid">
-            ${renderStatusPill(`Email: ${checks.email ? "OK" : "Missing"}`, checks.email ? "pos" : "warn")}
-            ${renderStatusPill(`Master Token: ${checks.aas_token ? "OK" : "Missing"}`, checks.aas_token ? "pos" : "warn")}
-            ${renderStatusPill(`ADM Token: ${checks.adm_token ? "OK" : "Missing"}`, checks.adm_token ? "pos" : "warn")}
-            ${renderStatusPill(`Shared Key: ${checks.shared_key ? "OK" : "Missing"}`, checks.shared_key ? "pos" : "warn")}
-          </div>
-          <label class="field-label" for="fm-shared">Find My E2EE Shared Key (64-char hex)</label>
-          <input
-            id="fm-shared"
-            type="password"
-            .value=${this._sharedKey}
-            placeholder="64-character hex string"
-            @input=${(e: Event) => (this._sharedKey = (e.target as HTMLInputElement).value)}
-          />
-          <label class="field-label" for="fm-owner">Optional Owner Key</label>
-          <input
-            id="fm-owner"
-            type="password"
-            .value=${this._ownerKey}
-            placeholder="Optional owner key"
-            @input=${(e: Event) => (this._ownerKey = (e.target as HTMLInputElement).value)}
-          />
-          <div class="gh-actions-row">
-            <button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => this._oneClickFindMySetup()}>
-              1-Click Setup &amp; Reload Device Tracker
-            </button>
-            <button class="ha-ui-btn" ?disabled=${this._busy} @click=${() => this._deployFindMy()}>
-              Deploy secrets.json
-            </button>
-          </div>
-          <div class="gh-oauth-section">
-            <div class="gh-oauth-title">
-              Shared Google Cloud OAuth2 (Calendar, Assistant SDK, Drive, Photos, YouTube)
-            </div>
-            <label class="field-label" for="oauth-cid">OAuth2 Client ID</label>
-            <input
-              id="oauth-cid"
-              type="text"
-              .value=${this._oauthClientId}
-              placeholder="xxx.apps.googleusercontent.com"
-              @input=${(e: Event) => (this._oauthClientId = (e.target as HTMLInputElement).value)}
-            />
-            <label class="field-label" for="oauth-csec">OAuth2 Client Secret</label>
-            <input
-              id="oauth-csec"
-              type="password"
-              .value=${this._oauthClientSecret}
-              placeholder="GOCSPX-..."
-              @input=${(e: Event) => (this._oauthClientSecret = (e.target as HTMLInputElement).value)}
-            />
-            <div class="gh-mt-md">
-              <button class="ha-ui-btn" ?disabled=${this._busy} @click=${() => this._shareOAuthCredentials()}>
-                Share OAuth2 Application Credentials
-              </button>
-            </div>
-          </div>
-          ${this._interactiveUrl && this._interactiveUrl.startsWith("https://")
-            ? html`<div class="gh-interactive-box">
-                <div class="gh-interactive-note">
-                  Interactive Google confirmation required for E2EE shared_key:
-                </div>
-                <a class="ha-ui-btn" href=${this._interactiveUrl} target="_blank" rel="noopener noreferrer">
-                  Open Google EmbeddedSetup
-                </a>
-              </div>`
-            : nothing}
-        </div>
-      </div>
-    `;
+    return renderFindMyView({
+      status: this._status, err: this._err, busy: this._busy,
+      sharedKey: this._sharedKey, ownerKey: this._ownerKey,
+      oauthClientId: this._oauthClientId, oauthClientSecret: this._oauthClientSecret,
+      interactiveUrl: this._interactiveUrl,
+      renderLoadError: () => this._renderLoadError(),
+      onSharedKeyChange: (v) => (this._sharedKey = v),
+      onOwnerKeyChange: (v) => (this._ownerKey = v),
+      onOAuthClientIdChange: (v) => (this._oauthClientId = v),
+      onOAuthClientSecretChange: (v) => (this._oauthClientSecret = v),
+      onOneClickSetup: () => this._oneClickFindMySetup(),
+      onDeployFindMy: () => this._deployFindMy(),
+      onShareOAuth: () => this._shareOAuthCredentials(),
+    });
   }
 
   render() {
