@@ -14,6 +14,7 @@ from homeassistant.components.update import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
@@ -148,6 +149,16 @@ class GoogleHomeUpdateEntity(GoogleHomeBaseEntity, UpdateEntity):
         # 3. Fallback: device did not report has_update (None), use remote catalog version
         return device.latest_firmware_version or device.firmware_version
 
+    def version_is_newer(self, latest_version: str, installed_version: str) -> bool:
+        """Prevent false downgrade prompts when remote catalog lags installed firmware."""
+        from .update_base import version_is_newer as _base_version_is_newer
+
+        device = self.get_device()
+        hint = device.has_update if device else None
+        return _base_version_is_newer(
+            latest_version, installed_version, has_update_hint=hint
+        )
+
     @property
     def release_url(self) -> str | None:
         """URL for release notes."""
@@ -234,10 +245,9 @@ class GoogleHomeUpdateEntity(GoogleHomeBaseEntity, UpdateEntity):
         """Trigger update installation on the Google Home device via reboot."""
         device = self.get_device()
         if device is None:
-            _LOGGER.error(
-                "Device %s not found to initiate firmware update.", self.device_name
+            raise HomeAssistantError(
+                f"Device {self.device_name} not found to initiate firmware update."
             )
-            return
 
         _LOGGER.info(
             "Rebooting %s (%s) to initiate Google Home firmware update",
@@ -250,13 +260,17 @@ class GoogleHomeUpdateEntity(GoogleHomeBaseEntity, UpdateEntity):
         try:
             res = await self.client.reboot_device(device=device)
             _LOGGER.debug("Reboot response from %s: %s", self.device_name, res)
-        finally:
-            # Schedule delayed check after reboot to reset installing state and re-poll device
-            async def _post_reboot_check() -> None:
-                await asyncio.sleep(20)
-                self._is_installing = False
-                await self.coordinator.async_request_refresh()
+        except Exception:
+            self._is_installing = False
+            self.async_write_ha_state()
+            raise
 
-            self.hass.async_create_background_task(
-                _post_reboot_check(), f"{self.entity_id}_post_reboot_check"
-            )
+        # Schedule delayed check after reboot succeeded to reset installing state and re-poll device
+        async def _post_reboot_check() -> None:
+            await asyncio.sleep(20)
+            self._is_installing = False
+            await self.coordinator.async_request_refresh()
+
+        self.hass.async_create_background_task(
+            _post_reboot_check(), f"{self.entity_id}_post_reboot_check"
+        )
