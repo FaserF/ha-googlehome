@@ -11,13 +11,11 @@ from __future__ import annotations
 import ast
 import functools
 import json
-import logging
 import re
+from contextlib import suppress
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
-
-_LOGGER = logging.getLogger(__name__)
 
 _URL_RE = re.compile(
     r"(?:https?|wss?)://([A-Za-z0-9._-]+(?:\.[A-Za-z]{2,}))(?::\d+)?(/[^\s\"'<>`{}\[\]]*)?"
@@ -52,7 +50,7 @@ _IGNORED_HOSTS = (
     "example.com",
     "localhost",
     "127.0.0.1",
-    "0.0.0.0",
+    "0.0.0.0",  # nosec B104 - denylist entry, not a socket bind
     "w3.org",
     "schemas.xmlsoap.org",
     "json-schema.org",
@@ -136,24 +134,18 @@ def _package_fingerprint(pkg: Path) -> str:
     parts: list[str] = []
     manifest_p = pkg / "manifest.json"
     if manifest_p.is_file():
-        try:
+        with suppress(OSError):
             st = manifest_p.stat()
             parts.append(f"m:{st.st_mtime_ns}:{st.st_size}")
-        except OSError as err:
-            _LOGGER.debug("Could not stat %s: %s", manifest_p, err)
-    try:
+    with suppress(OSError):
         for pyf in sorted(pkg.rglob("*.py")):
             if "__pycache__" in pyf.parts or pyf.name in _SKIP_PY_FILES:
                 continue
-            try:
+            with suppress(OSError):
                 st = pyf.stat()
                 parts.append(
                     f"{pyf.relative_to(pkg).as_posix()}:{st.st_mtime_ns}:{st.st_size}"
                 )
-            except OSError:
-                continue
-    except OSError as err:
-        _LOGGER.debug("Could not scan %s for fingerprint: %s", pkg, err)
     return "|".join(parts)
 
 
