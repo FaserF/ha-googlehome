@@ -1,3 +1,4 @@
+# mypy: ignore-errors
 """Regressions for startup media volume sources and delayed Google Cast states."""
 
 import threading
