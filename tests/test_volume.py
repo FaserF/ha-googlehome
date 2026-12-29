@@ -18,6 +18,7 @@ from custom_components.google_home.volume import (
     read_volume_percentage,
     volume_percentage,
 )
+from tests.test_volume_cast_priority import volume_entity  # noqa: F401
 
 
 @pytest.mark.parametrize(
@@ -208,7 +209,10 @@ async def test_direct_reader_error_does_not_discard_other_device_data(
 
 @pytest.mark.asyncio
 async def test_direct_cast_runs_off_event_loop_without_cast_entities(
-    hass: HomeAssistant, local_client, volume_entity, device
+    hass: HomeAssistant,
+    local_client,
+    volume_entity,  # noqa: F811
+    device,
 ):
     """Exercise API -> real HA executor -> receiver reader -> volume slider."""
     entity, states, _ = volume_entity
